@@ -1103,11 +1103,23 @@ export const useAppStore = create<AppState>()(
             rating: 4.5,
             badges: mockBadges,
           },
-          stacks: [...state.stacks, ...mockStacks],
+          stacks: [
+            ...state.stacks.filter(stack => !mockStacks.find(ms => ms.id === stack.id)),
+            ...mockStacks
+          ], // Avoid duplicates
           activeStackId: mockStacks[0].id, // Set first mock stack as active
-          favorites: [...state.favorites, ...mockFavorites],
-          friends: [...state.friends, ...mockFriends],
-          messages: [...state.messages, ...mockMessages],
+          favorites: [
+            ...state.favorites.filter(fav => !mockFavorites.find(mf => mf.id === fav.id)),
+            ...mockFavorites
+          ], // Avoid duplicates
+          friends: [
+            ...state.friends.filter(friend => !mockFriends.find(mf => mf.id === friend.id)),
+            ...mockFriends
+          ], // Avoid duplicates
+          messages: [
+            ...state.messages.filter(msg => !mockMessages.find(mm => mm.id === msg.id)),
+            ...mockMessages
+          ], // Avoid duplicates
           feedPosts: mockFeedPosts, // Replace feed posts instead of appending
         }));
       },
