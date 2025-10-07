@@ -19,6 +19,7 @@ export default function FeedScreen() {
   const { colors, theme } = useTheme();
   const navigation = useNavigation();
   const user = useAppStore((s) => s.user);
+  const hapticsEnabled = useAppStore((s) => s.settings.hapticsEnabled);
   const feedPosts = useAppStore((s) => s.feedPosts);
   const likeFeedPost = useAppStore((s) => s.likeFeedPost);
   const unlikeFeedPost = useAppStore((s) => s.unlikeFeedPost);
@@ -559,25 +560,29 @@ export default function FeedScreen() {
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-white" edges={["bottom"]}>
+    <SafeAreaView className="flex-1" style={{ backgroundColor: colors.background }} edges={["bottom"]}>
       {/* API Status Banner */}
       <View style={{ marginTop: 44 }}>
         <ApiStatusBanner mode={apiMode} onRetry={initializeFeed} />
       </View>
       
       {/* Header */}
-      <View className="px-4 py-3 border-b border-gray-200 flex-row items-center justify-between bg-white">
+      <View className="px-4 py-3 flex-row items-center justify-between" style={{ borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.background }}>
         <View className="flex-row items-center">
           {/* Settings Button */}
           <Pressable
             onPress={() => {
-              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+              if (hapticsEnabled) {
+
+                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+
+              }
               navigation.navigate("Settings" as never);
             }}
             className="mr-3"
             hitSlop={10}
           >
-            <Ionicons name="settings-outline" size={24} color="#666" />
+            <Ionicons name="settings-outline" size={24} color={colors.textSecondary} />
           </Pressable>
         </View>
         
@@ -607,7 +612,7 @@ export default function FeedScreen() {
             }}
             className="relative"
           >
-            <Ionicons name="chatbubble-ellipses-outline" size={29} color="#000" />
+            <Ionicons name="chatbubble-ellipses-outline" size={29} color={colors.text} />
             {unreadTotal > 0 && (
               <View className="absolute -top-1 -right-1 bg-red-500 rounded-full min-w-[18px] h-[18px] items-center justify-center px-1">
                 <Text className="text-white text-xs font-bold">{unreadTotal}</Text>
@@ -759,7 +764,11 @@ export default function FeedScreen() {
                     if (isGuest) {
                       setShowRegistrationModal(true);
                     } else {
-                      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                      if (hapticsEnabled) {
+
+                        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+
+                      }
                       setSelectedPost(post);
                       setShowPostDetailModal(true);
                     }
@@ -823,7 +832,11 @@ export default function FeedScreen() {
                       {!isGuest && (
                         <Pressable
                           onPress={() => {
-                            Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                            if (hapticsEnabled) {
+
+                              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+
+                            }
                             setSelectedPostForMenu(post);
                             setShowPostMenuModal(true);
                           }}
@@ -833,7 +846,7 @@ export default function FeedScreen() {
                           <Ionicons 
                             name="ellipsis-vertical" 
                             size={22} 
-                            color="#6b7280"
+                            color={colors.textSecondary}
                           />
                         </Pressable>
                       )}
@@ -909,9 +922,17 @@ export default function FeedScreen() {
                         
                         // Haptic feedback: Heavy for like, Light for unlike
                         if (post.likes.includes(user.id)) {
-                          Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                          if (hapticsEnabled) {
+
+                            Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+
+                          }
                         } else {
-                          Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
+                          if (hapticsEnabled) {
+
+                            Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
+
+                          }
                         }
                         handleLike(post.id);
                       }}
@@ -939,7 +960,11 @@ export default function FeedScreen() {
                           setShowRegistrationModal(true);
                           return;
                         }
-                        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                        if (hapticsEnabled) {
+
+                          Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+
+                        }
                         setSelectedPost(post);
                         setShowPostDetailModal(true);
                       }}
@@ -973,7 +998,7 @@ export default function FeedScreen() {
               <View className="flex-row items-center justify-between">
                 <Text className="text-2xl font-bold">Регистрация</Text>
                 <Pressable onPress={() => setShowRegistrationModal(false)}>
-                  <Ionicons name="close" size={28} color="#666" />
+                  <Ionicons name="close" size={28} color={colors.textSecondary} />
                 </Pressable>
               </View>
             </View>
@@ -1036,7 +1061,7 @@ export default function FeedScreen() {
                   setCommentText("");
                   setCommentImage(null);
                 }}>
-                  <Ionicons name="arrow-back" size={28} color="#000" />
+                  <Ionicons name="arrow-back" size={28} color={colors.text} />
                 </Pressable>
                 <Text className="text-lg font-semibold">Публикация</Text>
                 <View style={{ width: 28 }} />
@@ -1150,7 +1175,7 @@ export default function FeedScreen() {
                     <Text className="ml-2 text-gray-700">{selectedPost.likes.length} харесвания</Text>
                   </Pressable>
                   <View className="flex-row items-center">
-                    <Ionicons name="chatbubble-outline" size={22} color="#666" />
+                    <Ionicons name="chatbubble-outline" size={22} color={colors.textSecondary} />
                     <Text className="ml-2 text-gray-700">{selectedPost.comments.length} коментара</Text>
                   </View>
                 </View>
@@ -1279,7 +1304,11 @@ export default function FeedScreen() {
                   <Pressable
                     onPress={async () => {
                       if (commentText.trim() || commentImage) {
-                        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+                        if (hapticsEnabled) {
+
+                          Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+
+                        }
                         
                         // Create comment locally first (works offline)
                         const newComment: FeedComment = {
@@ -1361,7 +1390,7 @@ export default function FeedScreen() {
             <View className="px-4 py-3 border-b border-gray-200 flex-row items-center justify-between">
               <Text className="text-2xl font-bold">Нова публикация</Text>
               <Pressable onPress={() => setShowCreatePostModal(false)}>
-                <Ionicons name="close" size={28} color="#666" />
+                <Ionicons name="close" size={28} color={colors.textSecondary} />
               </Pressable>
             </View>
           </SafeAreaView>
@@ -1596,7 +1625,7 @@ export default function FeedScreen() {
                 setShowEditPostModal(false);
                 setEditingPost(null);
               }}>
-                <Ionicons name="close" size={28} color="#666" />
+                <Ionicons name="close" size={28} color={colors.textSecondary} />
               </Pressable>
             </View>
           </SafeAreaView>
@@ -1896,7 +1925,11 @@ export default function FeedScreen() {
                 {/* Reply button */}
                 <Pressable
                   onPress={() => {
-                    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+                    if (hapticsEnabled) {
+
+                      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+
+                    }
                     setReplyingToComment(selectedComment);
                     setShowCommentOptionsModal(false);
                   }}
@@ -1911,7 +1944,11 @@ export default function FeedScreen() {
                 {/* Like button */}
                 <Pressable
                   onPress={() => {
-                    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                    if (hapticsEnabled) {
+
+                      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+
+                    }
                     // TODO: Implement comment likes
                     showToast('❤️ Функцията скоро ще бъде добавена');
                     setShowCommentOptionsModal(false);
@@ -1978,11 +2015,19 @@ export default function FeedScreen() {
                   onPress={() => {
                     if (selectedPostForMenu) {
                       if (isPostSaved(selectedPostForMenu.id)) {
-                        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                        if (hapticsEnabled) {
+
+                          Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+
+                        }
                         unsaveFeedPost(selectedPostForMenu.id);
                         showToast('📌 Премахнато от запазените');
                       } else {
-                        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+                        if (hapticsEnabled) {
+
+                          Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+
+                        }
                         saveFeedPost(selectedPostForMenu.id);
                         showToast('✅ Публикацията е запазена!');
                       }
@@ -2004,7 +2049,11 @@ export default function FeedScreen() {
                 {/* Share button */}
                 <Pressable
                   onPress={async () => {
-                    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+                    if (hapticsEnabled) {
+
+                      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+
+                    }
                     if (selectedPostForMenu) {
                       try {
                         await Share.share({
@@ -2028,7 +2077,11 @@ export default function FeedScreen() {
                 {/* Copy Link button */}
                 <Pressable
                   onPress={() => {
-                    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                    if (hapticsEnabled) {
+
+                      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+
+                    }
                     if (selectedPostForMenu) {
                       // TODO: Implement clipboard copy
                       showToast('🔗 Линкът е копиран');
@@ -2046,7 +2099,11 @@ export default function FeedScreen() {
                 {/* Report button */}
                 <Pressable
                   onPress={() => {
-                    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
+                    if (hapticsEnabled) {
+
+                      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
+
+                    }
                     showToast('⚠️ Функцията скоро ще бъде добавена');
                     setShowPostMenuModal(false);
                   }}
@@ -2061,7 +2118,11 @@ export default function FeedScreen() {
                 {/* Cancel button */}
                 <Pressable
                   onPress={() => {
-                    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                    if (hapticsEnabled) {
+
+                      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+
+                    }
                     setShowPostMenuModal(false);
                   }}
                   className="bg-gray-100 py-4 rounded-full"
