@@ -14,13 +14,23 @@ export default function FeedScreen() {
   const likeFeedPost = useAppStore((s) => s.likeFeedPost);
   const unlikeFeedPost = useAppStore((s) => s.unlikeFeedPost);
   const addFeedComment = useAppStore((s) => s.addFeedComment);
+  const addFeedPost = useAppStore((s) => s.addFeedPost);
   const getUnreadMessagesCount = useAppStore((s) => s.getUnreadMessagesCount);
   const getUnreadNotificationsCount = useAppStore((s) => s.getUnreadNotificationsCount);
   const [selectedCategory, setSelectedCategory] = useState<SupplementCategory | "all" | "stacks">("all");
   const [showRegistrationModal, setShowRegistrationModal] = useState(false);
+  const [showCreatePostModal, setShowCreatePostModal] = useState(false);
   const [selectedPost, setSelectedPost] = useState<FeedPost | null>(null);
   const [commentText, setCommentText] = useState("");
   const [commentImage, setCommentImage] = useState<string | null>(null);
+  
+  // Create post state
+  const [newPostType, setNewPostType] = useState<"supplement" | "text">("supplement");
+  const [newPostContent, setNewPostContent] = useState("");
+  const [newPostSupplementName, setNewPostSupplementName] = useState("");
+  const [newPostBrand, setNewPostBrand] = useState("");
+  const [newPostRating, setNewPostRating] = useState(5);
+  const [newPostCategory, setNewPostCategory] = useState<SupplementCategory>("vitamins");
 
   const isGuest = user.tier === "guest";
   const unreadTotal = getUnreadMessagesCount() + getUnreadNotificationsCount();
@@ -81,28 +91,83 @@ export default function FeedScreen() {
     return `Преди ${days} ден${days > 1 ? "а" : ""}`;
   };
 
+  const handleCreatePost = () => {
+    if (isGuest) {
+      setShowRegistrationModal(true);
+      return;
+    }
+
+    if (!newPostContent.trim()) return;
+
+    const newPost: FeedPost = {
+      id: Date.now().toString(),
+      userName: user.name,
+      userId: user.id,
+      timestamp: Date.now(),
+      content: newPostContent.trim(),
+      likes: [],
+      comments: [],
+      type: newPostType,
+      ...(newPostType === "supplement" && {
+        supplementName: newPostSupplementName.trim(),
+        brand: newPostBrand.trim(),
+        rating: newPostRating,
+        category: newPostCategory,
+      }),
+    };
+
+    addFeedPost(newPost);
+    
+    // Reset form
+    setNewPostContent("");
+    setNewPostSupplementName("");
+    setNewPostBrand("");
+    setNewPostRating(5);
+    setNewPostCategory("vitamins");
+    setNewPostType("supplement");
+    setShowCreatePostModal(false);
+  };
+
   return (
     <SafeAreaView className="flex-1 bg-white" edges={["bottom"]}>
       {/* Header */}
-      <View className="px-4 py-3 border-b border-gray-200 flex-row items-center justify-end bg-white" style={{ paddingTop: 50 }}>
-        {/* Messages icon */}
-        <Pressable
-          onPress={() => {
-            if (isGuest) {
-              setShowRegistrationModal(true);
-            } else {
-              (navigation as any).navigate("Messages");
-            }
-          }}
-          className="relative"
-        >
-          <Ionicons name="chatbubble-ellipses-outline" size={29} color="#000" />
-          {unreadTotal > 0 && (
-            <View className="absolute -top-1 -right-1 bg-red-500 rounded-full min-w-[18px] h-[18px] items-center justify-center px-1">
-              <Text className="text-white text-xs font-bold">{unreadTotal}</Text>
-            </View>
-          )}
-        </Pressable>
+      <View className="px-4 py-3 border-b border-gray-200 flex-row items-center justify-between bg-white" style={{ paddingTop: 50 }}>
+        <Text className="text-2xl font-bold">Feed</Text>
+        
+        <View className="flex-row items-center">
+          {/* Create Post Button */}
+          <Pressable
+            onPress={() => {
+              if (isGuest) {
+                setShowRegistrationModal(true);
+              } else {
+                setShowCreatePostModal(true);
+              }
+            }}
+            className="mr-4"
+          >
+            <Ionicons name="add-circle-outline" size={29} color="#3b82f6" />
+          </Pressable>
+
+          {/* Messages icon */}
+          <Pressable
+            onPress={() => {
+              if (isGuest) {
+                setShowRegistrationModal(true);
+              } else {
+                (navigation as any).navigate("Messages");
+              }
+            }}
+            className="relative"
+          >
+            <Ionicons name="chatbubble-ellipses-outline" size={29} color="#000" />
+            {unreadTotal > 0 && (
+              <View className="absolute -top-1 -right-1 bg-red-500 rounded-full min-w-[18px] h-[18px] items-center justify-center px-1">
+                <Text className="text-white text-xs font-bold">{unreadTotal}</Text>
+              </View>
+            )}
+          </Pressable>
+        </View>
       </View>
 
       {/* Category Tabs */}
@@ -594,6 +659,156 @@ export default function FeedScreen() {
           </KeyboardAvoidingView>
         </Modal>
       )}
+
+      {/* Create Post Modal */}
+      <Modal visible={showCreatePostModal} animationType="slide">
+        <SafeAreaView className="flex-1 bg-white">
+          <View className="px-4 py-3 border-b border-gray-200 flex-row items-center justify-between">
+            <Text className="text-2xl font-bold">Нова публикация</Text>
+            <Pressable onPress={() => setShowCreatePostModal(false)}>
+              <Ionicons name="close" size={28} color="#666" />
+            </Pressable>
+          </View>
+
+          <KeyboardAvoidingView 
+            behavior={Platform.OS === "ios" ? "padding" : "height"}
+            style={{ flex: 1 }}
+            keyboardVerticalOffset={0}
+          >
+            <ScrollView className="flex-1 px-4 py-4" keyboardShouldPersistTaps="handled">
+              {/* Post Type Selector */}
+              <View className="mb-4">
+                <Text className="text-sm font-semibold text-gray-700 mb-2">Тип публикация</Text>
+                <View className="flex-row">
+                  <Pressable
+                    onPress={() => setNewPostType("supplement")}
+                    className={`flex-1 py-3 rounded-lg mr-2 ${newPostType === "supplement" ? "bg-blue-500" : "bg-gray-200"}`}
+                  >
+                    <Text className={`text-center font-semibold ${newPostType === "supplement" ? "text-white" : "text-gray-700"}`}>
+                      Ревю на добавка
+                    </Text>
+                  </Pressable>
+                  <Pressable
+                    onPress={() => setNewPostType("text")}
+                    className={`flex-1 py-3 rounded-lg ${newPostType === "text" ? "bg-blue-500" : "bg-gray-200"}`}
+                  >
+                    <Text className={`text-center font-semibold ${newPostType === "text" ? "text-white" : "text-gray-700"}`}>
+                      Текстова публикация
+                    </Text>
+                  </Pressable>
+                </View>
+              </View>
+
+              {/* Supplement fields - only if type is supplement */}
+              {newPostType === "supplement" && (
+                <>
+                  <View className="mb-4">
+                    <Text className="text-sm font-semibold text-gray-700 mb-2">Име на добавката *</Text>
+                    <TextInput
+                      value={newPostSupplementName}
+                      onChangeText={setNewPostSupplementName}
+                      placeholder="напр. BCAA 2:1:1"
+                      placeholderTextColor="#999"
+                      className="bg-gray-100 rounded-lg px-4 py-3 text-base"
+                    />
+                  </View>
+
+                  <View className="mb-4">
+                    <Text className="text-sm font-semibold text-gray-700 mb-2">Марка</Text>
+                    <TextInput
+                      value={newPostBrand}
+                      onChangeText={setNewPostBrand}
+                      placeholder="напр. Optimum Nutrition"
+                      placeholderTextColor="#999"
+                      className="bg-gray-100 rounded-lg px-4 py-3 text-base"
+                    />
+                  </View>
+
+                  <View className="mb-4">
+                    <Text className="text-sm font-semibold text-gray-700 mb-2">Оценка: {newPostRating}/5</Text>
+                    <View className="flex-row">
+                      {[1, 2, 3, 4, 5].map((star) => (
+                        <Pressable key={star} onPress={() => setNewPostRating(star)} className="mr-2">
+                          <Ionicons 
+                            name={star <= newPostRating ? "star" : "star-outline"} 
+                            size={32} 
+                            color="#f59e0b" 
+                          />
+                        </Pressable>
+                      ))}
+                    </View>
+                  </View>
+
+                  <View className="mb-4">
+                    <Text className="text-sm font-semibold text-gray-700 mb-2">Категория</Text>
+                    <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+                      {SUPPLEMENT_CATEGORIES.map((category) => (
+                        <Pressable
+                          key={category.id}
+                          onPress={() => setNewPostCategory(category.id)}
+                          className="mr-2"
+                        >
+                          <View
+                            className="px-3 py-2 rounded-lg flex-row items-center"
+                            style={{
+                              backgroundColor: newPostCategory === category.id ? category.color : category.bgColor,
+                            }}
+                          >
+                            <Ionicons
+                              name={category.icon as any}
+                              size={16}
+                              color={newPostCategory === category.id ? "#fff" : category.color}
+                            />
+                            <Text
+                              className="ml-1 font-semibold text-sm"
+                              style={{
+                                color: newPostCategory === category.id ? "#fff" : category.color,
+                              }}
+                            >
+                              {category.name}
+                            </Text>
+                          </View>
+                        </Pressable>
+                      ))}
+                    </ScrollView>
+                  </View>
+                </>
+              )}
+
+              {/* Content */}
+              <View className="mb-6">
+                <Text className="text-sm font-semibold text-gray-700 mb-2">
+                  {newPostType === "supplement" ? "Ревю *" : "Съдържание *"}
+                </Text>
+                <TextInput
+                  value={newPostContent}
+                  onChangeText={setNewPostContent}
+                  placeholder={newPostType === "supplement" ? "Споделете опита си с тази добавка..." : "Какво ново?"}
+                  placeholderTextColor="#999"
+                  multiline
+                  numberOfLines={6}
+                  className="bg-gray-100 rounded-lg px-4 py-3 text-base"
+                  style={{ textAlignVertical: "top", minHeight: 120 }}
+                />
+              </View>
+
+              <Pressable
+                onPress={handleCreatePost}
+                disabled={!newPostContent.trim() || (newPostType === "supplement" && !newPostSupplementName.trim())}
+                className={`py-4 rounded-lg ${
+                  !newPostContent.trim() || (newPostType === "supplement" && !newPostSupplementName.trim())
+                    ? "bg-gray-300" 
+                    : "bg-blue-500"
+                }`}
+              >
+                <Text className="text-white font-bold text-center text-lg">
+                  Публикувай
+                </Text>
+              </Pressable>
+            </ScrollView>
+          </KeyboardAvoidingView>
+        </SafeAreaView>
+      </Modal>
     </SafeAreaView>
   );
 }
