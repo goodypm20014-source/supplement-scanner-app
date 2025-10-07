@@ -638,17 +638,17 @@ export default function FeedScreen() {
           <View
             className="px-4 py-2 rounded-full flex-row items-center"
             style={{
-              backgroundColor: selectedCategory === "all" ? "#000" : "#f3f4f6",
+              backgroundColor: selectedCategory === "all" ? colors.text : colors.surface,
             }}
           >
             <Ionicons
               name="grid"
               size={16}
-              color={selectedCategory === "all" ? "#fff" : "#666"}
+              color={selectedCategory === "all" ? colors.background : colors.textSecondary}
             />
             <Text
               className="ml-2 font-semibold"
-              style={{ color: selectedCategory === "all" ? "#fff" : "#666" }}
+              style={{ color: selectedCategory === "all" ? colors.background : colors.textSecondary }}
             >
               Всички
             </Text>
@@ -773,7 +773,8 @@ export default function FeedScreen() {
                       setShowPostDetailModal(true);
                     }
                   }}
-                  className="border-b border-gray-200 bg-white"
+                  className="bg-white"
+                  style={{ borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.card }}
                 >
                   {/* Post header */}
                   <View className="flex-row items-center px-4 py-3">
@@ -796,7 +797,7 @@ export default function FeedScreen() {
                       <Text 
                         className="font-semibold"
                         style={{ 
-                          color: isGuest ? `rgba(0, 0, 0, ${textOpacity})` : "#000"
+                          color: isGuest ? `rgba(0, 0, 0, ${textOpacity})` : colors.text
                         }}
                       >
                         {post.userName}
@@ -804,7 +805,7 @@ export default function FeedScreen() {
                       <Text 
                         className="text-xs"
                         style={{ 
-                          color: isGuest ? `rgba(107, 114, 128, ${textOpacity})` : "#6b7280"
+                          color: isGuest ? `rgba(107, 114, 128, ${textOpacity})` : colors.textSecondary
                         }}
                       >
                         {formatTimestamp(post.timestamp)}
@@ -821,7 +822,7 @@ export default function FeedScreen() {
                           <Text 
                             className="ml-1 font-semibold"
                             style={{ 
-                              color: isGuest ? `rgba(0, 0, 0, ${textOpacity})` : "#000"
+                              color: isGuest ? `rgba(0, 0, 0, ${textOpacity})` : colors.text
                             }}
                           >
                             {post.rating}
@@ -880,7 +881,7 @@ export default function FeedScreen() {
                           <Text 
                             className="font-bold text-lg ml-2"
                             style={{ 
-                              color: isGuest ? `rgba(0, 0, 0, ${textOpacity})` : "#000"
+                              color: isGuest ? `rgba(0, 0, 0, ${textOpacity})` : colors.text
                             }}
                           >
                             {post.supplementName}
@@ -901,7 +902,7 @@ export default function FeedScreen() {
                     <Text 
                       className="text-base leading-6"
                       style={{ 
-                        color: isGuest ? `rgba(0, 0, 0, ${textOpacity})` : "#000"
+                        color: isGuest ? `rgba(0, 0, 0, ${textOpacity})` : colors.text
                       }}
                     >
                       {post.content}
