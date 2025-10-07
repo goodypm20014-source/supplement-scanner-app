@@ -30,6 +30,7 @@ export default function FeedScreen() {
   const [selectedPost, setSelectedPost] = useState<FeedPost | null>(null);
   const [commentText, setCommentText] = useState("");
   const [commentImage, setCommentImage] = useState<string | null>(null);
+  const [fullscreenImage, setFullscreenImage] = useState<string | null>(null);
   
   // Create post state
   const [newPostType, setNewPostType] = useState<"supplement" | "text">("supplement");
@@ -902,10 +903,7 @@ export default function FeedScreen() {
                           <Text className="text-gray-700 mt-1">{comment.content}</Text>
                           {comment.imageUri && (
                             <Pressable 
-                              onPress={() => {
-                                // TODO: Open fullscreen image viewer
-                                console.log('Open image:', comment.imageUri);
-                              }}
+                              onPress={() => setFullscreenImage(comment.imageUri || null)}
                               className="mt-2 rounded-lg overflow-hidden"
                             >
                               <Image 
@@ -1311,6 +1309,33 @@ export default function FeedScreen() {
             </ScrollView>
           </KeyboardAvoidingView>
         </SafeAreaView>
+      </Modal>
+
+      {/* Fullscreen Image Modal */}
+      <Modal
+        visible={fullscreenImage !== null}
+        transparent={true}
+        animationType="fade"
+        onRequestClose={() => setFullscreenImage(null)}
+      >
+        <Pressable 
+          onPress={() => setFullscreenImage(null)}
+          className="flex-1 bg-black items-center justify-center"
+        >
+          {fullscreenImage && (
+            <Image
+              source={{ uri: fullscreenImage }}
+              className="w-full h-full"
+              resizeMode="contain"
+            />
+          )}
+          <Pressable 
+            onPress={() => setFullscreenImage(null)}
+            className="absolute top-12 right-4 w-10 h-10 bg-black/50 rounded-full items-center justify-center"
+          >
+            <Ionicons name="close" size={28} color="white" />
+          </Pressable>
+        </Pressable>
       </Modal>
     </SafeAreaView>
   );
