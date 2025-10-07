@@ -1058,10 +1058,10 @@ export default function FeedScreen() {
       {/* Post Detail Modal */}
       {selectedPost && showPostDetailModal && (
         <Modal visible={showPostDetailModal} animationType="slide">
-          <View className="flex-1" style={{ backgroundColor: colors.background }}>
+          <View style={{ flex: 1, backgroundColor: colors.background }}>
             {/* Header */}
             <SafeAreaView edges={["top", "bottom"]} style={{ backgroundColor: colors.background }}>
-              <View className="px-4 py-4 flex-row items-center justify-between" style={{ borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.background }}>
+              <View style={{ paddingHorizontal: 16, paddingVertical: 16, flexDirection: "row", alignItems: "center", justifyContent: "space-between", borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.background }}>
                 <Pressable 
                   onPress={() => {
                     if (hapticsEnabled) {
@@ -1082,7 +1082,7 @@ export default function FeedScreen() {
               </View>
             </SafeAreaView>
 
-            <ScrollView ref={commentsScrollRef} className="flex-1">
+            <ScrollView ref={commentsScrollRef} style={{ flex: 1 }}>
               {/* Post Content */}
               <View className="p-4" style={{ borderBottomWidth: 1, borderBottomColor: colors.border }}>
                 {/* User info */}
