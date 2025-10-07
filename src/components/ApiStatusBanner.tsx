@@ -21,16 +21,21 @@ export default function ApiStatusBanner({ mode, onRetry }: ApiStatusBannerProps)
 
   if (mode === 'offline') {
     return (
-      <View className="bg-amber-100 px-4 py-2 flex-row items-center">
-        <Ionicons name="cloud-offline" size={20} color="#f59e0b" />
-        <Text className="text-amber-800 text-xs ml-2 flex-1">
-          Offline режим - локални данни
+      <View className="bg-amber-100 px-4 py-3 flex-col">
+        <View className="flex-row items-center mb-2">
+          <Ionicons name="information-circle" size={20} color="#f59e0b" />
+          <Text className="text-amber-900 font-semibold ml-2 flex-1">
+            Development Mode
+          </Text>
+          {onRetry && (
+            <Pressable onPress={onRetry}>
+              <Ionicons name="refresh" size={20} color="#f59e0b" />
+            </Pressable>
+          )}
+        </View>
+        <Text className="text-amber-800 text-xs leading-5">
+          Приложението работи с локални данни. Backend API е на external сървър който не е достъпен от тази среда. Всички функции работят нормално с Zustand storage.
         </Text>
-        {onRetry && (
-          <Pressable onPress={onRetry}>
-            <Ionicons name="refresh" size={20} color="#f59e0b" />
-          </Pressable>
-        )}
       </View>
     );
   }
