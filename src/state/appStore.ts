@@ -248,6 +248,7 @@ interface AppState {
   
   // Feed posts
   addFeedPost: (post: FeedPost) => void;
+  updateFeedPost: (postId: string, updates: Partial<FeedPost>) => void;
   likeFeedPost: (postId: string) => void;
   unlikeFeedPost: (postId: string) => void;
   addFeedComment: (postId: string, comment: FeedComment) => void;
@@ -627,6 +628,14 @@ export const useAppStore = create<AppState>()(
         }));
       },
 
+      updateFeedPost: (postId, updates) => {
+        set((state) => ({
+          feedPosts: state.feedPosts.map((post) =>
+            post.id === postId ? { ...post, ...updates } : post
+          ),
+        }));
+      },
+
       likeFeedPost: (postId) => {
         const userId = get().user.id;
         const post = get().feedPosts.find(p => p.id === postId);
@@ -956,6 +965,146 @@ export const useAppStore = create<AppState>()(
                 userName: "Мария Георгиева",
                 content: "Колко мг взимаш?",
                 timestamp: Date.now() - 7 * 60 * 60 * 1000,
+              },
+            ],
+          },
+          {
+            id: "feed-4",
+            userName: "Елена Димитрова",
+            userId: "user4",
+            timestamp: Date.now() - 10 * 60 * 60 * 1000,
+            content: "Страхотен креатин! Виждам резултати след 2 седмици употреба.",
+            type: "supplement",
+            supplementName: "Creatine Monohydrate",
+            brand: "Scitec Nutrition",
+            rating: 5.0,
+            category: "proteins",
+            likes: ["user1", "user2", "user3"],
+            comments: [],
+          },
+          {
+            id: "feed-5",
+            userName: "Петър Стоянов",
+            userId: "user5",
+            timestamp: Date.now() - 12 * 60 * 60 * 1000,
+            content: "Имате ли опит с ашваганда? Чух че помага за стреса.",
+            type: "text",
+            likes: ["user3"],
+            comments: [
+              {
+                id: "c2",
+                userId: "user3",
+                userName: "Георги Иванов",
+                content: "Да, ползвам я от месец! Спокоен съм много повече.",
+                timestamp: Date.now() - 11 * 60 * 60 * 1000,
+              },
+            ],
+          },
+          {
+            id: "feed-6",
+            userName: "Христина Николова",
+            userId: "user6",
+            timestamp: Date.now() - 15 * 60 * 60 * 1000,
+            content: "Отлична добавка за имунната система! Препоръчвам за зимата.",
+            type: "supplement",
+            supplementName: "Vitamin D3 + K2",
+            brand: "Now Foods",
+            rating: 4.5,
+            category: "vitamins",
+            likes: ["user1", "user4"],
+            comments: [],
+          },
+          {
+            id: "feed-7",
+            userName: "Стефан Георгиев",
+            userId: "user7",
+            timestamp: Date.now() - 18 * 60 * 60 * 1000,
+            content: "Започвам нов тренировъчен цикъл! Кой има препоръки за pre-workout?",
+            type: "text",
+            likes: ["user2", "user5"],
+            comments: [],
+          },
+          {
+            id: "feed-8",
+            userName: "Ивелина Тодорова",
+            userId: "user8",
+            timestamp: Date.now() - 24 * 60 * 60 * 1000,
+            content: "Най-добрият магнезий който съм пробвала! Спя много по-добре.",
+            type: "supplement",
+            supplementName: "Magnesium Glycinate",
+            brand: "Doctor's Best",
+            rating: 5.0,
+            category: "vitamins",
+            likes: ["user3", "user4", "user6"],
+            comments: [],
+          },
+          {
+            id: "feed-9",
+            userName: "Димитър Йорданов",
+            userId: "user9",
+            timestamp: Date.now() - 30 * 60 * 60 * 1000,
+            content: "Страхотен вкус и лесно смесване! Използвам го след всяка тренировка.",
+            type: "supplement",
+            supplementName: "Whey Protein Isolate",
+            brand: "MyProtein",
+            rating: 4.5,
+            category: "proteins",
+            likes: ["user1", "user5", "user7"],
+            comments: [],
+          },
+          {
+            id: "feed-10",
+            userName: "Анна Петрова",
+            userId: "user10",
+            timestamp: Date.now() - 36 * 60 * 60 * 1000,
+            content: "Благодаря на общността! Открих толкова полезна информация тук.",
+            type: "text",
+            likes: ["user2", "user3", "user6", "user8"],
+            comments: [],
+          },
+          {
+            id: "feed-11",
+            userName: "Николай Василев",
+            userId: "user11",
+            timestamp: Date.now() - 48 * 60 * 60 * 1000,
+            content: "Изключително качествена добавка! Чувствам прилив на енергия.",
+            type: "supplement",
+            supplementName: "Rhodiola Rosea",
+            brand: "Gaia Herbs",
+            rating: 5.0,
+            category: "herbs",
+            likes: ["user4", "user7"],
+            comments: [],
+          },
+          {
+            id: "feed-12",
+            userName: "Виктория Колева",
+            userId: "user12",
+            timestamp: Date.now() - 60 * 60 * 60 * 1000,
+            content: "Страхотен ефект! Много по-добро храносмилане след ядене.",
+            type: "supplement",
+            supplementName: "Digestive Enzymes",
+            brand: "Garden of Life",
+            rating: 4.0,
+            category: "probiotics",
+            likes: ["user2", "user5", "user9"],
+            comments: [],
+          },
+          {
+            id: "feed-13",
+            userName: "Калин Стоянов",
+            userId: "user13",
+            timestamp: Date.now() - 72 * 60 * 60 * 1000,
+            content: "Има ли някой опит с B-Complex? Мисля да започна да го взимам.",
+            type: "text",
+            likes: ["user6"],
+            comments: [
+              {
+                id: "c3",
+                userId: "user6",
+                userName: "Христина Николова",
+                content: "Да, супер е! Имам много повече енергия сутрин.",
+                timestamp: Date.now() - 70 * 60 * 60 * 1000,
               },
             ],
           },
