@@ -10,6 +10,7 @@ import * as FileSystem from 'expo-file-system';
 import * as MediaLibrary from 'expo-media-library';
 import { postsApi, checkApiAvailability } from "../api/backend-api";
 import ApiStatusBanner from "../components/ApiStatusBanner";
+import { validateImageForReview, logExifValidation, ExifValidationResult } from "../utils/exif-validator";
 
 export default function FeedScreen() {
   const navigation = useNavigation();
@@ -42,6 +43,9 @@ export default function FeedScreen() {
   const [newPostBrand, setNewPostBrand] = useState("");
   const [newPostRating, setNewPostRating] = useState(5);
   const [newPostCategory, setNewPostCategory] = useState<SupplementCategory>("vitamins");
+  const [newPostImage, setNewPostImage] = useState<string | null>(null);
+  const [exifValidationResult, setExifValidationResult] = useState<ExifValidationResult | null>(null);
+  const [isValidatingImage, setIsValidatingImage] = useState(false);
   const [isLoadingFeed, setIsLoadingFeed] = useState(false);
   const [feedError, setFeedError] = useState<string | null>(null);
   const [apiMode, setApiMode] = useState<'checking' | 'online' | 'offline'>('checking');
@@ -211,13 +215,118 @@ export default function FeedScreen() {
     return `Преди ${days} ден${days > 1 ? "а" : ""}`;
   };
 
+  const handlePickImageForReview = async () => {
+    try {
+      // Launch image picker
+      const result = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ImagePicker.MediaTypeOptions.Images,
+        allowsEditing: true,
+        quality: 0.8,
+      });
+
+      if (result.canceled) return;
+
+      const imageUri = result.assets[0].uri;
+      
+      // Show loading state
+      setIsValidatingImage(true);
+      setExifValidationResult(null);
+
+      // Validate image with EXIF anti-spam system
+      const validation = await validateImageForReview(imageUri, user.tier);
+      
+      setExifValidationResult(validation.result);
+      setIsValidatingImage(false);
+
+      // Log validation for analytics
+      logExifValidation(user.id, validation.result, 'review');
+
+      if (validation.allowed) {
+        // Image passed validation
+        setNewPostImage(imageUri);
+        
+        // Show success message for non-premium users
+        if (user.tier !== 'premium') {
+          Alert.alert(
+            '✅ Снимката е валидна',
+            `Trust Score: ${validation.result.trustScore}%\n\n${validation.result.warnings.slice(0, 2).join('\n')}`,
+            [{ text: 'OK' }]
+          );
+        }
+      } else {
+        // Image rejected
+        Alert.alert(
+          validation.result.verdict === 'SUSPICIOUS' ? '⚠️ Съмнителна снимка' : '❌ Невалидна снимка',
+          validation.message,
+          [
+            { text: 'Отказ', style: 'cancel' },
+            {
+              text: 'Направи нова снимка',
+              onPress: () => handleTakePhotoForReview(),
+            },
+          ]
+        );
+      }
+    } catch (error: any) {
+      setIsValidatingImage(false);
+      Alert.alert('Грешка', 'Не успяхме да обработим снимката. Опитайте отново.');
+      console.error('[EXIF] Image validation error:', error);
+    }
+  };
+
+  const handleTakePhotoForReview = async () => {
+    try {
+      // Request camera permission
+      const permission = await ImagePicker.requestCameraPermissionsAsync();
+      
+      if (!permission.granted) {
+        Alert.alert('Нужно е разрешение', 'Моля дайте достъп до камерата за да направите снимка.');
+        return;
+      }
+
+      // Launch camera
+      const result = await ImagePicker.launchCameraAsync({
+        allowsEditing: true,
+        quality: 0.8,
+      });
+
+      if (result.canceled) return;
+
+      const imageUri = result.assets[0].uri;
+      
+      // Camera photos are always trusted (real-time capture)
+      // But we still validate for consistency
+      setIsValidatingImage(true);
+      const validation = await validateImageForReview(imageUri, user.tier);
+      setExifValidationResult(validation.result);
+      setIsValidatingImage(false);
+
+      logExifValidation(user.id, validation.result, 'review');
+
+      // Camera photos should always pass (unless EXIF is stripped)
+      setNewPostImage(imageUri);
+      
+      if (validation.result.trustScore < 100 && user.tier !== 'premium') {
+        Alert.alert(
+          '✅ Снимка добавена',
+          `Trust Score: ${validation.result.trustScore}%`,
+          [{ text: 'OK' }]
+        );
+      }
+    } catch (error: any) {
+      setIsValidatingImage(false);
+      Alert.alert('Грешка', 'Не успяхме да направим снимка. Опитайте отново.');
+      console.error('[EXIF] Camera error:', error);
+    }
+  };
+
   const handleCreatePost = async () => {
     if (isGuest) {
       setShowRegistrationModal(true);
       return;
     }
 
-    if (!newPostContent.trim()) return;
+    if (!newPostContent.trim() && !newPostImage) return;
 
     // Create local post first (optimistic update)
     const localPost: FeedPost = {
@@ -226,6 +335,7 @@ export default function FeedScreen() {
       userId: user.id,
       timestamp: Date.now(),
       content: newPostContent.trim(),
+      imageUri: newPostImage || undefined,
       likes: [],
       comments: [],
       type: newPostType,
@@ -272,6 +382,8 @@ export default function FeedScreen() {
     setNewPostRating(5);
     setNewPostCategory("vitamins");
     setNewPostType("supplement");
+    setNewPostImage(null);
+    setExifValidationResult(null);
     setShowCreatePostModal(false);
   };
 
@@ -1201,6 +1313,81 @@ export default function FeedScreen() {
                 </>
               )}
 
+              {/* Image Upload (only for supplement reviews) */}
+              {newPostType === "supplement" && (
+                <View className="mb-4">
+                  <Text className="text-sm font-semibold text-gray-700 mb-2">
+                    Снимка на продукта {user.tier === 'premium' ? '(опционално)' : '(препоръчително)'}
+                  </Text>
+                  
+                  {/* Image Preview */}
+                  {newPostImage && (
+                    <View className="mb-3">
+                      <Image 
+                        source={{ uri: newPostImage }} 
+                        className="w-full h-48 rounded-lg"
+                        resizeMode="cover"
+                      />
+                      {exifValidationResult && user.tier !== 'premium' && (
+                        <View className="mt-2 p-2 bg-gray-50 rounded-lg">
+                          <Text className="text-xs text-gray-600">
+                            Trust Score: {exifValidationResult.trustScore}%
+                          </Text>
+                          <Text className="text-xs text-gray-500 mt-1">
+                            {exifValidationResult.verdict === 'APPROVED' ? '✅ Валидна снимка' : 
+                             exifValidationResult.verdict === 'SUSPICIOUS' ? '⚠️ Съмнителна' : '❌ Невалидна'}
+                          </Text>
+                        </View>
+                      )}
+                      <Pressable 
+                        onPress={() => {
+                          setNewPostImage(null);
+                          setExifValidationResult(null);
+                        }}
+                        className="absolute top-2 right-2 bg-black/50 rounded-full p-2"
+                      >
+                        <Ionicons name="close" size={20} color="#fff" />
+                      </Pressable>
+                    </View>
+                  )}
+                  
+                  {/* Image Picker Buttons */}
+                  {!newPostImage && (
+                    <View className="flex-row">
+                      <Pressable
+                        onPress={handlePickImageForReview}
+                        disabled={isValidatingImage}
+                        className="flex-1 bg-blue-100 py-3 rounded-lg mr-2 flex-row items-center justify-center"
+                      >
+                        {isValidatingImage ? (
+                          <ActivityIndicator color="#3b82f6" />
+                        ) : (
+                          <>
+                            <Ionicons name="images-outline" size={20} color="#3b82f6" />
+                            <Text className="ml-2 text-blue-600 font-semibold">Избери снимка</Text>
+                          </>
+                        )}
+                      </Pressable>
+                      
+                      <Pressable
+                        onPress={handleTakePhotoForReview}
+                        disabled={isValidatingImage}
+                        className="flex-1 bg-green-100 py-3 rounded-lg flex-row items-center justify-center"
+                      >
+                        <Ionicons name="camera-outline" size={20} color="#20" />
+                        <Text className="ml-2 text-green-600 font-semibold">Направи снимка</Text>
+                      </Pressable>
+                    </View>
+                  )}
+                  
+                  {user.tier !== 'premium' && !newPostImage && (
+                    <Text className="text-xs text-gray-500 mt-2">
+                      💡 Снимките се верифицират автоматично за борба със spam
+                    </Text>
+                  )}
+                </View>
+              )}
+
               {/* Content */}
               <View className="mb-6">
                 <Text className="text-sm font-semibold text-gray-700 mb-2">
@@ -1220,9 +1407,12 @@ export default function FeedScreen() {
 
               <Pressable
                 onPress={handleCreatePost}
-                disabled={!newPostContent.trim() || (newPostType === "supplement" && !newPostSupplementName.trim())}
+                disabled={
+                  (!newPostContent.trim() && !newPostImage) || 
+                  (newPostType === "supplement" && !newPostSupplementName.trim())
+                }
                 className={`py-4 rounded-lg ${
-                  !newPostContent.trim() || (newPostType === "supplement" && !newPostSupplementName.trim())
+                  (!newPostContent.trim() && !newPostImage) || (newPostType === "supplement" && !newPostSupplementName.trim())
                     ? "bg-gray-300" 
                     : "bg-blue-500"
                 }`}
