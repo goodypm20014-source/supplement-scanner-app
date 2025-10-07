@@ -6,8 +6,11 @@ import * as Haptics from "expo-haptics";
 import { useNavigation, useRoute } from "@react-navigation/native";
 import type { ScanRecord } from "../state/appStore";
 import { useAppStore } from "../state/appStore";
+import { useTheme } from "../utils/ThemeContext";
+import { ThemedText } from "../components/ThemedText";
 
 export default function ScanResultScreen() {
+  const { colors, theme } = useTheme();
   const navigation = useNavigation();
   const route = useRoute();
   const { scanRecord } = (route.params || {}) as { scanRecord?: ScanRecord };
