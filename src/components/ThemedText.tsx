@@ -1,6 +1,7 @@
 import React from "react";
 import { Text as RNText, TextProps, TextStyle } from "react-native";
 import { useAppStore, FontSize } from "../state/appStore";
+import { useTheme } from "../utils/ThemeContext";
 
 // Font size multipliers
 const fontSizeMultipliers: Record<FontSize, number> = {
@@ -17,6 +18,7 @@ interface ThemedTextProps extends TextProps {
 export function ThemedText({ style, ...props }: ThemedTextProps) {
   const fontSize = useAppStore((s) => s.settings.fontSize);
   const multiplier = fontSizeMultipliers[fontSize];
+  const { colors } = useTheme();
   
   // Extract fontSize from style and apply multiplier
   const flatStyle = Array.isArray(style) 
@@ -26,10 +28,14 @@ export function ThemedText({ style, ...props }: ThemedTextProps) {
   const baseFontSize = (flatStyle as TextStyle).fontSize || 16;
   const scaledFontSize = baseFontSize * multiplier;
   
+  // Check if color is already set in style
+  const hasColor = flatStyle && 'color' in flatStyle;
+  
   return (
     <RNText 
       {...props} 
       style={[
+        !hasColor && { color: colors.text }, // Add theme color if not set
         style,
         { fontSize: scaledFontSize }
       ]}
