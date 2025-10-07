@@ -24,11 +24,14 @@ export default function DatabaseScreen() {
   const stacks = useAppStore((s) => s.stacks);
   const friends = useAppStore((s) => s.friends);
   const addFavorite = useAppStore((s) => s.addFavorite);
+  const addSupplementToStack = useAppStore((s) => s.addSupplementToStack);
+  const addMessage = useAppStore((s) => s.addMessage);
   const canAccessFullDatabase = useAppStore((s) => s.canAccessFullDatabase);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [showShareModal, setShowShareModal] = useState(false);
   const [showStackModal, setShowStackModal] = useState(false);
+  const [showReviewModal, setShowReviewModal] = useState(false);
   const [reviewText, setReviewText] = useState("");
   const [reviewRating, setReviewRating] = useState(5);
 
@@ -372,7 +375,10 @@ export default function DatabaseScreen() {
                   <Text className="text-white font-bold text-lg ml-2">Сподели с приятел</Text>
                 </Pressable>
 
-                <Pressable className="bg-amber-500 py-4 rounded-xl flex-row items-center justify-center">
+                <Pressable 
+                  className="bg-amber-500 py-4 rounded-xl flex-row items-center justify-center"
+                  onPress={() => setShowReviewModal(true)}
+                >
                   <Ionicons name="star" size={22} color="white" />
                   <Text className="text-white font-bold text-lg ml-2">Напиши ревю</Text>
                 </Pressable>
@@ -409,8 +415,22 @@ export default function DatabaseScreen() {
                     key={friend.id}
                     className="flex-row items-center py-3 border-b border-gray-100"
                     onPress={() => {
-                      setShowShareModal(false);
-                      alert(`Споделено с ${friend.name}!`);
+                      if (selectedProduct) {
+                        // Send message with product info
+                        addMessage({
+                          id: Date.now().toString(),
+                          fromUserId: user.id,
+                          fromUserName: user.name,
+                          toUserId: friend.userId,
+                          content: `Препоръчвам ти ${selectedProduct.name} от ${selectedProduct.brand}. Оценка: ${selectedProduct.score}/100`,
+                          timestamp: Date.now(),
+                          read: false,
+                          type: "supplement_share",
+                          attachedData: selectedProduct,
+                        });
+                        setShowShareModal(false);
+                        alert(`Споделено с ${friend.name}!`);
+                      }
                     }}
                   >
                     <View className="w-12 h-12 bg-gray-300 rounded-full" />
@@ -455,8 +475,11 @@ export default function DatabaseScreen() {
                     key={stack.id}
                     className="py-3 border-b border-gray-100"
                     onPress={() => {
-                      setShowStackModal(false);
-                      alert(`Добавено към ${stack.name}!`);
+                      if (selectedProduct) {
+                        addSupplementToStack(stack.id, selectedProduct.name);
+                        setShowStackModal(false);
+                        alert(`"${selectedProduct.name}" добавен към "${stack.name}"!`);
+                      }
                     }}
                   >
                     <Text className="font-semibold text-base">{stack.name}</Text>
@@ -465,6 +488,77 @@ export default function DatabaseScreen() {
                     </Text>
                   </Pressable>
                 ))
+              )}
+            </ScrollView>
+          </View>
+        </View>
+      </Modal>
+
+      {/* Write Review Modal */}
+      <Modal
+        visible={showReviewModal}
+        animationType="slide"
+        transparent={true}
+        onRequestClose={() => setShowReviewModal(false)}
+      >
+        <View className="flex-1 justify-end bg-black/50">
+          <View className="bg-white rounded-t-3xl" style={{ maxHeight: "80%" }}>
+            <View className="px-4 py-3 border-b border-gray-200 flex-row items-center justify-between">
+              <Text className="text-lg font-bold">Напиши ревю</Text>
+              <Pressable onPress={() => setShowReviewModal(false)} className="p-2">
+                <Ionicons name="close" size={24} color="#000" />
+              </Pressable>
+            </View>
+            <ScrollView className="px-4 py-4">
+              {selectedProduct && (
+                <>
+                  <Text className="font-semibold text-base mb-2">{selectedProduct.name}</Text>
+                  <Text className="text-sm text-gray-600 mb-4">{selectedProduct.brand}</Text>
+
+                  {/* Star rating */}
+                  <Text className="font-semibold mb-2">Оценка:</Text>
+                  <View className="flex-row mb-4">
+                    {[1, 2, 3, 4, 5].map((star) => (
+                      <Pressable key={star} onPress={() => setReviewRating(star)} className="mr-2">
+                        <Ionicons
+                          name={star <= reviewRating ? "star" : "star-outline"}
+                          size={32}
+                          color="#f59e0b"
+                        />
+                      </Pressable>
+                    ))}
+                  </View>
+
+                  {/* Review text */}
+                  <Text className="font-semibold mb-2">Вашето мнение:</Text>
+                  <TextInput
+                    value={reviewText}
+                    onChangeText={setReviewText}
+                    placeholder="Споделете вашия опит с този продукт..."
+                    placeholderTextColor="#999"
+                    multiline
+                    numberOfLines={6}
+                    className="border border-gray-300 rounded-lg p-3 mb-4"
+                    style={{ height: 120, textAlignVertical: "top" }}
+                  />
+
+                  {/* Submit button */}
+                  <Pressable
+                    onPress={() => {
+                      if (reviewText.trim()) {
+                        setShowReviewModal(false);
+                        setReviewText("");
+                        setReviewRating(5);
+                        alert("Благодарим за вашето ревю!");
+                      }
+                    }}
+                    className="bg-amber-500 py-4 rounded-xl items-center"
+                    disabled={!reviewText.trim()}
+                    style={{ opacity: reviewText.trim() ? 1 : 0.5 }}
+                  >
+                    <Text className="text-white font-bold text-lg">Публикувай ревю</Text>
+                  </Pressable>
+                </>
               )}
             </ScrollView>
           </View>

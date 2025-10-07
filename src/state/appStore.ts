@@ -186,6 +186,7 @@ interface AppState {
   addStack: (stack: Stack) => void;
   updateStack: (id: string, stack: Partial<Stack>) => void;
   removeStack: (id: string) => void;
+  addSupplementToStack: (stackId: string, supplementName: string) => void;
   canAccessStacks: () => boolean;
   toggleStackPublic: (stackId: string) => void;
   likeStack: (stackId: string) => void;
@@ -348,6 +349,16 @@ export const useAppStore = create<AppState>()(
       removeStack: (id) => {
         set((state) => ({
           stacks: state.stacks.filter((stack) => stack.id !== id),
+        }));
+      },
+
+      addSupplementToStack: (stackId, supplementName) => {
+        set((state) => ({
+          stacks: state.stacks.map((stack) =>
+            stack.id === stackId && !stack.supplements.includes(supplementName)
+              ? { ...stack, supplements: [...stack.supplements, supplementName] }
+              : stack
+          ),
         }));
       },
 

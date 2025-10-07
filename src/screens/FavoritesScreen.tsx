@@ -11,6 +11,7 @@ export default function FavoritesScreen() {
   const stacks = useAppStore((s) => s.stacks);
   const canAccessFavorites = useAppStore((s) => s.canAccessFavorites);
   const removeFavorite = useAppStore((s) => s.removeFavorite);
+  const addSupplementToStack = useAppStore((s) => s.addSupplementToStack);
   const [selectedFavorite, setSelectedFavorite] = useState<any>(null);
   const [showStackModal, setShowStackModal] = useState(false);
 
@@ -145,8 +146,11 @@ export default function FavoritesScreen() {
                   <Pressable
                     key={stack.id}
                     onPress={() => {
-                      // Add to stack logic here
-                      setShowStackModal(false);
+                      if (selectedFavorite) {
+                        addSupplementToStack(stack.id, selectedFavorite.name);
+                        setShowStackModal(false);
+                        alert(`"${selectedFavorite.name}" добавен към "${stack.name}"!`);
+                      }
                     }}
                     className="border border-gray-200 rounded-xl p-4 mb-3"
                   >

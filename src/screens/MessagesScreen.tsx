@@ -8,14 +8,17 @@ import { createMaterialTopTabNavigator } from "@react-navigation/material-top-ta
 const TopTab = createMaterialTopTabNavigator();
 
 function MessagesTab() {
+  const user = useAppStore((s) => s.user);
   const messages = useAppStore((s) => s.messages);
   const markMessageAsRead = useAppStore((s) => s.markMessageAsRead);
+  const addMessage = useAppStore((s) => s.addMessage);
   const [selectedConversation, setSelectedConversation] = useState<string | null>(null);
   const [replyText, setReplyText] = useState("");
 
   // Group messages by conversation
   const conversations = messages.reduce((acc: any, msg) => {
-    const otherId = msg.fromUserId;
+    // Group by the other user (not current user)
+    const otherId = msg.fromUserId === user.id ? msg.toUserId : msg.fromUserId;
     if (!acc[otherId]) {
       acc[otherId] = [];
     }
@@ -40,14 +43,24 @@ function MessagesTab() {
   };
 
   const handleSendReply = () => {
-    if (replyText.trim()) {
-      // In a real app, this would send the message to the backend
-      // For now, we'll just show a success state
+    if (replyText.trim() && selectedConversation) {
+      const conversationMsgs = getConversationMessages(selectedConversation);
+      const otherUser = conversationMsgs[0];
+      
+      // Add the reply as a new message
+      addMessage({
+        id: Date.now().toString(),
+        fromUserId: user.id,
+        fromUserName: user.name,
+        toUserId: selectedConversation,
+        content: replyText.trim(),
+        timestamp: Date.now(),
+        read: false,
+        type: "message",
+      });
+      
       setReplyText("");
-      // Close modal after a short delay to show the message was "sent"
-      setTimeout(() => {
-        setSelectedConversation(null);
-      }, 300);
+      alert("Съобщението е изпратено!");
     }
   };
 
@@ -116,14 +129,24 @@ function MessagesTab() {
               {/* Header */}
               <View className="px-4 py-3 border-b border-gray-200 flex-row items-center justify-between">
                 <View className="flex-row items-center flex-1">
-                  <View className="w-10 h-10 bg-blue-500 rounded-full items-center justify-center mr-3">
-                    <Text className="text-white font-bold">
-                      {getConversationMessages(selectedConversation)[0]?.fromUserName[0]}
-                    </Text>
-                  </View>
-                  <Text className="text-lg font-semibold">
-                    {getConversationMessages(selectedConversation)[0]?.fromUserName}
-                  </Text>
+                  {(() => {
+                    const convoMsgs = getConversationMessages(selectedConversation);
+                    const otherUser = convoMsgs[0]?.fromUserId === user.id 
+                      ? { name: "Unknown", id: selectedConversation }
+                      : { name: convoMsgs[0]?.fromUserName || "Unknown", id: convoMsgs[0]?.fromUserId };
+                    return (
+                      <>
+                        <View className="w-10 h-10 bg-blue-500 rounded-full items-center justify-center mr-3">
+                          <Text className="text-white font-bold">
+                            {otherUser.name[0]}
+                          </Text>
+                        </View>
+                        <Text className="text-lg font-semibold">
+                          {otherUser.name}
+                        </Text>
+                      </>
+                    );
+                  })()}
                 </View>
                 <Pressable onPress={() => setSelectedConversation(null)}>
                   <Ionicons name="close" size={28} color="#666" />
@@ -135,19 +158,34 @@ function MessagesTab() {
                 {getConversationMessages(selectedConversation)
                   .slice()
                   .reverse()
-                  .map((msg: any) => (
-                    <View key={msg.id} className="mb-4">
-                      <View className="bg-gray-100 rounded-2xl rounded-tl-sm px-4 py-3 self-start max-w-[80%]">
-                        <Text className="text-base">{msg.content}</Text>
+                  .map((msg: any) => {
+                    const isFromMe = msg.fromUserId === user.id;
+                    return (
+                      <View key={msg.id} className="mb-4">
+                        <View
+                          className={`rounded-2xl px-4 py-3 max-w-[80%] ${
+                            isFromMe
+                              ? "bg-blue-500 rounded-br-sm self-end"
+                              : "bg-gray-100 rounded-tl-sm self-start"
+                          }`}
+                        >
+                          <Text className={`text-base ${isFromMe ? "text-white" : "text-black"}`}>
+                            {msg.content}
+                          </Text>
+                        </View>
+                        <Text
+                          className={`text-xs text-gray-400 mt-1 ${
+                            isFromMe ? "mr-2 text-right" : "ml-2"
+                          }`}
+                        >
+                          {new Date(msg.timestamp).toLocaleTimeString("bg-BG", {
+                            hour: "2-digit",
+                            minute: "2-digit",
+                          })}
+                        </Text>
                       </View>
-                      <Text className="text-xs text-gray-400 mt-1 ml-2">
-                        {new Date(msg.timestamp).toLocaleTimeString("bg-BG", {
-                          hour: "2-digit",
-                          minute: "2-digit",
-                        })}
-                      </Text>
-                    </View>
-                  ))}
+                    );
+                  })}
               </ScrollView>
 
               {/* Reply Input */}
