@@ -455,17 +455,19 @@ export default function ProfileScreen() {
 
       {/* Friends List Modal */}
       <Modal visible={showFriendsModal} transparent animationType="slide">
-        <SafeAreaView className="flex-1 bg-white">
+        <View className="flex-1 bg-white">
           {/* Header */}
-          <View className="px-4 py-3 border-b border-gray-200 flex-row items-center justify-between" style={{ paddingTop: 50 }}>
-            <Text className="text-2xl font-bold">Приятели</Text>
-            <Pressable onPress={() => {
-              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-              setShowFriendsModal(false);
-            }}>
-              <Ionicons name="close" size={28} color="#666" />
-            </Pressable>
-          </View>
+          <SafeAreaView edges={["top"]} className="bg-white">
+            <View className="px-4 py-3 border-b border-gray-200 flex-row items-center justify-between">
+              <Text className="text-2xl font-bold">Приятели</Text>
+              <Pressable onPress={() => {
+                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                setShowFriendsModal(false);
+              }}>
+                <Ionicons name="close" size={28} color="#666" />
+              </Pressable>
+            </View>
+          </SafeAreaView>
 
           <ScrollView className="flex-1">
             {/* Accepted Friends */}
@@ -580,7 +582,9 @@ export default function ProfileScreen() {
               </View>
             )}
           </ScrollView>
-        </SafeAreaView>
+          
+          <SafeAreaView edges={["bottom"]} />
+        </View>
       </Modal>
     </SafeAreaView>
   );

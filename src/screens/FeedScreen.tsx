@@ -954,13 +954,18 @@ export default function FeedScreen() {
       {/* Registration Modal */}
       <Modal visible={showRegistrationModal} transparent animationType="slide">
         <View className="flex-1 bg-black/50 justify-end">
-          <View className="bg-white rounded-t-3xl p-6 pb-8">
-            <View className="flex-row items-center justify-between mb-6">
-              <Text className="text-2xl font-bold">Регистрация</Text>
-              <Pressable onPress={() => setShowRegistrationModal(false)}>
-                <Ionicons name="close" size={28} color="#666" />
-              </Pressable>
+          <SafeAreaView edges={["top"]} className="bg-white rounded-t-3xl">
+            <View className="px-6 pt-6 pb-4 border-b border-gray-200">
+              <View className="flex-row items-center justify-between">
+                <Text className="text-2xl font-bold">Регистрация</Text>
+                <Pressable onPress={() => setShowRegistrationModal(false)}>
+                  <Ionicons name="close" size={28} color="#666" />
+                </Pressable>
+              </View>
             </View>
+          </SafeAreaView>
+
+          <View className="bg-white px-6 pb-8">
 
             <View className="mb-6">
               <Text className="text-gray-700 text-base leading-6 mb-4">
@@ -999,26 +1004,30 @@ export default function FeedScreen() {
               <Text className="text-blue-500 font-semibold">Влезте</Text>
             </Text>
           </View>
+          
+          <SafeAreaView edges={["bottom"]} />
         </View>
       </Modal>
 
       {/* Post Detail Modal */}
       {selectedPost && showPostDetailModal && (
         <Modal visible={showPostDetailModal} animationType="slide">
-          <SafeAreaView className="flex-1 bg-white">
+          <View className="flex-1 bg-white">
             {/* Header */}
-            <View className="px-4 py-3 border-b border-gray-200 flex-row items-center justify-between" style={{ paddingTop: 50 }}>
-              <Pressable onPress={() => {
-                setShowPostDetailModal(false);
-                setSelectedPost(null);
-                setCommentText("");
-                setCommentImage(null);
-              }}>
-                <Ionicons name="arrow-back" size={28} color="#000" />
-              </Pressable>
-              <Text className="text-lg font-semibold">Публикация</Text>
-              <View style={{ width: 28 }} />
-            </View>
+            <SafeAreaView edges={["top"]} className="bg-white">
+              <View className="px-4 py-3 border-b border-gray-200 flex-row items-center justify-between">
+                <Pressable onPress={() => {
+                  setShowPostDetailModal(false);
+                  setSelectedPost(null);
+                  setCommentText("");
+                  setCommentImage(null);
+                }}>
+                  <Ionicons name="arrow-back" size={28} color="#000" />
+                </Pressable>
+                <Text className="text-lg font-semibold">Публикация</Text>
+                <View style={{ width: 28 }} />
+              </View>
+            </SafeAreaView>
 
             <ScrollView ref={commentsScrollRef} className="flex-1">
               {/* Post Content */}
@@ -1325,19 +1334,23 @@ export default function FeedScreen() {
                 </View>
               </View>
             </KeyboardAvoidingView>
-          </SafeAreaView>
+            
+            <SafeAreaView edges={["bottom"]} />
+          </View>
         </Modal>
       )}
 
       {/* Create Post Modal */}
       <Modal visible={showCreatePostModal} animationType="slide">
-        <SafeAreaView className="flex-1 bg-white">
-          <View className="px-4 py-3 border-b border-gray-200 flex-row items-center justify-between">
-            <Text className="text-2xl font-bold">Нова публикация</Text>
-            <Pressable onPress={() => setShowCreatePostModal(false)}>
-              <Ionicons name="close" size={28} color="#666" />
-            </Pressable>
-          </View>
+        <View className="flex-1 bg-white">
+          <SafeAreaView edges={["top"]} className="bg-white">
+            <View className="px-4 py-3 border-b border-gray-200 flex-row items-center justify-between">
+              <Text className="text-2xl font-bold">Нова публикация</Text>
+              <Pressable onPress={() => setShowCreatePostModal(false)}>
+                <Ionicons name="close" size={28} color="#666" />
+              </Pressable>
+            </View>
+          </SafeAreaView>
 
           <KeyboardAvoidingView 
             behavior={Platform.OS === "ios" ? "padding" : "height"}
@@ -1554,21 +1567,25 @@ export default function FeedScreen() {
               </Pressable>
             </ScrollView>
           </KeyboardAvoidingView>
-        </SafeAreaView>
+          
+          <SafeAreaView edges={["bottom"]} />
+        </View>
       </Modal>
 
       {/* Edit Post Modal */}
       <Modal visible={showEditPostModal} animationType="slide">
-        <SafeAreaView className="flex-1 bg-white">
-          <View className="px-4 py-3 border-b border-gray-200 flex-row items-center justify-between">
-            <Text className="text-2xl font-bold">Редактирай публикация</Text>
-            <Pressable onPress={() => {
-              setShowEditPostModal(false);
-              setEditingPost(null);
-            }}>
-              <Ionicons name="close" size={28} color="#666" />
-            </Pressable>
-          </View>
+        <View className="flex-1 bg-white">
+          <SafeAreaView edges={["top"]} className="bg-white">
+            <View className="px-4 py-3 border-b border-gray-200 flex-row items-center justify-between">
+              <Text className="text-2xl font-bold">Редактирай публикация</Text>
+              <Pressable onPress={() => {
+                setShowEditPostModal(false);
+                setEditingPost(null);
+              }}>
+                <Ionicons name="close" size={28} color="#666" />
+              </Pressable>
+            </View>
+          </SafeAreaView>
 
           <KeyboardAvoidingView 
             behavior={Platform.OS === "ios" ? "padding" : "height"}
@@ -1684,7 +1701,9 @@ export default function FeedScreen() {
               </Pressable>
             </ScrollView>
           </KeyboardAvoidingView>
-        </SafeAreaView>
+          
+          <SafeAreaView edges={["bottom"]} />
+        </View>
       </Modal>
 
       {/* Fullscreen Image Modal */}
@@ -1697,7 +1716,7 @@ export default function FeedScreen() {
           handleResetZoom();
         }}
       >
-        <View className="flex-1 bg-black">
+        <SafeAreaView edges={["top", "bottom"]} className="flex-1 bg-black">
           <ScrollView
             maximumZoomScale={3}
             minimumZoomScale={1}
@@ -1722,7 +1741,7 @@ export default function FeedScreen() {
           </ScrollView>
 
           {/* Top Bar - Close Button */}
-          <View className="absolute top-0 left-0 right-0 pt-12 px-4 flex-row justify-between items-center">
+          <View className="absolute top-0 left-0 right-0 pt-2 px-4 flex-row justify-between items-center">
             <View className="w-10" />
             <Pressable 
               onPress={() => {
@@ -1736,7 +1755,7 @@ export default function FeedScreen() {
           </View>
 
           {/* Bottom Bar - Controls */}
-          <View className="absolute bottom-0 left-0 right-0 pb-12 px-4">
+          <View className="absolute bottom-0 left-0 right-0 pb-2 px-4">
             <View className="bg-black/70 rounded-2xl p-4 flex-row justify-around items-center">
               {/* Zoom Out */}
               <Pressable 
@@ -1786,7 +1805,7 @@ export default function FeedScreen() {
               </Pressable>
             </View>
           </View>
-        </View>
+        </SafeAreaView>
       </Modal>
 
       {/* Spam Filter Rejection Modal */}

@@ -260,18 +260,20 @@ export default function DatabaseScreen() {
         onRequestClose={() => setSelectedProduct(null)}
       >
         {selectedProduct && (
-          <SafeAreaView className="flex-1 bg-white">
+          <View className="flex-1 bg-white">
             {/* Modal header */}
-            <View className="px-4 py-3 border-b border-gray-200 flex-row items-center justify-between">
-              <Pressable onPress={() => {
-                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                setSelectedProduct(null);
-              }} className="p-2">
-                <Ionicons name="close" size={28} color="#000" />
-              </Pressable>
-              <Text className="text-lg font-bold flex-1 text-center">Детайли</Text>
-              <View style={{ width: 44 }} />
-            </View>
+            <SafeAreaView edges={["top"]} className="bg-white">
+              <View className="px-4 py-3 border-b border-gray-200 flex-row items-center justify-between">
+                <Pressable onPress={() => {
+                  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                  setSelectedProduct(null);
+                }} className="p-2">
+                  <Ionicons name="close" size={28} color="#000" />
+                </Pressable>
+                <Text className="text-lg font-bold flex-1 text-center">Детайли</Text>
+                <View style={{ width: 44 }} />
+              </View>
+            </SafeAreaView>
 
             <ScrollView className="flex-1">
               {/* Product header */}
@@ -411,7 +413,9 @@ export default function DatabaseScreen() {
                 </Pressable>
               </View>
             </ScrollView>
-          </SafeAreaView>
+            
+            <SafeAreaView edges={["bottom"]} />
+          </View>
         )}
       </Modal>
 
@@ -423,7 +427,7 @@ export default function DatabaseScreen() {
         onRequestClose={() => setShowShareModal(false)}
       >
         <View className="flex-1 justify-end bg-black/50">
-          <View className="bg-white rounded-t-3xl" style={{ maxHeight: "80%" }}>
+          <SafeAreaView edges={["top"]} className="bg-white rounded-t-3xl" style={{ maxHeight: "80%" }}>
             <View className="px-4 py-3 border-b border-gray-200 flex-row items-center justify-between">
               <Text className="text-lg font-bold">Сподели с приятел</Text>
               <Pressable onPress={() => {
@@ -433,6 +437,9 @@ export default function DatabaseScreen() {
                 <Ionicons name="close" size={24} color="#000" />
               </Pressable>
             </View>
+          </SafeAreaView>
+          
+          <View className="bg-white" style={{ maxHeight: "80%" }}>
             <ScrollView className="px-4 py-3">
               {friends.length === 0 ? (
                 <View className="py-12 items-center">
@@ -474,6 +481,8 @@ export default function DatabaseScreen() {
                 ))
               )}
             </ScrollView>
+            
+            <SafeAreaView edges={["bottom"]} />
           </View>
         </View>
       </Modal>
@@ -486,7 +495,7 @@ export default function DatabaseScreen() {
         onRequestClose={() => setShowStackModal(false)}
       >
         <View className="flex-1 justify-end bg-black/50">
-          <View className="bg-white rounded-t-3xl" style={{ maxHeight: "80%" }}>
+          <SafeAreaView edges={["top"]} className="bg-white rounded-t-3xl" style={{ maxHeight: "80%" }}>
             <View className="px-4 py-3 border-b border-gray-200 flex-row items-center justify-between">
               <Text className="text-lg font-bold">Избери Stack</Text>
               <Pressable onPress={() => {
@@ -496,6 +505,9 @@ export default function DatabaseScreen() {
                 <Ionicons name="close" size={24} color="#000" />
               </Pressable>
             </View>
+          </SafeAreaView>
+          
+          <View className="bg-white" style={{ maxHeight: "80%" }}>
             <ScrollView className="px-4 py-3">
               {stacks.length === 0 ? (
                 <View className="py-12 items-center">
@@ -525,6 +537,8 @@ export default function DatabaseScreen() {
                 ))
               )}
             </ScrollView>
+            
+            <SafeAreaView edges={["bottom"]} />
           </View>
         </View>
       </Modal>
@@ -535,16 +549,18 @@ export default function DatabaseScreen() {
         animationType="slide"
         onRequestClose={() => setShowReviewModal(false)}
       >
-        <SafeAreaView className="flex-1 bg-white">
-          <View className="px-4 py-3 border-b border-gray-200 flex-row items-center justify-between">
-            <Text className="text-lg font-bold">Напиши ревю</Text>
-            <Pressable onPress={() => {
-              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-              setShowReviewModal(false);
-            }} className="p-2">
-              <Ionicons name="close" size={24} color="#000" />
-            </Pressable>
-          </View>
+        <View className="flex-1 bg-white">
+          <SafeAreaView edges={["top"]} className="bg-white">
+            <View className="px-4 py-3 border-b border-gray-200 flex-row items-center justify-between">
+              <Text className="text-lg font-bold">Напиши ревю</Text>
+              <Pressable onPress={() => {
+                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                setShowReviewModal(false);
+              }} className="p-2">
+                <Ionicons name="close" size={24} color="#000" />
+              </Pressable>
+            </View>
+          </SafeAreaView>
 
           <KeyboardAvoidingView 
             behavior={Platform.OS === "ios" ? "padding" : "height"}
@@ -620,7 +636,9 @@ export default function DatabaseScreen() {
               )}
             </ScrollView>
           </KeyboardAvoidingView>
-        </SafeAreaView>
+          
+          <SafeAreaView edges={["bottom"]} />
+        </View>
       </Modal>
 
       {/* Toast Notification */}

@@ -344,16 +344,18 @@ export default function StacksScreen() {
 
       {/* Create Stack Modal */}
       <Modal visible={showCreateModal} animationType="slide">
-        <SafeAreaView className="flex-1 bg-white">
-          <View className="px-4 py-3 border-b border-gray-200 flex-row items-center justify-between">
-            <Text className="text-2xl font-bold">Нов Stack</Text>
-            <Pressable onPress={() => {
-              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-              setShowCreateModal(false);
-            }}>
-              <Ionicons name="close" size={28} color="#666" />
-            </Pressable>
-          </View>
+        <View className="flex-1 bg-white">
+          <SafeAreaView edges={["top"]} className="bg-white">
+            <View className="px-4 py-3 border-b border-gray-200 flex-row items-center justify-between">
+              <Text className="text-2xl font-bold">Нов Stack</Text>
+              <Pressable onPress={() => {
+                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                setShowCreateModal(false);
+              }}>
+                <Ionicons name="close" size={28} color="#666" />
+              </Pressable>
+            </View>
+          </SafeAreaView>
 
           <KeyboardAvoidingView 
             behavior={Platform.OS === "ios" ? "padding" : "height"}
@@ -456,7 +458,9 @@ export default function StacksScreen() {
             </Pressable>
             </ScrollView>
           </KeyboardAvoidingView>
-        </SafeAreaView>
+          
+          <SafeAreaView edges={["bottom"]} />
+        </View>
       </Modal>
     </SafeAreaView>
   );

@@ -459,18 +459,20 @@ export default function StackDetailScreen() {
         presentationStyle="pageSheet"
         onRequestClose={() => setSelectedSupplement(null)}
       >
-        <SafeAreaView className="flex-1 bg-white" edges={["top", "bottom"]}>
-          <View className="px-4 py-3 border-b border-gray-200 flex-row items-center justify-between">
-            <Text className="text-lg font-bold flex-1">Информация за добавка</Text>
-            <Pressable
-              onPress={() => {
-                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                setSelectedSupplement(null);
-              }}
-            >
-              <Ionicons name="close" size={28} color="#666" />
-            </Pressable>
-          </View>
+        <View className="flex-1 bg-white">
+          <SafeAreaView edges={["top"]} className="bg-white">
+            <View className="px-4 py-3 border-b border-gray-200 flex-row items-center justify-between">
+              <Text className="text-lg font-bold flex-1">Информация за добавка</Text>
+              <Pressable
+                onPress={() => {
+                  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                  setSelectedSupplement(null);
+                }}
+              >
+                <Ionicons name="close" size={28} color="#666" />
+              </Pressable>
+            </View>
+          </SafeAreaView>
 
           <ScrollView className="flex-1 px-4 py-4">
             <Text className="text-2xl font-bold mb-4">{selectedSupplement}</Text>
@@ -496,7 +498,9 @@ export default function StackDetailScreen() {
               <Text className="text-white font-bold text-lg">Отвори База данни</Text>
             </Pressable>
           </ScrollView>
-        </SafeAreaView>
+          
+          <SafeAreaView edges={["bottom"]} />
+        </View>
       </Modal>
     </SafeAreaView>
   );

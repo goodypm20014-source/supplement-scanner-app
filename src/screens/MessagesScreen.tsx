@@ -126,36 +126,38 @@ function MessagesTab() {
       {/* Conversation Modal */}
       {selectedConversation && (
         <Modal visible={!!selectedConversation} animationType="slide">
-          <SafeAreaView className="flex-1 bg-white">
-            {/* Header */}
-            <View className="px-4 py-3 border-b border-gray-200 flex-row items-center justify-between">
-              <View className="flex-row items-center flex-1">
-                {(() => {
-                  const convoMsgs = getConversationMessages(selectedConversation);
-                  const otherUser = convoMsgs[0]?.fromUserId === user.id 
-                    ? { name: "Unknown", id: selectedConversation }
-                    : { name: convoMsgs[0]?.fromUserName || "Unknown", id: convoMsgs[0]?.fromUserId };
-                  return (
-                    <>
-                      <View className="w-10 h-10 bg-blue-500 rounded-full items-center justify-center mr-3">
-                        <Text className="text-white font-bold">
-                          {otherUser.name[0]}
+          <View className="flex-1 bg-white">
+            {/* Header with SafeAreaView for top inset only */}
+            <SafeAreaView edges={['top']} className="bg-white">
+              <View className="px-4 py-3 border-b border-gray-200 flex-row items-center justify-between">
+                <View className="flex-row items-center flex-1">
+                  {(() => {
+                    const convoMsgs = getConversationMessages(selectedConversation);
+                    const otherUser = convoMsgs[0]?.fromUserId === user.id 
+                      ? { name: "Unknown", id: selectedConversation }
+                      : { name: convoMsgs[0]?.fromUserName || "Unknown", id: convoMsgs[0]?.fromUserId };
+                    return (
+                      <>
+                        <View className="w-10 h-10 bg-blue-500 rounded-full items-center justify-center mr-3">
+                          <Text className="text-white font-bold">
+                            {otherUser.name[0]}
+                          </Text>
+                        </View>
+                        <Text className="text-lg font-semibold">
+                          {otherUser.name}
                         </Text>
-                      </View>
-                      <Text className="text-lg font-semibold">
-                        {otherUser.name}
-                      </Text>
-                    </>
-                  );
-                })()}
+                      </>
+                    );
+                  })()}
+                </View>
+                <Pressable onPress={() => {
+                  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                  setSelectedConversation(null);
+                }}>
+                  <Ionicons name="close" size={28} color="#666" />
+                </Pressable>
               </View>
-              <Pressable onPress={() => {
-                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                setSelectedConversation(null);
-              }}>
-                <Ionicons name="close" size={28} color="#666" />
-              </Pressable>
-            </View>
+            </SafeAreaView>
 
             <KeyboardAvoidingView
               behavior={Platform.OS === "ios" ? "padding" : "height"}
@@ -221,7 +223,10 @@ function MessagesTab() {
                 </Pressable>
               </View>
             </KeyboardAvoidingView>
-          </SafeAreaView>
+            
+            {/* Bottom safe area */}
+            <SafeAreaView edges={['bottom']} />
+          </View>
         </Modal>
       )}
     </>

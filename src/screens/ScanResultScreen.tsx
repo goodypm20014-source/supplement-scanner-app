@@ -304,18 +304,23 @@ export default function ScanResultScreen() {
       {/* Share Modal */}
       <Modal visible={showShareModal} transparent animationType="slide">
         <View className="flex-1 bg-black/50 justify-end">
-          <View className="bg-white rounded-t-3xl p-6 pb-8">
-            <View className="flex-row items-center justify-between mb-6">
-              <Text className="text-2xl font-bold">Сподели с приятел</Text>
-              <Pressable
-                onPress={() => {
-                  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                  setShowShareModal(false);
-                }}
-              >
-                <Ionicons name="close" size={28} color="#666" />
-              </Pressable>
+          <SafeAreaView edges={["top"]} className="bg-white rounded-t-3xl">
+            <View className="px-6 pt-6 pb-4 border-b border-gray-200">
+              <View className="flex-row items-center justify-between">
+                <Text className="text-2xl font-bold">Сподели с приятел</Text>
+                <Pressable
+                  onPress={() => {
+                    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                    setShowShareModal(false);
+                  }}
+                >
+                  <Ionicons name="close" size={28} color="#666" />
+                </Pressable>
+              </View>
             </View>
+          </SafeAreaView>
+
+          <View className="bg-white px-6 pb-8">
 
             {acceptedFriends.length === 0 ? (
               <View className="items-center py-8">
@@ -355,6 +360,8 @@ export default function ScanResultScreen() {
               </ScrollView>
             )}
           </View>
+          
+          <SafeAreaView edges={["bottom"]} />
         </View>
       </Modal>
     </SafeAreaView>
