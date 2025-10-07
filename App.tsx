@@ -31,11 +31,25 @@ const openai_api_key = Constants.expoConfig.extra.apikey;
 export default function App() {
   const hasCompletedOnboarding = useAppStore((s) => s.user.hasCompletedOnboarding);
   const completeOnboarding = useAppStore((s) => s.completeOnboarding);
+  const setUserTier = useAppStore((s) => s.setUserTier);
+  const addMockData = useAppStore((s) => s.addMockData);
+  const user = useAppStore((s) => s.user);
   const [showWelcome, setShowWelcome] = useState(true);
+  const [initialized, setInitialized] = useState(false);
 
   useEffect(() => {
+    // Auto-upgrade to premium for testing (DEV MODE) - do this FIRST
+    if (!initialized) {
+      if (user.tier === "guest") {
+        setUserTier("premium");
+        addMockData();
+        console.log("[App] Auto-upgraded to premium with mock data for testing");
+      }
+      setInitialized(true);
+    }
+    
     setShowWelcome(!hasCompletedOnboarding);
-  }, [hasCompletedOnboarding]);
+  }, [hasCompletedOnboarding, initialized]);
 
   if (showWelcome) {
     return (

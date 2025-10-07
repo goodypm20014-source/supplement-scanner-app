@@ -44,6 +44,8 @@ export default function FeedScreen() {
   const [selectedPostForMenu, setSelectedPostForMenu] = useState<FeedPost | null>(null);
   const [fullscreenImage, setFullscreenImage] = useState<string | null>(null);
   const [imageZoom, setImageZoom] = useState(1);
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [toastVisible, setToastVisible] = useState(false);
   
   // Create post state
   const [newPostType, setNewPostType] = useState<"supplement" | "text">("supplement");
@@ -68,6 +70,8 @@ export default function FeedScreen() {
   // Load feed from API on mount
   useEffect(() => {
     initializeFeed();
+    console.log('[Feed] Component mounted. User tier:', user.tier);
+    console.log('[Feed] Feed posts count:', feedPosts.length);
   }, []);
 
   const initializeFeed = async () => {
@@ -543,6 +547,14 @@ export default function FeedScreen() {
     setImageZoom(1);
   };
 
+  const showToast = (message: string) => {
+    setToastMessage(message);
+    setToastVisible(true);
+    setTimeout(() => {
+      setToastVisible(false);
+    }, 2000);
+  };
+
   return (
     <SafeAreaView className="flex-1 bg-white" edges={["bottom"]}>
       {/* API Status Banner */}
@@ -792,24 +804,22 @@ export default function FeedScreen() {
                         </View>
                       )}
                       {/* Three dots menu */}
-                      <Pressable
-                        onPress={(e) => {
-                          e.stopPropagation();
-                          if (isGuest) {
-                            setShowRegistrationModal(true);
-                          } else {
+                      {!isGuest && (
+                        <Pressable
+                          onPress={() => {
                             setSelectedPostForMenu(post);
                             setShowPostMenuModal(true);
-                          }
-                        }}
-                        className="p-1"
-                      >
-                        <Ionicons 
-                          name="ellipsis-horizontal" 
-                          size={20} 
-                          color={isGuest ? `rgba(107, 114, 128, ${iconOpacity})` : "#6b7280"}
-                        />
-                      </Pressable>
+                          }}
+                          hitSlop={10}
+                          className="p-2 ml-2"
+                        >
+                          <Ionicons 
+                            name="ellipsis-vertical" 
+                            size={22} 
+                            color="#6b7280"
+                          />
+                        </Pressable>
+                      )}
                     </View>
                   </View>
 
@@ -1920,10 +1930,10 @@ export default function FeedScreen() {
                     if (selectedPostForMenu) {
                       if (isPostSaved(selectedPostForMenu.id)) {
                         unsaveFeedPost(selectedPostForMenu.id);
-                        Alert.alert('Премахнато', 'Публикацията е премахната от запазените');
+                        showToast('📌 Премахнато от запазените');
                       } else {
                         saveFeedPost(selectedPostForMenu.id);
-                        Alert.alert('Запазено', 'Публикацията е запазена в колекцията ви');
+                        showToast('✅ Публикацията е запазена!');
                       }
                     }
                     setShowPostMenuModal(false);
@@ -2012,6 +2022,15 @@ export default function FeedScreen() {
           </Pressable>
         </Pressable>
       </Modal>
+
+      {/* Toast Notification */}
+      {toastVisible && (
+        <View className="absolute bottom-20 left-4 right-4 bg-black/90 rounded-2xl px-6 py-4 flex-row items-center justify-center">
+          <Text className="text-white font-semibold text-base text-center">
+            {toastMessage}
+          </Text>
+        </View>
+      )}
     </SafeAreaView>
   );
 }
