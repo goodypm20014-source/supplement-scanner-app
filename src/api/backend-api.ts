@@ -1,7 +1,11 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 // API Configuration
-const API_BASE_URL = 'http://145.223.96.213/api';
+// Use environment variable or fallback to external IP
+const API_BASE_URL = __DEV__ 
+  ? 'http://145.223.96.213/api'  // Development: use external IP
+  : 'http://145.223.96.213/api'; // Production: use external IP
+  
 const TOKEN_KEY = '@supplement_auth_token';
 
 // Types
@@ -92,14 +96,20 @@ const apiRequest = async <T = any>(
       headers['Authorization'] = `Bearer ${token}`;
     }
 
-    const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+    const fullUrl = `${API_BASE_URL}${endpoint}`;
+    console.log(`[API] ${options.method || 'GET'} ${fullUrl}`);
+
+    const response = await fetch(fullUrl, {
       ...options,
       headers,
     });
 
+    console.log(`[API] Response status: ${response.status}`);
+
     const data = await response.json();
 
     if (!response.ok) {
+      console.log(`[API] Error response:`, data);
       return {
         success: false,
         error: data.error || 'Something went wrong',
@@ -108,7 +118,9 @@ const apiRequest = async <T = any>(
 
     return data;
   } catch (error: any) {
-    console.error('API Error:', error);
+    console.error('[API] Request failed:', error);
+    console.error('[API] Error message:', error.message);
+    console.error('[API] Error stack:', error.stack);
     return {
       success: false,
       error: error.message || 'Network error',

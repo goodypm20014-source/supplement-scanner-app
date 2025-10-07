@@ -7,10 +7,12 @@ import {
   ActivityIndicator,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useNavigation } from '@react-navigation/native';
 import { authApi, postsApi, healthCheck } from '../api/backend-api';
 
 export default function ApiTestScreen() {
   const insets = useSafeAreaInsets();
+  const navigation = useNavigation();
   const [loading, setLoading] = useState(false);
   const [results, setResults] = useState<string[]>([]);
 
@@ -101,6 +103,16 @@ export default function ApiTestScreen() {
       <ScrollView className="flex-1 px-4 py-4">
         {/* Test Buttons */}
         <View className="space-y-3">
+          <Pressable
+            onPress={() => (navigation as any).navigate('NetworkTest')}
+            disabled={loading}
+            className="bg-red-500 rounded-lg py-4 px-4 active:bg-red-600"
+          >
+            <Text className="text-white font-semibold text-center text-base">
+              🔧 Network Diagnostics
+            </Text>
+          </Pressable>
+          
           <Pressable
             onPress={testHealthCheck}
             disabled={loading}

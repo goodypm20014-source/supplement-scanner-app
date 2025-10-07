@@ -17,6 +17,7 @@ import PublicStacksFeedScreen from "../screens/PublicStacksFeedScreen";
 import RegistrationScreen from "../screens/RegistrationScreen";
 import EditProfileScreen from "../screens/EditProfileScreen";
 import ApiTestScreen from "../screens/ApiTestScreen";
+import NetworkTestScreen from "../screens/NetworkTestScreen";
 import { useAppStore } from "../state/appStore";
 
 const Tab = createBottomTabNavigator();
@@ -216,6 +217,15 @@ export default function AppNavigator() {
         options={{
           presentation: "modal",
           headerShown: false,
+        }}
+      />
+      <Stack.Screen
+        name="NetworkTest"
+        component={NetworkTestScreen}
+        options={{
+          presentation: "card",
+          headerShown: true,
+          title: "Network Test",
         }}
       />
     </Stack.Navigator>
