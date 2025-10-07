@@ -588,7 +588,7 @@ export default function FeedScreen() {
             behavior={Platform.OS === "ios" ? "padding" : "height"}
             keyboardVerticalOffset={0}
           >
-            <View className="bg-white rounded-t-3xl" style={{ maxHeight: '65%' }}>
+            <View className="bg-white rounded-t-3xl" style={{ maxHeight: '65%', paddingBottom: 90 }}>
               {/* Header */}
               <View className="px-4 py-3 border-b border-gray-200 flex-row items-center justify-between">
                 <Text className="text-lg font-semibold">Коментари</Text>
