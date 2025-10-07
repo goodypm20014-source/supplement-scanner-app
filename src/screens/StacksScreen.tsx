@@ -210,7 +210,7 @@ export default function StacksScreen() {
 
                     <View className="flex-row flex-wrap mb-2">
                       {activeStack.supplements.slice(0, 3).map((supp, idx) => (
-                        <View key={idx} className="bg-amber-100 px-2 py-1 rounded mr-2 mb-1">
+                        <View key={`active-${activeStack.id}-${supp}-${idx}`} className="bg-amber-100 px-2 py-1 rounded mr-2 mb-1">
                           <Text className="text-xs font-medium text-amber-900">{supp}</Text>
                         </View>
                       ))}
@@ -286,7 +286,7 @@ export default function StacksScreen() {
 
               <View className="flex-row flex-wrap mb-2">
                 {stack.supplements.slice(0, 3).map((supp, idx) => (
-                  <View key={idx} className="bg-gray-100 px-2 py-1 rounded mr-2 mb-1">
+                  <View key={`${stack.id}-${supp}-${idx}`} className="bg-gray-100 px-2 py-1 rounded mr-2 mb-1">
                     <Text className="text-xs">{supp}</Text>
                   </View>
                 ))}
