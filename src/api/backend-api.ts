@@ -1,9 +1,9 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 // API Configuration
-// Use environment variable or fallback to external IP
+// Use localhost proxy which tunnels to external backend
 const API_BASE_URL = __DEV__ 
-  ? 'http://145.223.96.213/api'  // Development: use external IP
+  ? 'http://localhost:3001/api'  // Development: use local proxy
   : 'http://145.223.96.213/api'; // Production: use external IP
   
 const TOKEN_KEY = '@supplement_auth_token';
@@ -22,7 +22,8 @@ export const checkApiAvailability = async (): Promise<boolean> => {
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 5000); // 5 second timeout
     
-    const response = await fetch('http://145.223.96.213/health', {
+    const url = __DEV__ ? 'http://localhost:3001/health' : 'http://145.223.96.213/health';
+    const response = await fetch(url, {
       signal: controller.signal,
     });
     clearTimeout(timeoutId);
@@ -270,7 +271,8 @@ export const postsApi = {
 
 export const healthCheck = async () => {
   try {
-    const response = await fetch('http://145.223.96.213/health');
+    const url = __DEV__ ? 'http://localhost:3001/health' : 'http://145.223.96.213/health';
+    const response = await fetch(url);
     return await response.json();
   } catch (error) {
     console.error('Health check failed:', error);

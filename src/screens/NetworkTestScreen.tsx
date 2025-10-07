@@ -33,8 +33,8 @@ export default function NetworkTestScreen() {
   const testBackendHTTP = async () => {
     setLoading(true);
     try {
-      addResult('Testing backend HTTP (145.223.96.213)...');
-      const response = await fetch('http://145.223.96.213/health', {
+      addResult('Testing backend via LOCAL PROXY (localhost:3001)...');
+      const response = await fetch('http://localhost:3001/health', {
         method: 'GET',
         headers: {
           'Accept': 'application/json',
@@ -42,9 +42,9 @@ export default function NetworkTestScreen() {
         },
       });
       const data = await response.json();
-      addResult(`✅ Backend HTTP works! Status: ${data.status}`);
+      addResult(`✅ Proxy works! Backend status: ${data.status}`);
     } catch (error: any) {
-      addResult(`❌ Backend HTTP failed: ${error.message}`);
+      addResult(`❌ Proxy failed: ${error.message}`);
     }
     setLoading(false);
   };
@@ -52,8 +52,8 @@ export default function NetworkTestScreen() {
   const testBackendAPI = async () => {
     setLoading(true);
     try {
-      addResult('Testing backend API (/api/posts)...');
-      const response = await fetch('http://145.223.96.213/api/posts', {
+      addResult('Testing backend API via PROXY (/api/posts)...');
+      const response = await fetch('http://localhost:3001/api/posts', {
         method: 'GET',
         headers: {
           'Accept': 'application/json',
@@ -61,9 +61,9 @@ export default function NetworkTestScreen() {
         },
       });
       const data = await response.json();
-      addResult(`✅ Backend API works! Posts: ${JSON.stringify(data).slice(0, 100)}`);
+      addResult(`✅ API via Proxy works! Posts: ${JSON.stringify(data).slice(0, 100)}`);
     } catch (error: any) {
-      addResult(`❌ Backend API failed: ${error.message}`);
+      addResult(`❌ API via Proxy failed: ${error.message}`);
     }
     setLoading(false);
   };
@@ -77,7 +77,7 @@ export default function NetworkTestScreen() {
       <View className="px-4 py-3 border-b border-gray-200">
         <Text className="text-2xl font-bold">Network Test</Text>
         <Text className="text-sm text-gray-600 mt-1">
-          Диагностика на мрежовата свързаност
+          🔧 Proxy: localhost:3001 → 145.223.96.213
         </Text>
       </View>
 
@@ -99,7 +99,7 @@ export default function NetworkTestScreen() {
             className="bg-blue-500 rounded-lg py-4 px-4 active:bg-blue-600"
           >
             <Text className="text-white font-semibold text-center text-base">
-              2️⃣ Test Backend Health (HTTP)
+              2️⃣ Test Proxy → Backend Health
             </Text>
           </Pressable>
 
@@ -109,7 +109,7 @@ export default function NetworkTestScreen() {
             className="bg-purple-500 rounded-lg py-4 px-4 active:bg-purple-600"
           >
             <Text className="text-white font-semibold text-center text-base">
-              3️⃣ Test Backend API Endpoint
+              3️⃣ Test Proxy → Backend API
             </Text>
           </Pressable>
 
