@@ -131,7 +131,7 @@ export default function DatabaseScreen() {
           <View className="bg-blue-100 w-24 h-24 rounded-full items-center justify-center mb-6">
             <Ionicons name="library" size={48} color="#3b82f6" />
           </View>
-          <Text className="text-3xl font-bold text-center mb-3">
+          <Text className="text-3xl font-bold text-center mb-3 text-gray-900">
             База от добавки
           </Text>
           <Text className="text-center text-gray-600 text-base leading-6 mb-4">
@@ -141,19 +141,19 @@ export default function DatabaseScreen() {
           <View className="bg-blue-50 rounded-lg p-4 mb-6 w-full">
             <View className="flex-row items-center mb-2">
               <Ionicons name="checkmark-circle" size={20} color="#3b82f6" />
-              <Text className="ml-2 text-sm">Детайлни анализи на съставки</Text>
+              <Text className="ml-2 text-sm text-gray-700">Детайлни анализи на съставки</Text>
             </View>
             <View className="flex-row items-center mb-2">
               <Ionicons name="checkmark-circle" size={20} color="#3b82f6" />
-              <Text className="ml-2 text-sm">Персонализирани препоръки</Text>
+              <Text className="ml-2 text-sm text-gray-700">Персонализирани препоръки</Text>
             </View>
             <View className="flex-row items-center mb-2">
               <Ionicons name="checkmark-circle" size={20} color="#3b82f6" />
-              <Text className="ml-2 text-sm">Нотификации за нови продукти</Text>
+              <Text className="ml-2 text-sm text-gray-700">Нотификации за нови продукти</Text>
             </View>
             <View className="flex-row items-center">
               <Ionicons name="checkmark-circle" size={20} color="#3b82f6" />
-              <Text className="ml-2 text-sm">Филтриране по здравен профил</Text>
+              <Text className="ml-2 text-sm text-gray-700">Филтриране по здравен профил</Text>
             </View>
           </View>
 
@@ -230,7 +230,7 @@ export default function DatabaseScreen() {
             {/* Product info */}
             <View className="flex-1">
               <View className="flex-row items-center mb-1">
-                <Text className="text-lg font-bold flex-1">{product.name}</Text>
+                <Text className="text-lg font-bold flex-1 text-gray-900">{product.name}</Text>
                 {product.newForUser && (
                   <View className="bg-blue-500 px-2 py-0.5 rounded-full">
                     <Text className="text-white text-xs font-bold">НОВО</Text>
@@ -242,7 +242,7 @@ export default function DatabaseScreen() {
                 <Text className="text-xs text-gray-500 mr-3">{product.category}</Text>
                 <View className="flex-row items-center">
                   <Ionicons name="star" size={14} color="#f59e0b" />
-                  <Text className="text-xs font-semibold ml-1">{product.score}/100</Text>
+                  <Text className="text-xs font-semibold ml-1 text-gray-900">{product.score}/100</Text>
                 </View>
               </View>
             </View>
@@ -279,7 +279,7 @@ export default function DatabaseScreen() {
             <ScrollView className="flex-1">
               {/* Product header */}
               <View className="px-4 py-4 border-b border-gray-200">
-                <Text className="text-2xl font-bold mb-2">{selectedProduct.name}</Text>
+                <Text className="text-2xl font-bold mb-2 text-gray-900">{selectedProduct.name}</Text>
                 <Text className="text-base text-gray-600 mb-3">{selectedProduct.brand}</Text>
                 
                 {/* Score */}
@@ -325,7 +325,7 @@ export default function DatabaseScreen() {
               {/* Benefits */}
               {selectedProduct.analysis && selectedProduct.analysis.benefits.length > 0 && (
                 <View className="px-4 py-4 border-b border-gray-200">
-                  <Text className="font-bold text-lg mb-3">Ползи</Text>
+                  <Text className="font-bold text-lg mb-3 text-gray-900">Ползи</Text>
                   {selectedProduct.analysis.benefits.map((benefit, idx) => (
                     <View key={idx} className="flex-row items-start mb-2">
                       <Ionicons name="checkmark-circle" size={20} color="#22c55e" style={{ marginTop: 2 }} />
@@ -338,7 +338,7 @@ export default function DatabaseScreen() {
               {/* Warnings */}
               {selectedProduct.analysis && selectedProduct.analysis.warnings.length > 0 && (
                 <View className="px-4 py-4 border-b border-gray-200">
-                  <Text className="font-bold text-lg mb-3">Предупреждения</Text>
+                  <Text className="font-bold text-lg mb-3 text-gray-900">Предупреждения</Text>
                   {selectedProduct.analysis.warnings.map((warning, idx) => (
                     <View key={idx} className="flex-row items-start mb-2">
                       <Ionicons name="warning" size={20} color="#ef4444" style={{ marginTop: 2 }} />
@@ -351,7 +351,7 @@ export default function DatabaseScreen() {
               {/* Dosage */}
               {selectedProduct.analysis && (
                 <View className="px-4 py-4 border-b border-gray-200">
-                  <Text className="font-bold text-lg mb-2">Дозировка</Text>
+                  <Text className="font-bold text-lg mb-2 text-gray-900">Дозировка</Text>
                   <Text className="text-base text-gray-700">{selectedProduct.analysis.dosage}</Text>
                 </View>
               )}
@@ -430,7 +430,7 @@ export default function DatabaseScreen() {
         <View className="flex-1 justify-end bg-black/50">
           <SafeAreaView edges={["top"]} className="bg-white rounded-t-3xl" style={{ maxHeight: "80%" }}>
             <View className="px-4 py-3 border-b border-gray-200 flex-row items-center justify-between">
-              <Text className="text-lg font-bold">Сподели с приятел</Text>
+              <Text className="text-lg font-bold text-gray-900">Сподели с приятел</Text>
               <Pressable onPress={() => {
                 Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
                 setShowShareModal(false);
@@ -474,7 +474,7 @@ export default function DatabaseScreen() {
                   >
                     <View className="w-12 h-12 bg-gray-300 rounded-full" />
                     <View className="flex-1 ml-3">
-                      <Text className="font-semibold">{friend.name}</Text>
+                      <Text className="font-semibold text-gray-900">{friend.name}</Text>
                       <Text className="text-sm text-gray-500">ID: {friend.userId}</Text>
                     </View>
                     <Ionicons name="send" size={20} color="#3b82f6" />
@@ -498,7 +498,7 @@ export default function DatabaseScreen() {
         <View className="flex-1 justify-end bg-black/50">
           <SafeAreaView edges={["top"]} className="bg-white rounded-t-3xl" style={{ maxHeight: "80%" }}>
             <View className="px-4 py-3 border-b border-gray-200 flex-row items-center justify-between">
-              <Text className="text-lg font-bold">Избери Stack</Text>
+              <Text className="text-lg font-bold text-gray-900">Избери Stack</Text>
               <Pressable onPress={() => {
                 Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
                 setShowStackModal(false);
@@ -530,7 +530,7 @@ export default function DatabaseScreen() {
                       }
                     }}
                   >
-                    <Text className="font-semibold text-base">{stack.name}</Text>
+                    <Text className="font-semibold text-base text-gray-900">{stack.name}</Text>
                     <Text className="text-sm text-gray-500 mt-1">
                       {stack.supplements.length} добавки
                     </Text>
@@ -553,7 +553,7 @@ export default function DatabaseScreen() {
         <View className="flex-1 bg-white">
           <SafeAreaView edges={["top"]} className="bg-white">
             <View className="px-4 py-3 border-b border-gray-200 flex-row items-center justify-between">
-              <Text className="text-lg font-bold">Напиши ревю</Text>
+              <Text className="text-lg font-bold text-gray-900">Напиши ревю</Text>
               <Pressable onPress={() => {
                 Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
                 setShowReviewModal(false);
@@ -575,7 +575,7 @@ export default function DatabaseScreen() {
                   <Text className="text-sm text-gray-600 mb-4">{selectedProduct.brand}</Text>
 
                   {/* Star rating */}
-                  <Text className="font-semibold mb-2">Оценка:</Text>
+                  <Text className="font-semibold mb-2 text-gray-900">Оценка:</Text>
                   <View className="flex-row mb-4">
                     {[1, 2, 3, 4, 5].map((star) => (
                       <Pressable key={star} onPress={() => {
@@ -592,7 +592,7 @@ export default function DatabaseScreen() {
                   </View>
 
                   {/* Review text */}
-                  <Text className="font-semibold mb-2">Вашето мнение:</Text>
+                  <Text className="font-semibold mb-2 text-gray-900">Вашето мнение:</Text>
                   <TextInput
                     value={reviewText}
                     onChangeText={setReviewText}

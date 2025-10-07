@@ -1003,7 +1003,7 @@ export default function FeedScreen() {
           <SafeAreaView edges={["top"]} className="bg-white rounded-t-3xl">
             <View className="px-6 pt-6 pb-4 border-b border-gray-200">
               <View className="flex-row items-center justify-between">
-                <Text className="text-2xl font-bold">Регистрация</Text>
+                <Text className="text-2xl font-bold text-gray-900">Регистрация</Text>
                 <Pressable onPress={() => setShowRegistrationModal(false)}>
                   <Ionicons name="close" size={28} color={colors.textSecondary} />
                 </Pressable>
@@ -1426,7 +1426,7 @@ export default function FeedScreen() {
         <View className="flex-1 bg-white">
           <SafeAreaView edges={["top"]} className="bg-white">
             <View className="px-4 py-3 border-b border-gray-200 flex-row items-center justify-between">
-              <Text className="text-2xl font-bold">Нова публикация</Text>
+              <Text className="text-2xl font-bold text-gray-900">Нова публикация</Text>
               <Pressable onPress={() => setShowCreatePostModal(false)}>
                 <Ionicons name="close" size={28} color={colors.textSecondary} />
               </Pressable>
@@ -1660,7 +1660,7 @@ export default function FeedScreen() {
         <View className="flex-1 bg-white">
           <SafeAreaView edges={["top"]} className="bg-white">
             <View className="px-4 py-3 border-b border-gray-200 flex-row items-center justify-between">
-              <Text className="text-2xl font-bold">Редактирай публикация</Text>
+              <Text className="text-2xl font-bold text-gray-900">Редактирай публикация</Text>
               <Pressable onPress={() => {
                 setShowEditPostModal(false);
                 setEditingPost(null);
@@ -1949,13 +1949,13 @@ export default function FeedScreen() {
               {/* Header */}
               <View className="items-center mb-4">
                 <View className="w-12 h-1 bg-gray-300 rounded-full mb-4" />
-                <Text className="text-lg font-bold">Опции на коментар</Text>
+                <Text className="text-lg font-bold text-gray-900">Опции на коментар</Text>
               </View>
 
               {/* Comment preview */}
               {selectedComment && (
                 <View className="bg-gray-50 rounded-lg p-3 mb-4">
-                  <Text className="font-semibold text-sm">{selectedComment.userName}</Text>
+                  <Text className="font-semibold text-sm text-gray-900">{selectedComment.userName}</Text>
                   <Text className="text-gray-700 text-sm mt-1" numberOfLines={3}>
                     {selectedComment.content}
                   </Text>
@@ -2037,13 +2037,13 @@ export default function FeedScreen() {
               {/* Header */}
               <View className="items-center mb-4">
                 <View className="w-12 h-1 bg-gray-300 rounded-full mb-4" />
-                <Text className="text-lg font-bold">Опции на публикация</Text>
+                <Text className="text-lg font-bold text-gray-900">Опции на публикация</Text>
               </View>
 
               {/* Post preview */}
               {selectedPostForMenu && (
                 <View className="bg-gray-50 rounded-lg p-3 mb-4">
-                  <Text className="font-semibold text-sm">{selectedPostForMenu.userName}</Text>
+                  <Text className="font-semibold text-sm text-gray-900">{selectedPostForMenu.userName}</Text>
                   <Text className="text-gray-700 text-sm mt-1" numberOfLines={2}>
                     {selectedPostForMenu.content}
                   </Text>

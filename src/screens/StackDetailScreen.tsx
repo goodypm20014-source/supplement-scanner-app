@@ -227,7 +227,7 @@ export default function StackDetailScreen() {
             {stack.aiAnalysis && (
               <View className="bg-gray-50 rounded-xl p-4 mb-4">
                 <View className="flex-row items-center justify-between mb-3">
-                  <Text className="font-semibold">AI Анализ</Text>
+                  <Text className="font-semibold text-gray-900">AI Анализ</Text>
                   <View className="flex-row items-center">
                     <View
                       className={`w-3 h-3 rounded-full mr-2 ${
@@ -238,7 +238,7 @@ export default function StackDetailScreen() {
                           : "bg-red-500"
                       }`}
                     />
-                    <Text className="font-bold text-lg">
+                    <Text className="font-bold text-lg text-gray-900">
                       {stack.aiAnalysis.compatibility}%
                     </Text>
                   </View>
@@ -274,7 +274,7 @@ export default function StackDetailScreen() {
 
             {/* Supplements list */}
             <View className="mb-3">
-              <Text className="font-semibold mb-2">
+              <Text className="font-semibold mb-2 text-gray-900">
                 Съставки ({stack.supplements.length})
               </Text>
               {stack.supplements.map((supp, idx) => (
@@ -357,7 +357,7 @@ export default function StackDetailScreen() {
 
           {/* Comments section */}
           <View className="px-4 py-4">
-            <Text className="font-semibold text-lg mb-4">
+            <Text className="font-semibold text-lg mb-4 text-gray-900">
               Коментари ({stack.comments.length})
             </Text>
 
@@ -384,7 +384,7 @@ export default function StackDetailScreen() {
                         </View>
                         <View className="flex-1">
                           <View className="flex-row items-center mb-1">
-                            <Text className="font-semibold text-sm mr-2">
+                            <Text className="font-semibold text-sm mr-2 text-gray-900">
                               {comment.userName}
                             </Text>
                             <Text className="text-xs text-gray-400">
@@ -463,7 +463,7 @@ export default function StackDetailScreen() {
         <View className="flex-1 bg-white">
           <SafeAreaView edges={["top"]} className="bg-white">
             <View className="px-4 py-3 border-b border-gray-200 flex-row items-center justify-between">
-              <Text className="text-lg font-bold flex-1">Информация за добавка</Text>
+              <Text className="text-lg font-bold flex-1 text-gray-900">Информация за добавка</Text>
               <Pressable
                 onPress={() => {
                   Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);

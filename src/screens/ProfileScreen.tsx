@@ -77,7 +77,7 @@ export default function ProfileScreen() {
               <Text className="text-white text-4xl font-bold">{user.name[0]}</Text>
             </View>
           )}
-          <Text className="text-2xl font-bold mb-1">{user.name}</Text>
+          <Text className="text-2xl font-bold mb-1 text-gray-900">{user.name}</Text>
           {user.bio && (
             <Text className="text-gray-600 text-center px-8 mb-2">{user.bio}</Text>
           )}
@@ -113,7 +113,7 @@ export default function ProfileScreen() {
 
         {/* Stats */}
         <View className="px-4 py-6 border-b border-gray-200">
-          <Text className="text-lg font-bold mb-4">Статистики</Text>
+          <Text className="text-lg font-bold mb-4 text-gray-900">Статистики</Text>
           <View className="flex-row justify-around">
             <View className="items-center">
               <Text className="text-3xl font-bold text-blue-500">{scans.length}</Text>
@@ -144,7 +144,7 @@ export default function ProfileScreen() {
         {/* Personal data section */}
         {user.tier !== "guest" && (
           <View className="p-4 border-b border-gray-200">
-            <Text className="text-lg font-bold mb-4">Моите данни</Text>
+            <Text className="text-lg font-bold mb-4 text-gray-900">Моите данни</Text>
             
             <Pressable
               onPress={() => {
@@ -158,7 +158,7 @@ export default function ProfileScreen() {
                   <Ionicons name="heart" size={20} color="#ec4899" />
                 </View>
                 <View className="flex-1">
-                  <Text className="font-semibold text-base">Любими съставки</Text>
+                  <Text className="font-semibold text-base text-gray-900">Любими съставки</Text>
                   <Text className="text-sm text-gray-500">{favorites.length} записа</Text>
                 </View>
               </View>
@@ -178,7 +178,7 @@ export default function ProfileScreen() {
                     <Ionicons name="layers" size={20} color="#8b5cf6" />
                   </View>
                   <View className="flex-1">
-                    <Text className="font-semibold text-base">Мои стакове</Text>
+                    <Text className="font-semibold text-base text-gray-900">Мои стакове</Text>
                     <Text className="text-sm text-gray-500">{stacks.length} стака</Text>
                   </View>
                 </View>
@@ -198,7 +198,7 @@ export default function ProfileScreen() {
                   <Ionicons name="globe" size={20} color="#f59e0b" />
                 </View>
                 <View className="flex-1">
-                  <Text className="font-semibold text-base">Открий Стакове</Text>
+                  <Text className="font-semibold text-base text-gray-900">Открий Стакове</Text>
                   <Text className="text-sm text-gray-500">Споделени от общността</Text>
                 </View>
               </View>
@@ -210,7 +210,7 @@ export default function ProfileScreen() {
         {/* Tier benefits and CTA */}
         {user.tier === "guest" && (
           <View className="p-4 border-b border-gray-200">
-            <Text className="text-lg font-bold mb-4">Станете член</Text>
+            <Text className="text-lg font-bold mb-4 text-gray-900">Станете член</Text>
             <View className="bg-green-50 rounded-lg p-4 mb-3 border border-green-200">
               <Text className="font-semibold text-green-900 text-lg mb-2">
                 FREE регистрация
@@ -218,15 +218,15 @@ export default function ProfileScreen() {
               <View>
                 <View className="flex-row items-center mb-3">
                   <Ionicons name="checkmark-circle" size={20} color="#22c55e" />
-                  <Text className="ml-2 text-sm">Пълен достъп до социалния feed</Text>
+                  <Text className="ml-2 text-sm text-gray-700">Пълен достъп до социалния feed</Text>
                 </View>
                 <View className="flex-row items-center mb-3">
                   <Ionicons name="checkmark-circle" size={20} color="#22c55e" />
-                  <Text className="ml-2 text-sm">Детайлни анализи с оценки</Text>
+                  <Text className="ml-2 text-sm text-gray-700">Детайлни анализи с оценки</Text>
                 </View>
                 <View className="flex-row items-center">
                   <Ionicons name="checkmark-circle" size={20} color="#22c55e" />
-                  <Text className="ml-2 text-sm">Списък с любими съставки</Text>
+                  <Text className="ml-2 text-sm text-gray-700">Списък с любими съставки</Text>
                 </View>
               </View>
               <Pressable
@@ -249,23 +249,23 @@ export default function ProfileScreen() {
               <View>
                 <View className="flex-row items-center mb-2">
                   <Ionicons name="star" size={20} color="#f59e0b" />
-                  <Text className="ml-2 text-sm">Пълна база със съставки</Text>
+                  <Text className="ml-2 text-sm text-gray-700">Пълна база със съставки</Text>
                 </View>
                 <View className="flex-row items-center mb-2">
                   <Ionicons name="star" size={20} color="#f59e0b" />
-                  <Text className="ml-2 text-sm">Stack builder с AI проверка</Text>
+                  <Text className="ml-2 text-sm text-gray-700">Stack builder с AI проверка</Text>
                 </View>
                 <View className="flex-row items-center mb-2">
                   <Ionicons name="star" size={20} color="#f59e0b" />
-                  <Text className="ml-2 text-sm">Ремайндъри и нотификации</Text>
+                  <Text className="ml-2 text-sm text-gray-700">Ремайндъри и нотификации</Text>
                 </View>
                 <View className="flex-row items-center mb-2">
                   <Ionicons name="star" size={20} color="#f59e0b" />
-                  <Text className="ml-2 text-sm">SMS споделяне</Text>
+                  <Text className="ml-2 text-sm text-gray-700">SMS споделяне</Text>
                 </View>
                 <View className="flex-row items-center">
                   <Ionicons name="star" size={20} color="#f59e0b" />
-                  <Text className="ml-2 text-sm">Без реклами</Text>
+                  <Text className="ml-2 text-sm text-gray-700">Без реклами</Text>
                 </View>
               </View>
             </View>
@@ -274,7 +274,7 @@ export default function ProfileScreen() {
 
         {user.tier === "free" && (
           <View className="p-4 border-b border-gray-200">
-            <Text className="text-lg font-bold mb-4">Надстройте до Premium</Text>
+            <Text className="text-lg font-bold mb-4 text-gray-900">Надстройте до Premium</Text>
             <View className="bg-amber-50 rounded-lg p-4 border border-amber-200">
               <Text className="font-semibold text-amber-900 text-lg mb-2">
                 PREMIUM план - €1.99/месец
@@ -282,23 +282,23 @@ export default function ProfileScreen() {
               <View className="mb-4">
                 <View className="flex-row items-center mb-2">
                   <Ionicons name="star" size={20} color="#f59e0b" />
-                  <Text className="ml-2 text-sm">Пълна база със съставки</Text>
+                  <Text className="ml-2 text-sm text-gray-700">Пълна база със съставки</Text>
                 </View>
                 <View className="flex-row items-center mb-2">
                   <Ionicons name="star" size={20} color="#f59e0b" />
-                  <Text className="ml-2 text-sm">Stack builder с AI проверка</Text>
+                  <Text className="ml-2 text-sm text-gray-700">Stack builder с AI проверка</Text>
                 </View>
                 <View className="flex-row items-center mb-2">
                   <Ionicons name="star" size={20} color="#f59e0b" />
-                  <Text className="ml-2 text-sm">Ремайндъри и нотификации</Text>
+                  <Text className="ml-2 text-sm text-gray-700">Ремайндъри и нотификации</Text>
                 </View>
                 <View className="flex-row items-center mb-2">
                   <Ionicons name="star" size={20} color="#f59e0b" />
-                  <Text className="ml-2 text-sm">SMS споделяне</Text>
+                  <Text className="ml-2 text-sm text-gray-700">SMS споделяне</Text>
                 </View>
                 <View className="flex-row items-center">
                   <Ionicons name="star" size={20} color="#f59e0b" />
-                  <Text className="ml-2 text-sm">Без реклами</Text>
+                  <Text className="ml-2 text-sm text-gray-700">Без реклами</Text>
                 </View>
               </View>
                <Pressable
@@ -342,7 +342,7 @@ export default function ProfileScreen() {
 
         {/* Features list based on tier */}
         <View className="px-4 py-6">
-          <Text className="text-lg font-bold mb-4">Вашите функции</Text>
+          <Text className="text-lg font-bold mb-4 text-gray-900">Вашите функции</Text>
           <View>
             <View className="flex-row items-center py-2">
               <Ionicons name="checkmark-circle" size={24} color="#22c55e" />
@@ -389,7 +389,7 @@ export default function ProfileScreen() {
 
         {/* Dev Tools - For Testing */}
         <View className="p-4 border-b border-gray-200 bg-gray-50">
-          <Text className="text-lg font-bold mb-4">🛠️ Dev Tools (For Testing)</Text>
+          <Text className="text-lg font-bold mb-4 text-gray-900">🛠️ Dev Tools (For Testing)</Text>
           
           <View>
             <View className="flex-row mb-2">
@@ -492,7 +492,7 @@ export default function ProfileScreen() {
                           </Text>
                         </View>
                         <View className="flex-1">
-                          <Text className="font-semibold text-base">{friend.name}</Text>
+                          <Text className="font-semibold text-base text-gray-900">{friend.name}</Text>
                           <Text className="text-sm text-gray-500">
                             Приятели от{" "}
                             {new Date(friend.since).toLocaleDateString("bg-BG", {
@@ -536,7 +536,7 @@ export default function ProfileScreen() {
                           </Text>
                         </View>
                         <View className="flex-1">
-                          <Text className="font-semibold text-base">{friend.name}</Text>
+                          <Text className="font-semibold text-base text-gray-900">{friend.name}</Text>
                           <Text className="text-sm text-gray-500">
                             Изпратена заявка
                           </Text>

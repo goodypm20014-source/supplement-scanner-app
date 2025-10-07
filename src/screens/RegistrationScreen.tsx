@@ -190,7 +190,7 @@ export default function RegistrationScreen() {
         <View className="w-20 h-20 rounded-full bg-blue-100 items-center justify-center mb-4">
           <Ionicons name="phone-portrait" size={40} color="#3b82f6" />
         </View>
-        <Text className="text-2xl font-bold mb-2">Вашият телефон</Text>
+        <Text className="text-2xl font-bold mb-2 text-gray-900">Вашият телефон</Text>
         <Text className="text-gray-600 text-center">
           Ще ви изпратим SMS с 6-цифрен код за верификация
         </Text>
@@ -241,7 +241,7 @@ export default function RegistrationScreen() {
         <View className="w-20 h-20 rounded-full bg-green-100 items-center justify-center mb-4">
           <Ionicons name="chatbox-ellipses" size={40} color="#22c55e" />
         </View>
-        <Text className="text-2xl font-bold mb-2">Въведете кода</Text>
+        <Text className="text-2xl font-bold mb-2 text-gray-900">Въведете кода</Text>
         <Text className="text-gray-600 text-center">
           Изпратихме 6-цифрен код на {phoneNumber}
         </Text>
@@ -296,7 +296,7 @@ export default function RegistrationScreen() {
         <View className="w-20 h-20 rounded-full bg-purple-100 items-center justify-center mb-4">
           <Ionicons name="mail" size={40} color="#8b5cf6" />
         </View>
-        <Text className="text-2xl font-bold mb-2">Почти готово!</Text>
+        <Text className="text-2xl font-bold mb-2 text-gray-900">Почти готово!</Text>
         <Text className="text-gray-600 text-center">
           Изберете потребителско име и въведете имейл
         </Text>
@@ -362,7 +362,7 @@ export default function RegistrationScreen() {
         <View className="w-20 h-20 rounded-full bg-amber-100 items-center justify-center mb-4">
           <Ionicons name="checkmark-circle" size={48} color="#f59e0b" />
         </View>
-        <Text className="text-2xl font-bold mb-2">Проверете имейла</Text>
+        <Text className="text-2xl font-bold mb-2 text-gray-900">Проверете имейла</Text>
         <Text className="text-gray-600 text-center">
           Изпратихме линк за потвърждение на {email}
         </Text>
@@ -420,7 +420,7 @@ export default function RegistrationScreen() {
             <Ionicons name="arrow-back" size={24} color="#000" />
           </Pressable>
         )}
-        <Text className="text-xl font-bold">Регистрация</Text>
+        <Text className="text-xl font-bold text-gray-900">Регистрация</Text>
         <Pressable
           onPress={() => {
             Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);

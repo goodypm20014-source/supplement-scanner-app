@@ -103,7 +103,7 @@ function MessagesTab() {
               </View>
               <View className="flex-1">
                 <View className="flex-row items-center justify-between mb-1">
-                  <Text className="font-semibold text-base">{lastMsg.fromUserName}</Text>
+                  <Text className="font-semibold text-base text-gray-900">{lastMsg.fromUserName}</Text>
                   {!lastMsg.read && (
                     <View className="w-2 h-2 bg-blue-500 rounded-full" />
                   )}
@@ -144,7 +144,7 @@ function MessagesTab() {
                             {otherUser.name[0]}
                           </Text>
                         </View>
-                        <Text className="text-lg font-semibold">
+                        <Text className="text-lg font-semibold text-gray-900">
                           {otherUser.name}
                         </Text>
                       </>
@@ -295,7 +295,7 @@ function NotificationsTab() {
                 <Ionicons name={icon.name} size={20} color={icon.color} />
               </View>
               <View className="flex-1">
-                <Text className="text-base leading-6 mb-1">{notif.message}</Text>
+                <Text className="text-base leading-6 mb-1 text-gray-900">{notif.message}</Text>
                 <Text className="text-gray-400 text-xs">
                   {new Date(notif.timestamp).toLocaleDateString("bg-BG")}
                 </Text>
@@ -339,7 +339,7 @@ export default function MessagesScreen() {
           <View className="bg-green-100 w-24 h-24 rounded-full items-center justify-center mb-6">
             <Ionicons name="chatbubbles" size={48} color="#22c55e" />
           </View>
-          <Text className="text-3xl font-bold text-center mb-3">
+          <Text className="text-3xl font-bold text-center mb-3 text-gray-900">
             Съобщения и нотификации
           </Text>
           <Text className="text-center text-gray-600 text-base leading-6 mb-8">

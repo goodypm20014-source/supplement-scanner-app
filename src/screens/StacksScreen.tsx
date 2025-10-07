@@ -100,7 +100,7 @@ export default function StacksScreen() {
           <View className="bg-amber-100 w-24 h-24 rounded-full items-center justify-center mb-6">
             <Ionicons name="layers" size={48} color="#f59e0b" />
           </View>
-          <Text className="text-3xl font-bold text-center mb-3">
+          <Text className="text-3xl font-bold text-center mb-3 text-gray-900">
             Stack Builder
           </Text>
           <Text className="text-center text-gray-600 text-base leading-6 mb-4">
@@ -110,19 +110,19 @@ export default function StacksScreen() {
           <View className="bg-amber-50 rounded-lg p-4 mb-6 w-full">
             <View className="flex-row items-center mb-2">
               <Ionicons name="checkmark-circle" size={20} color="#f59e0b" />
-              <Text className="ml-2 text-sm">AI анализ на съвместимостта</Text>
+              <Text className="ml-2 text-sm text-gray-700">AI анализ на съвместимостта</Text>
             </View>
             <View className="flex-row items-center mb-2">
               <Ionicons name="checkmark-circle" size={20} color="#f59e0b" />
-              <Text className="ml-2 text-sm">Предупреждения за взаимодействия</Text>
+              <Text className="ml-2 text-sm text-gray-700">Предупреждения за взаимодействия</Text>
             </View>
             <View className="flex-row items-center mb-2">
               <Ionicons name="checkmark-circle" size={20} color="#f59e0b" />
-              <Text className="ml-2 text-sm">Ремайндъри за прием</Text>
+              <Text className="ml-2 text-sm text-gray-700">Ремайндъри за прием</Text>
             </View>
             <View className="flex-row items-center">
               <Ionicons name="checkmark-circle" size={20} color="#f59e0b" />
-              <Text className="ml-2 text-sm">SMS споделяне със специалисти</Text>
+              <Text className="ml-2 text-sm text-gray-700">SMS споделяне със специалисти</Text>
             </View>
           </View>
 
@@ -197,7 +197,7 @@ export default function StacksScreen() {
                     <View className="flex-row items-center justify-between mb-3">
                       <View className="flex-row items-center flex-1">
                         <Ionicons name="star" size={20} color="#f59e0b" style={{ marginRight: 8 }} />
-                        <Text className="text-lg font-bold flex-1">{activeStack.name}</Text>
+                        <Text className="text-lg font-bold flex-1 text-gray-900">{activeStack.name}</Text>
                       </View>
                       <Ionicons name="chevron-forward" size={20} color="#f59e0b" />
                     </View>
@@ -256,7 +256,7 @@ export default function StacksScreen() {
               >
               <View className="flex-row items-center justify-between mb-3">
                 <View className="flex-row items-center flex-1">
-                  <Text className="text-lg font-bold flex-1">{stack.name}</Text>
+                  <Text className="text-lg font-bold flex-1 text-gray-900">{stack.name}</Text>
                   {stack.isPublic && (
                     <View className="bg-blue-100 px-2 py-1 rounded mr-2">
                       <Text className="text-xs text-blue-600 font-semibold">PUBLIC</Text>
@@ -287,12 +287,12 @@ export default function StacksScreen() {
               <View className="flex-row flex-wrap mb-2">
                 {stack.supplements.slice(0, 3).map((supp, idx) => (
                   <View key={`${stack.id}-${supp}-${idx}`} className="bg-gray-100 px-2 py-1 rounded mr-2 mb-1">
-                    <Text className="text-xs">{supp}</Text>
+                    <Text className="text-xs text-gray-700">{supp}</Text>
                   </View>
                 ))}
                 {stack.supplements.length > 3 && (
                   <View className="bg-gray-100 px-2 py-1 rounded">
-                    <Text className="text-xs">+{stack.supplements.length - 3}</Text>
+                    <Text className="text-xs text-gray-700">+{stack.supplements.length - 3}</Text>
                   </View>
                 )}
               </View>
@@ -345,7 +345,7 @@ export default function StacksScreen() {
         <View className="flex-1 bg-white">
           <SafeAreaView edges={["top"]} className="bg-white">
             <View className="px-4 py-3 border-b border-gray-200 flex-row items-center justify-between">
-              <Text className="text-2xl font-bold">Нов Stack</Text>
+              <Text className="text-2xl font-bold text-gray-900">Нов Stack</Text>
               <Pressable onPress={() => {
                 Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
                 setShowCreateModal(false);

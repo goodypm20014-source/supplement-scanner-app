@@ -52,7 +52,7 @@ export default function SettingsScreen() {
         <Pressable onPress={handleBack} className="mr-3" hitSlop={10}>
           <Ionicons name="arrow-back" size={24} color="#000" />
         </Pressable>
-        <Text className="text-2xl font-bold">Настройки</Text>
+        <Text className="text-2xl font-bold text-gray-900">Настройки</Text>
       </View>
 
       <ScrollView className="flex-1">
@@ -64,7 +64,7 @@ export default function SettingsScreen() {
 
           {/* Theme Mode */}
           <View className="bg-white px-4 py-4 border-b border-gray-200">
-            <Text className="text-base font-semibold mb-3">Тема</Text>
+            <Text className="text-base font-semibold mb-3 text-gray-900">Тема</Text>
             <View className="flex-row gap-2">
               {/* Auto */}
               <Pressable
@@ -146,7 +146,7 @@ export default function SettingsScreen() {
 
           {/* Font Size */}
           <View className="bg-white px-4 py-4 border-b border-gray-200">
-            <Text className="text-base font-semibold mb-3">Размер на шрифта</Text>
+            <Text className="text-base font-semibold mb-3 text-gray-900">Размер на шрифта</Text>
             <View className="gap-2">
               {/* Small */}
               <Pressable
@@ -240,7 +240,7 @@ export default function SettingsScreen() {
           {/* Haptics Toggle */}
           <View className="bg-white px-4 py-4 border-b border-gray-200 flex-row items-center justify-between">
             <View className="flex-1 mr-4">
-              <Text className="text-base font-semibold mb-1">Хаптична обратна връзка</Text>
+              <Text className="text-base font-semibold mb-1 text-gray-900">Хаптична обратна връзка</Text>
               <Text className="text-sm text-gray-500">
                 Вибрации при натискане на бутони
               </Text>
@@ -256,7 +256,7 @@ export default function SettingsScreen() {
           {/* Sound Toggle */}
           <View className="bg-white px-4 py-4 border-b border-gray-200 flex-row items-center justify-between">
             <View className="flex-1 mr-4">
-              <Text className="text-base font-semibold mb-1">Звукови ефекти</Text>
+              <Text className="text-base font-semibold mb-1 text-gray-900">Звукови ефекти</Text>
               <Text className="text-sm text-gray-500">
                 Звуци при действия в приложението
               </Text>
@@ -284,7 +284,7 @@ export default function SettingsScreen() {
           {/* Notifications Toggle */}
           <View className="bg-white px-4 py-4 border-b border-gray-200 flex-row items-center justify-between">
             <View className="flex-1 mr-4">
-              <Text className="text-base font-semibold mb-1">Push известия</Text>
+              <Text className="text-base font-semibold mb-1 text-gray-900">Push известия</Text>
               <Text className="text-sm text-gray-500">
                 Уведомления за нови съобщения и напомняния
               </Text>
@@ -318,7 +318,7 @@ export default function SettingsScreen() {
             }}
             className="bg-white px-4 py-4 border-b border-gray-200 flex-row items-center justify-between"
           >
-            <Text className="text-base">Версия</Text>
+            <Text className="text-base text-gray-900">Версия</Text>
             <Text className="text-gray-500">1.0.0</Text>
           </Pressable>
 
@@ -331,7 +331,7 @@ export default function SettingsScreen() {
             }}
             className="bg-white px-4 py-4 border-b border-gray-200 flex-row items-center justify-between"
           >
-            <Text className="text-base">Политика за поверителност</Text>
+            <Text className="text-base text-gray-900">Политика за поверителност</Text>
             <Ionicons name="chevron-forward" size={20} color="#9ca3af" />
           </Pressable>
 
@@ -344,7 +344,7 @@ export default function SettingsScreen() {
             }}
             className="bg-white px-4 py-4 border-b border-gray-200 flex-row items-center justify-between"
           >
-            <Text className="text-base">Условия за ползване</Text>
+            <Text className="text-base text-gray-900">Условия за ползване</Text>
             <Ionicons name="chevron-forward" size={20} color="#9ca3af" />
           </Pressable>
 
@@ -357,7 +357,7 @@ export default function SettingsScreen() {
             }}
             className="bg-white px-4 py-4 border-b border-gray-200 flex-row items-center justify-between"
           >
-            <Text className="text-base">Свържете се с нас</Text>
+            <Text className="text-base text-gray-900">Свържете се с нас</Text>
             <Ionicons name="chevron-forward" size={20} color="#9ca3af" />
           </Pressable>
         </View>

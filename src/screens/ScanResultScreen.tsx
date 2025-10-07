@@ -94,7 +94,7 @@ export default function ScanResultScreen() {
         >
           <Ionicons name="arrow-back" size={24} color="#000" />
         </Pressable>
-        <Text className="text-xl font-bold flex-1">Резултат</Text>
+        <Text className="text-xl font-bold flex-1 text-gray-900">Резултат</Text>
       </View>
 
       <ScrollView className="flex-1">
@@ -111,7 +111,7 @@ export default function ScanResultScreen() {
         <View className="p-4 border-b border-gray-200">
           <View className="flex-row items-start justify-between mb-2">
             <View className="flex-1">
-              <Text className="text-2xl font-bold mb-2">{analysis.product_name}</Text>
+              <Text className="text-2xl font-bold mb-2 text-gray-900">{analysis.product_name}</Text>
               {analysis.brand && (
                 <Text className="text-lg text-gray-600">{analysis.brand}</Text>
               )}
@@ -129,7 +129,7 @@ export default function ScanResultScreen() {
           {/* Score explanation (detailed analysis only) */}
           {score && hasDetailedAccess && (
             <View className="mt-3 bg-gray-50 rounded-lg p-3">
-              <Text className="font-semibold mb-2">Оценка на продукта</Text>
+              <Text className="font-semibold mb-2 text-gray-900">Оценка на продукта</Text>
               <Text className="text-sm text-gray-700 leading-5">
                 {score >= 85 && "Отличен продукт с високо качество на съставките."}
                 {score >= 70 && score < 85 && "Добър продукт, но има място за подобрение."}
@@ -168,18 +168,18 @@ export default function ScanResultScreen() {
         {/* Serving info */}
         {(analysis.serving_size || analysis.servings_per_container) && (
           <View className="p-4 border-b border-gray-200">
-            <Text className="text-lg font-semibold mb-3">Информация за дозиране</Text>
+            <Text className="text-lg font-semibold mb-3 text-gray-900">Информация за дозиране</Text>
             <View className="bg-gray-50 rounded-lg p-3">
               {analysis.serving_size && (
                 <View className="flex-row justify-between mb-2">
                   <Text className="text-gray-700">Размер на порцията:</Text>
-                  <Text className="font-semibold">{analysis.serving_size}</Text>
+                  <Text className="font-semibold text-gray-900">{analysis.serving_size}</Text>
                 </View>
               )}
               {analysis.servings_per_container > 0 && (
                 <View className="flex-row justify-between">
                   <Text className="text-gray-700">Брой порции:</Text>
-                  <Text className="font-semibold">{analysis.servings_per_container}</Text>
+                  <Text className="font-semibold text-gray-900">{analysis.servings_per_container}</Text>
                 </View>
               )}
             </View>
@@ -189,7 +189,7 @@ export default function ScanResultScreen() {
         {/* Ingredients */}
         {analysis.ingredients && analysis.ingredients.length > 0 && (
           <View className="p-4 border-b border-gray-200">
-            <Text className="text-lg font-semibold mb-3">Съставки</Text>
+            <Text className="text-lg font-semibold mb-3 text-gray-900">Съставки</Text>
             <View className="flex-row flex-wrap">
               {analysis.ingredients.map((ingredient, index) => (
                 <View
@@ -218,7 +218,7 @@ export default function ScanResultScreen() {
         {/* Description */}
         {analysis.description && (
           <View className="p-4 border-b border-gray-200">
-            <Text className="text-lg font-semibold mb-3">Описание</Text>
+            <Text className="text-lg font-semibold mb-3 text-gray-900">Описание</Text>
             <Text className="text-gray-700 leading-6">{analysis.description}</Text>
           </View>
         )}
@@ -228,7 +228,7 @@ export default function ScanResultScreen() {
           <View className="p-4 border-b border-gray-200">
             <View className="flex-row items-center mb-3">
               <Ionicons name="warning" size={20} color="#ef4444" />
-              <Text className="text-lg font-semibold ml-2">Предупреждения</Text>
+              <Text className="text-lg font-semibold ml-2 text-gray-900">Предупреждения</Text>
             </View>
             {analysis.warnings.map((warning, index) => (
               <View key={index} className="flex-row mb-2">
@@ -244,7 +244,7 @@ export default function ScanResultScreen() {
           <View className="p-4 border-b border-gray-200">
             <View className="flex-row items-center mb-3">
               <Ionicons name="alert-circle" size={20} color="#f59e0b" />
-              <Text className="text-lg font-semibold ml-2">Алергени</Text>
+              <Text className="text-lg font-semibold ml-2 text-gray-900">Алергени</Text>
             </View>
             <View className="flex-row flex-wrap">
               {analysis.allergens.map((allergen, index) => (
@@ -310,7 +310,7 @@ export default function ScanResultScreen() {
           <SafeAreaView edges={["top"]} className="bg-white rounded-t-3xl">
             <View className="px-6 pt-6 pb-4 border-b border-gray-200">
               <View className="flex-row items-center justify-between">
-                <Text className="text-2xl font-bold">Сподели с приятел</Text>
+                <Text className="text-2xl font-bold text-gray-900">Сподели с приятел</Text>
                 <Pressable
                   onPress={() => {
                     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -352,7 +352,7 @@ export default function ScanResultScreen() {
                       </Text>
                     </View>
                     <View className="flex-1">
-                      <Text className="font-semibold text-base">{friend.name}</Text>
+                      <Text className="font-semibold text-base text-gray-900">{friend.name}</Text>
                       <Text className="text-sm text-gray-500">
                         Приятели от {new Date(friend.since).toLocaleDateString("bg-BG")}
                       </Text>
