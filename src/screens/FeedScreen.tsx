@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useEffect, useRef } from "react";
-import { View, Text, ScrollView, Pressable, Modal, TextInput, KeyboardAvoidingView, Platform, ActivityIndicator } from "react-native";
+import { View, Text, ScrollView, Pressable, Modal, TextInput, KeyboardAvoidingView, Platform, ActivityIndicator, Image } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { useAppStore, SupplementCategory, FeedPost, FeedComment } from "../state/appStore";
@@ -901,9 +901,19 @@ export default function FeedScreen() {
                           <Text className="font-semibold">{comment.userName}</Text>
                           <Text className="text-gray-700 mt-1">{comment.content}</Text>
                           {comment.imageUri && (
-                            <View className="mt-2 bg-gray-100 rounded-lg p-2">
-                              <Text className="text-xs text-gray-500">📷 Снимка прикачена</Text>
-                            </View>
+                            <Pressable 
+                              onPress={() => {
+                                // TODO: Open fullscreen image viewer
+                                console.log('Open image:', comment.imageUri);
+                              }}
+                              className="mt-2 rounded-lg overflow-hidden"
+                            >
+                              <Image 
+                                source={{ uri: comment.imageUri }} 
+                                className="w-full h-48 rounded-lg"
+                                resizeMode="cover"
+                              />
+                            </Pressable>
                           )}
                           <Text className="text-xs text-gray-400 mt-1">
                             {new Date(comment.timestamp).toLocaleString("bg-BG")}
@@ -960,13 +970,13 @@ export default function FeedScreen() {
 
                   <Pressable
                     onPress={async () => {
-                      if (commentText.trim()) {
+                      if (commentText.trim() || commentImage) {
                         // Create comment locally first (works offline)
                         const newComment: FeedComment = {
                           id: Date.now().toString(),
                           userId: user.id,
                           userName: user.name,
-                          content: commentText.trim(),
+                          content: commentText.trim() || "", // Empty string if only image
                           imageUri: commentImage || undefined,
                           timestamp: Date.now(),
                         };
@@ -1011,8 +1021,8 @@ export default function FeedScreen() {
                       }
                     }}
                     className="w-10 h-10 bg-blue-500 rounded-full items-center justify-center"
-                    disabled={!commentText.trim()}
-                    style={{ opacity: commentText.trim() ? 1 : 0.5 }}
+                    disabled={!commentText.trim() && !commentImage}
+                    style={{ opacity: (commentText.trim() || commentImage) ? 1 : 0.5 }}
                   >
                     <Ionicons name="send" size={20} color="#fff" />
                   </Pressable>
