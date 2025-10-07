@@ -328,22 +328,22 @@ export default function StacksScreen() {
       )}
 
       {/* Create Stack Modal */}
-      <Modal visible={showCreateModal} animationType="slide" presentationStyle="pageSheet">
-        <SafeAreaView className="flex-1 bg-white" edges={["top"]}>
+      <Modal visible={showCreateModal} animationType="slide">
+        <SafeAreaView className="flex-1 bg-white">
+          <View className="px-4 py-3 border-b border-gray-200 flex-row items-center justify-between">
+            <Text className="text-2xl font-bold">Нов Stack</Text>
+            <Pressable onPress={() => setShowCreateModal(false)}>
+              <Ionicons name="close" size={28} color="#666" />
+            </Pressable>
+          </View>
+
           <KeyboardAvoidingView 
             behavior={Platform.OS === "ios" ? "padding" : "height"}
             style={{ flex: 1 }}
+            keyboardVerticalOffset={Platform.OS === "ios" ? 0 : 20}
           >
-            <View className="flex-1">
-              <ScrollView className="flex-1 px-6 py-4" keyboardShouldPersistTaps="handled">
-                <View className="flex-row items-center justify-between mb-6">
-                  <Text className="text-2xl font-bold">Нов Stack</Text>
-                  <Pressable onPress={() => setShowCreateModal(false)}>
-                    <Ionicons name="close" size={28} color="#666" />
-                  </Pressable>
-                </View>
-
-            <View className="mb-4">
+            <ScrollView className="flex-1 px-6 py-4" keyboardShouldPersistTaps="handled">
+              <View className="mb-4">
               <Text className="text-sm font-semibold text-gray-700 mb-2">
                 Име на stack
               </Text>
@@ -430,8 +430,7 @@ export default function StacksScreen() {
                 {isCreating ? "Създаване..." : "Създай Stack"}
               </Text>
             </Pressable>
-              </ScrollView>
-            </View>
+            </ScrollView>
           </KeyboardAvoidingView>
         </SafeAreaView>
       </Modal>

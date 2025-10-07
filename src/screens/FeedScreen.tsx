@@ -552,30 +552,30 @@ export default function FeedScreen() {
         <Modal 
           visible={!!selectedPost} 
           animationType="slide"
-          presentationStyle="pageSheet"
           onRequestClose={() => {
             setSelectedPost(null);
             setCommentText("");
             setCommentImage(null);
           }}
         >
-          <SafeAreaView className="flex-1 bg-white" edges={["top"]}>
+          <SafeAreaView className="flex-1 bg-white">
+            {/* Header */}
+            <View className="px-4 py-3 border-b border-gray-200 flex-row items-center justify-between">
+              <Text className="text-lg font-semibold">Коментари</Text>
+              <Pressable onPress={() => {
+                setSelectedPost(null);
+                setCommentText("");
+                setCommentImage(null);
+              }}>
+                <Ionicons name="close" size={28} color="#666" />
+              </Pressable>
+            </View>
+
             <KeyboardAvoidingView 
               behavior={Platform.OS === "ios" ? "padding" : "height"}
               style={{ flex: 1 }}
+              keyboardVerticalOffset={Platform.OS === "ios" ? 0 : 20}
             >
-              {/* Header */}
-              <View className="px-4 py-3 border-b border-gray-200 flex-row items-center justify-between">
-                <Text className="text-lg font-semibold">Коментари</Text>
-                <Pressable onPress={() => {
-                  setSelectedPost(null);
-                  setCommentText("");
-                  setCommentImage(null);
-                }}>
-                  <Ionicons name="close" size={28} color="#666" />
-                </Pressable>
-              </View>
-
               {/* Comments list */}
               <ScrollView 
                 className="flex-1 px-4 py-4"

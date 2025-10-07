@@ -498,20 +498,21 @@ export default function DatabaseScreen() {
       <Modal
         visible={showReviewModal}
         animationType="slide"
-        presentationStyle="pageSheet"
         onRequestClose={() => setShowReviewModal(false)}
       >
-        <SafeAreaView className="flex-1 bg-white" edges={["top"]}>
+        <SafeAreaView className="flex-1 bg-white">
+          <View className="px-4 py-3 border-b border-gray-200 flex-row items-center justify-between">
+            <Text className="text-lg font-bold">Напиши ревю</Text>
+            <Pressable onPress={() => setShowReviewModal(false)} className="p-2">
+              <Ionicons name="close" size={24} color="#000" />
+            </Pressable>
+          </View>
+
           <KeyboardAvoidingView 
             behavior={Platform.OS === "ios" ? "padding" : "height"}
             style={{ flex: 1 }}
+            keyboardVerticalOffset={Platform.OS === "ios" ? 0 : 20}
           >
-            <View className="px-4 py-3 border-b border-gray-200 flex-row items-center justify-between">
-              <Text className="text-lg font-bold">Напиши ревю</Text>
-              <Pressable onPress={() => setShowReviewModal(false)} className="p-2">
-                <Ionicons name="close" size={24} color="#000" />
-              </Pressable>
-            </View>
             <ScrollView className="px-4 py-4" keyboardShouldPersistTaps="handled">
               {selectedProduct && (
                 <>

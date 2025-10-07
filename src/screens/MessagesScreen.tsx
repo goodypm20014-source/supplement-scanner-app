@@ -119,38 +119,40 @@ function MessagesTab() {
 
       {/* Conversation Modal */}
       {selectedConversation && (
-        <Modal visible={!!selectedConversation} animationType="slide" presentationStyle="pageSheet">
-          <SafeAreaView className="flex-1 bg-white" edges={["top"]}>
+        <Modal visible={!!selectedConversation} animationType="slide">
+          <SafeAreaView className="flex-1 bg-white">
+            {/* Header */}
+            <View className="px-4 py-3 border-b border-gray-200 flex-row items-center justify-between">
+              <View className="flex-row items-center flex-1">
+                {(() => {
+                  const convoMsgs = getConversationMessages(selectedConversation);
+                  const otherUser = convoMsgs[0]?.fromUserId === user.id 
+                    ? { name: "Unknown", id: selectedConversation }
+                    : { name: convoMsgs[0]?.fromUserName || "Unknown", id: convoMsgs[0]?.fromUserId };
+                  return (
+                    <>
+                      <View className="w-10 h-10 bg-blue-500 rounded-full items-center justify-center mr-3">
+                        <Text className="text-white font-bold">
+                          {otherUser.name[0]}
+                        </Text>
+                      </View>
+                      <Text className="text-lg font-semibold">
+                        {otherUser.name}
+                      </Text>
+                    </>
+                  );
+                })()}
+              </View>
+              <Pressable onPress={() => setSelectedConversation(null)}>
+                <Ionicons name="close" size={28} color="#666" />
+              </Pressable>
+            </View>
+
             <KeyboardAvoidingView
               behavior={Platform.OS === "ios" ? "padding" : "height"}
               style={{ flex: 1 }}
+              keyboardVerticalOffset={Platform.OS === "ios" ? 0 : 20}
             >
-              {/* Header */}
-              <View className="px-4 py-3 border-b border-gray-200 flex-row items-center justify-between">
-                <View className="flex-row items-center flex-1">
-                  {(() => {
-                    const convoMsgs = getConversationMessages(selectedConversation);
-                    const otherUser = convoMsgs[0]?.fromUserId === user.id 
-                      ? { name: "Unknown", id: selectedConversation }
-                      : { name: convoMsgs[0]?.fromUserName || "Unknown", id: convoMsgs[0]?.fromUserId };
-                    return (
-                      <>
-                        <View className="w-10 h-10 bg-blue-500 rounded-full items-center justify-center mr-3">
-                          <Text className="text-white font-bold">
-                            {otherUser.name[0]}
-                          </Text>
-                        </View>
-                        <Text className="text-lg font-semibold">
-                          {otherUser.name}
-                        </Text>
-                      </>
-                    );
-                  })()}
-                </View>
-                <Pressable onPress={() => setSelectedConversation(null)}>
-                  <Ionicons name="close" size={28} color="#666" />
-                </Pressable>
-              </View>
 
               {/* Messages */}
               <ScrollView className="flex-1 px-4 py-4">
