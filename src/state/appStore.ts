@@ -52,6 +52,28 @@ export interface StackComment {
   moderation?: ModerationResult; // AI moderation for comments
 }
 
+export interface FeedComment {
+  id: string;
+  userId: string;
+  userName: string;
+  content: string;
+  imageUri?: string;
+  timestamp: number;
+}
+
+export interface FeedPost {
+  id: string;
+  userName: string;  // changed from username
+  userId: string;
+  timestamp: number;
+  content: string;  // main content
+  imageUri?: string;
+  likes: string[]; // array of userIds who liked
+  comments: FeedComment[];
+  type: "stack" | "supplement" | "text";
+  attachedData?: any;  // for supplement/stack details
+}
+
 export interface Stack {
   id: string;
   name: string;
@@ -163,6 +185,7 @@ interface AppState {
   favorites: FavoriteIngredient[];
   stacks: Stack[];
   activeStackId: string | null; // ID of the active stack for reminders
+  feedPosts: FeedPost[];
   messages: Message[];
   notifications: Notification[];
   friends: Friend[];
@@ -204,6 +227,12 @@ interface AppState {
   followUser: (userId: string) => void;
   unfollowUser: (userId: string) => void;
   isFollowingUser: (userId: string) => boolean;
+  
+  // Feed posts
+  addFeedPost: (post: FeedPost) => void;
+  likeFeedPost: (postId: string) => void;
+  unlikeFeedPost: (postId: string) => void;
+  addFeedComment: (postId: string, comment: FeedComment) => void;
   
   // Messages & Notifications
   addMessage: (message: Message) => void;
@@ -256,6 +285,7 @@ export const useAppStore = create<AppState>()(
       favorites: [],
       stacks: [],
       activeStackId: null,
+      feedPosts: [],
       messages: [],
       notifications: [],
       friends: [],
@@ -565,6 +595,60 @@ export const useAppStore = create<AppState>()(
 
       isFollowingUser: (userId) => {
         return get().user.following?.includes(userId) || false;
+      },
+
+      // Feed posts management
+      addFeedPost: (post) => {
+        set((state) => ({
+          feedPosts: [post, ...state.feedPosts],
+        }));
+      },
+
+      likeFeedPost: (postId) => {
+        const userId = get().user.id;
+        set((state) => ({
+          feedPosts: state.feedPosts.map((post) =>
+            post.id === postId && !post.likes.includes(userId)
+              ? { ...post, likes: [...post.likes, userId] }
+              : post
+          ),
+        }));
+      },
+
+      unlikeFeedPost: (postId) => {
+        const userId = get().user.id;
+        set((state) => ({
+          feedPosts: state.feedPosts.map((post) =>
+            post.id === postId
+              ? { ...post, likes: post.likes.filter((id) => id !== userId) }
+              : post
+          ),
+        }));
+      },
+
+      addFeedComment: (postId, comment) => {
+        set((state) => ({
+          feedPosts: state.feedPosts.map((post) =>
+            post.id === postId
+              ? { ...post, comments: [...post.comments, comment] }
+              : post
+          ),
+        }));
+
+        // Add notification to post owner
+        const post = get().feedPosts.find(p => p.id === postId);
+        if (post && post.userId !== comment.userId) {
+          get().addNotification({
+            id: Date.now().toString(),
+            type: "comment",
+            fromUserId: comment.userId,
+            fromUserName: comment.userName,
+            message: `${comment.userName} коментира вашата публикация`,
+            timestamp: Date.now(),
+            read: false,
+            actionData: { postId },
+          });
+        }
       },
 
       // Dev helper to add mock data for testing
