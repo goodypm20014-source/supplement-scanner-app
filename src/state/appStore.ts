@@ -629,6 +629,8 @@ export const useAppStore = create<AppState>()(
 
       likeFeedPost: (postId) => {
         const userId = get().user.id;
+        const post = get().feedPosts.find(p => p.id === postId);
+        
         set((state) => ({
           feedPosts: state.feedPosts.map((post) =>
             post.id === postId && !post.likes.includes(userId)
@@ -636,6 +638,20 @@ export const useAppStore = create<AppState>()(
               : post
           ),
         }));
+
+        // Add notification to post owner
+        if (post && post.userId !== userId && !post.likes.includes(userId)) {
+          get().addNotification({
+            id: Date.now().toString(),
+            type: "like",
+            fromUserId: userId,
+            fromUserName: get().user.name,
+            message: `${get().user.name} хареса вашата публикация`,
+            timestamp: Date.now(),
+            read: false,
+            actionData: { postId },
+          });
+        }
       },
 
       unlikeFeedPost: (postId) => {

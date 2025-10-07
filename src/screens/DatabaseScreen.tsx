@@ -26,6 +26,7 @@ export default function DatabaseScreen() {
   const addFavorite = useAppStore((s) => s.addFavorite);
   const addSupplementToStack = useAppStore((s) => s.addSupplementToStack);
   const addMessage = useAppStore((s) => s.addMessage);
+  const addProductReview = useAppStore((s) => s.addProductReview);
   const canAccessFullDatabase = useAppStore((s) => s.canAccessFullDatabase);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
@@ -549,11 +550,23 @@ export default function DatabaseScreen() {
                   {/* Submit button */}
                   <Pressable
                     onPress={() => {
-                      if (reviewText.trim()) {
+                      if (reviewText.trim() && selectedProduct) {
+                        // Save review to appStore
+                        addProductReview({
+                          id: Date.now().toString(),
+                          productId: selectedProduct.id,
+                          productName: selectedProduct.name,
+                          userId: user.id,
+                          userName: user.name,
+                          rating: reviewRating,
+                          comment: reviewText.trim(),
+                          timestamp: Date.now(),
+                        });
+                        
                         setShowReviewModal(false);
                         setReviewText("");
                         setReviewRating(5);
-                        alert("Благодарим за вашето ревю!");
+                        alert("Благодарим за вашето ревю! То е записано.");
                       }
                     }}
                     className="bg-amber-500 py-4 rounded-xl items-center"
