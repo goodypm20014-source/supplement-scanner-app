@@ -141,21 +141,22 @@ export default function StackDetailScreen() {
   const displayComments = showAllComments ? stack.comments : stack.comments.slice(0, 3);
 
   return (
-    <SafeAreaView className="flex-1 bg-white" edges={["top"]}>
+    <SafeAreaView className="flex-1 bg-white" edges={["top", "bottom"]}>
       {/* Header */}
-      <View className="px-4 py-3 border-b border-gray-200 flex-row items-center justify-between">
+      <View className="px-4 py-4 border-b border-gray-200 flex-row items-center justify-between bg-white">
         <Pressable
           onPress={() => {
             Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
             navigation.goBack();
           }}
-          className="mr-3"
+          className="mr-3 p-2"
+          hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
         >
-          <Ionicons name="arrow-back" size={24} color="#000" />
+          <Ionicons name="arrow-back" size={26} color="#000" />
         </Pressable>
-        <Text className="text-xl font-bold flex-1">{stack.name}</Text>
+        <Text className="text-xl font-bold flex-1 text-gray-900">{stack.name}</Text>
         {isOwnStack && (
-          <Pressable onPress={handleTogglePublic}>
+          <Pressable onPress={handleTogglePublic} className="p-2">
             <Ionicons
               name={stack.isPublic ? "eye" : "eye-off"}
               size={24}
@@ -180,7 +181,7 @@ export default function StackDetailScreen() {
                   </Text>
                 </View>
                 <View className="flex-1">
-                  <Text className="font-semibold text-base">{stack.createdByName}</Text>
+                  <Text className="font-semibold text-base text-gray-900">{stack.createdByName}</Text>
                   <Text className="text-xs text-gray-500">
                     Създаден {new Date(stack.createdAt).toLocaleDateString("bg-BG")}
                   </Text>
@@ -219,7 +220,7 @@ export default function StackDetailScreen() {
             </View>
 
             {stack.description && (
-              <Text className="text-base leading-6 mb-4">{stack.description}</Text>
+              <Text className="text-base text-gray-900 leading-6 mb-4">{stack.description}</Text>
             )}
 
             {/* AI Analysis */}
@@ -290,7 +291,7 @@ export default function StackDetailScreen() {
                       {idx + 1}
                     </Text>
                   </View>
-                  <Text className="text-base flex-1">{supp}</Text>
+                  <Text className="text-base text-gray-900 flex-1">{supp}</Text>
                   <Ionicons name="information-circle-outline" size={20} color="#3b82f6" />
                 </Pressable>
               ))}
@@ -475,12 +476,12 @@ export default function StackDetailScreen() {
           </SafeAreaView>
 
           <ScrollView className="flex-1 px-4 py-4">
-            <Text className="text-2xl font-bold mb-4">{selectedSupplement}</Text>
+            <Text className="text-2xl font-bold mb-4 text-gray-900">{selectedSupplement}</Text>
             
             <View className="bg-blue-50 rounded-lg p-4 mb-4">
               <View className="flex-row items-center mb-2">
                 <Ionicons name="information-circle" size={24} color="#3b82f6" />
-                <Text className="ml-2 font-semibold text-base">За да видите пълен анализ</Text>
+                <Text className="ml-2 font-semibold text-base text-gray-900">За да видите пълен анализ</Text>
               </View>
               <Text className="text-sm text-gray-700 leading-6">
                 Отидете в База данни и потърсете тази добавка за да видите детайлен анализ с ползи, предупреждения и препоръчителна дозировка.
