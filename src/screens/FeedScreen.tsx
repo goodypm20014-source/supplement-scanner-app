@@ -8,6 +8,7 @@ import { SUPPLEMENT_CATEGORIES } from "../utils/categories";
 import * as ImagePicker from 'expo-image-picker';
 import * as FileSystem from 'expo-file-system';
 import * as MediaLibrary from 'expo-media-library';
+import * as Haptics from 'expo-haptics';
 import { postsApi, checkApiAvailability } from "../api/backend-api";
 import ApiStatusBanner from "../components/ApiStatusBanner";
 import { validateImageForReview, logExifValidation, ExifValidationResult } from "../utils/exif-validator";
@@ -744,6 +745,7 @@ export default function FeedScreen() {
                     if (isGuest) {
                       setShowRegistrationModal(true);
                     } else {
+                      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
                       setSelectedPost(post);
                       setShowPostDetailModal(true);
                     }
@@ -807,6 +809,7 @@ export default function FeedScreen() {
                       {!isGuest && (
                         <Pressable
                           onPress={() => {
+                            Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
                             setSelectedPostForMenu(post);
                             setShowPostMenuModal(true);
                           }}
@@ -889,6 +892,13 @@ export default function FeedScreen() {
                         }
                         // Don't allow liking own posts
                         if (post.userId === user.id) return;
+                        
+                        // Haptic feedback: Heavy for like, Light for unlike
+                        if (post.likes.includes(user.id)) {
+                          Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                        } else {
+                          Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
+                        }
                         handleLike(post.id);
                       }}
                       disabled={post.userId === user.id}
@@ -915,7 +925,9 @@ export default function FeedScreen() {
                           setShowRegistrationModal(true);
                           return;
                         }
+                        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
                         setSelectedPost(post);
+                        setShowPostDetailModal(true);
                       }}
                     >
                       <Ionicons 
@@ -1244,6 +1256,8 @@ export default function FeedScreen() {
                   <Pressable
                     onPress={async () => {
                       if (commentText.trim() || commentImage) {
+                        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+                        
                         // Create comment locally first (works offline)
                         const newComment: FeedComment = {
                           id: Date.now().toString(),
@@ -1849,6 +1863,7 @@ export default function FeedScreen() {
                 {/* Reply button */}
                 <Pressable
                   onPress={() => {
+                    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
                     setReplyingToComment(selectedComment);
                     setShowCommentOptionsModal(false);
                   }}
@@ -1863,8 +1878,9 @@ export default function FeedScreen() {
                 {/* Like button */}
                 <Pressable
                   onPress={() => {
+                    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
                     // TODO: Implement comment likes
-                    Alert.alert('Харесване', 'Функцията скоро ще бъде добавена!');
+                    showToast('❤️ Функцията скоро ще бъде добавена');
                     setShowCommentOptionsModal(false);
                   }}
                   className="bg-red-50 py-4 rounded-full flex-row items-center justify-center"
@@ -1929,9 +1945,11 @@ export default function FeedScreen() {
                   onPress={() => {
                     if (selectedPostForMenu) {
                       if (isPostSaved(selectedPostForMenu.id)) {
+                        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
                         unsaveFeedPost(selectedPostForMenu.id);
                         showToast('📌 Премахнато от запазените');
                       } else {
+                        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
                         saveFeedPost(selectedPostForMenu.id);
                         showToast('✅ Публикацията е запазена!');
                       }
@@ -1953,6 +1971,7 @@ export default function FeedScreen() {
                 {/* Share button */}
                 <Pressable
                   onPress={async () => {
+                    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
                     if (selectedPostForMenu) {
                       try {
                         await Share.share({
@@ -1976,9 +1995,10 @@ export default function FeedScreen() {
                 {/* Copy Link button */}
                 <Pressable
                   onPress={() => {
+                    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
                     if (selectedPostForMenu) {
                       // TODO: Implement clipboard copy
-                      Alert.alert('Копирано', 'Линкът е копиран');
+                      showToast('🔗 Линкът е копиран');
                     }
                     setShowPostMenuModal(false);
                   }}
@@ -1993,11 +2013,8 @@ export default function FeedScreen() {
                 {/* Report button */}
                 <Pressable
                   onPress={() => {
-                    Alert.alert(
-                      'Докладвай публикация',
-                      'Функцията скоро ще бъде добавена.',
-                      [{ text: 'OK' }]
-                    );
+                    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
+                    showToast('⚠️ Функцията скоро ще бъде добавена');
                     setShowPostMenuModal(false);
                   }}
                   className="bg-red-50 py-4 rounded-full flex-row items-center justify-center"
@@ -2010,7 +2027,10 @@ export default function FeedScreen() {
 
                 {/* Cancel button */}
                 <Pressable
-                  onPress={() => setShowPostMenuModal(false)}
+                  onPress={() => {
+                    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                    setShowPostMenuModal(false);
+                  }}
                   className="bg-gray-100 py-4 rounded-full"
                 >
                   <Text className="text-gray-700 font-semibold text-center text-base">
