@@ -249,6 +249,7 @@ interface AppState {
   // Feed posts
   addFeedPost: (post: FeedPost) => void;
   updateFeedPost: (postId: string, updates: Partial<FeedPost>) => void;
+  deleteFeedPost: (postId: string) => void;
   likeFeedPost: (postId: string) => void;
   unlikeFeedPost: (postId: string) => void;
   addFeedComment: (postId: string, comment: FeedComment) => void;
@@ -633,6 +634,12 @@ export const useAppStore = create<AppState>()(
           feedPosts: state.feedPosts.map((post) =>
             post.id === postId ? { ...post, ...updates } : post
           ),
+        }));
+      },
+
+      deleteFeedPost: (postId) => {
+        set((state) => ({
+          feedPosts: state.feedPosts.filter((post) => post.id !== postId),
         }));
       },
 

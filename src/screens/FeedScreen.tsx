@@ -16,12 +16,14 @@ export default function FeedScreen() {
   const addFeedComment = useAppStore((s) => s.addFeedComment);
   const addFeedPost = useAppStore((s) => s.addFeedPost);
   const updateFeedPost = useAppStore((s) => s.updateFeedPost);
+  const deleteFeedPost = useAppStore((s) => s.deleteFeedPost);
   const getUnreadMessagesCount = useAppStore((s) => s.getUnreadMessagesCount);
   const getUnreadNotificationsCount = useAppStore((s) => s.getUnreadNotificationsCount);
   const [selectedCategory, setSelectedCategory] = useState<SupplementCategory | "all" | "stacks">("all");
   const [showRegistrationModal, setShowRegistrationModal] = useState(false);
   const [showCreatePostModal, setShowCreatePostModal] = useState(false);
   const [showEditPostModal, setShowEditPostModal] = useState(false);
+  const [showPostDetailModal, setShowPostDetailModal] = useState(false);
   const [editingPost, setEditingPost] = useState<FeedPost | null>(null);
   const [selectedPost, setSelectedPost] = useState<FeedPost | null>(null);
   const [commentText, setCommentText] = useState("");
@@ -330,7 +332,14 @@ export default function FeedScreen() {
               return (
                 <Pressable
                   key={post.id}
-                  onPress={() => isGuest && setShowRegistrationModal(true)}
+                  onPress={() => {
+                    if (isGuest) {
+                      setShowRegistrationModal(true);
+                    } else {
+                      setSelectedPost(post);
+                      setShowPostDetailModal(true);
+                    }
+                  }}
                   className="border-b border-gray-200 bg-white"
                 >
                   {/* Post header */}
@@ -385,11 +394,6 @@ export default function FeedScreen() {
                             {post.rating}
                           </Text>
                         </View>
-                      )}
-                      {post.userId === user.id && !isGuest && (
-                        <Pressable onPress={() => openEditModal(post)} className="ml-2">
-                          <Ionicons name="create-outline" size={20} color="#3b82f6" />
-                        </Pressable>
                       )}
                     </View>
                   </View>
@@ -561,54 +565,126 @@ export default function FeedScreen() {
         </View>
       </Modal>
 
-      {/* Comments Modal */}
-      {selectedPost && (
-        <Modal 
-          visible={!!selectedPost} 
-          animationType="slide"
-          transparent={true}
-          onRequestClose={() => {
-            setSelectedPost(null);
-            setCommentText("");
-            setCommentImage(null);
-          }}
-        >
-          <Pressable 
-            className="flex-1 bg-black/50" 
-            onPress={() => {
-              setSelectedPost(null);
-              setCommentText("");
-              setCommentImage(null);
-            }}
-          >
-            <View className="flex-1" />
-          </Pressable>
+      {/* Post Detail Modal */}
+      {selectedPost && showPostDetailModal && (
+        <Modal visible={showPostDetailModal} animationType="slide">
+          <SafeAreaView className="flex-1 bg-white">
+            {/* Header */}
+            <View className="px-4 py-3 border-b border-gray-200 flex-row items-center justify-between" style={{ paddingTop: 50 }}>
+              <Pressable onPress={() => {
+                setShowPostDetailModal(false);
+                setSelectedPost(null);
+                setCommentText("");
+                setCommentImage(null);
+              }}>
+                <Ionicons name="arrow-back" size={28} color="#000" />
+              </Pressable>
+              <Text className="text-lg font-semibold">Публикация</Text>
+              <View style={{ width: 28 }} />
+            </View>
 
-          <KeyboardAvoidingView 
-            behavior={Platform.OS === "ios" ? "padding" : "height"}
-            keyboardVerticalOffset={0}
-          >
-            <View className="bg-white rounded-t-3xl" style={{ maxHeight: '65%', paddingBottom: 90 }}>
-              {/* Header */}
-              <View className="px-4 py-3 border-b border-gray-200 flex-row items-center justify-between">
-                <Text className="text-lg font-semibold">Коментари</Text>
-                <Pressable onPress={() => {
-                  setSelectedPost(null);
-                  setCommentText("");
-                  setCommentImage(null);
-                }}>
-                  <Ionicons name="close" size={28} color="#666" />
-                </Pressable>
+            <ScrollView className="flex-1">
+              {/* Post Content */}
+              <View className="p-4 border-b border-gray-200">
+                {/* User info */}
+                <View className="flex-row items-center mb-3">
+                  <View className="w-12 h-12 bg-blue-500 rounded-full items-center justify-center mr-3">
+                    <Text className="text-white font-bold text-lg">{selectedPost.userName[0]}</Text>
+                  </View>
+                  <View className="flex-1">
+                    <Text className="font-semibold text-base">{selectedPost.userName}</Text>
+                    <Text className="text-xs text-gray-500">{formatTimestamp(selectedPost.timestamp)}</Text>
+                  </View>
+                  {selectedPost.type === "supplement" && selectedPost.rating && (
+                    <View className="flex-row items-center">
+                      <Ionicons name="star" size={18} color="#f59e0b" />
+                      <Text className="ml-1 font-semibold text-base">{selectedPost.rating}</Text>
+                    </View>
+                  )}
+                </View>
+
+                {/* Supplement info if applicable */}
+                {selectedPost.type === "supplement" && selectedPost.supplementName && (
+                  <View
+                    className="rounded-lg p-3 mb-3"
+                    style={{
+                      backgroundColor: SUPPLEMENT_CATEGORIES.find((c) => c.id === selectedPost.category)?.bgColor,
+                    }}
+                  >
+                    <View className="flex-row items-center mb-1">
+                      <Ionicons
+                        name={SUPPLEMENT_CATEGORIES.find((c) => c.id === selectedPost.category)?.icon as any}
+                        size={18}
+                        color={SUPPLEMENT_CATEGORIES.find((c) => c.id === selectedPost.category)?.color}
+                      />
+                      <Text className="font-bold text-lg ml-2">{selectedPost.supplementName}</Text>
+                    </View>
+                    {selectedPost.brand && (
+                      <Text className="text-sm text-gray-700">{selectedPost.brand}</Text>
+                    )}
+                  </View>
+                )}
+
+                {/* Post content */}
+                <Text className="text-base leading-6 mb-3">{selectedPost.content}</Text>
+
+                {/* Action buttons for own post */}
+                {selectedPost.userId === user.id && (
+                  <View className="flex-row gap-2 mt-2">
+                    <Pressable
+                      onPress={() => {
+                        openEditModal(selectedPost);
+                        setShowPostDetailModal(false);
+                      }}
+                      className="flex-1 bg-blue-500 py-3 rounded-lg flex-row items-center justify-center"
+                    >
+                      <Ionicons name="create-outline" size={20} color="white" />
+                      <Text className="text-white font-semibold ml-2">Редактирай</Text>
+                    </Pressable>
+                    <Pressable
+                      onPress={() => {
+                        deleteFeedPost(selectedPost.id);
+                        setShowPostDetailModal(false);
+                        setSelectedPost(null);
+                      }}
+                      className="flex-1 bg-red-500 py-3 rounded-lg flex-row items-center justify-center"
+                    >
+                      <Ionicons name="trash-outline" size={20} color="white" />
+                      <Text className="text-white font-semibold ml-2">Изтрий</Text>
+                    </Pressable>
+                  </View>
+                )}
+
+                {/* Like stats */}
+                <View className="flex-row items-center pt-3 mt-3 border-t border-gray-100">
+                  <Pressable
+                    className="flex-row items-center mr-6"
+                    onPress={() => {
+                      if (selectedPost.userId === user.id) return;
+                      handleLike(selectedPost.id);
+                    }}
+                    disabled={selectedPost.userId === user.id}
+                    style={{ opacity: selectedPost.userId === user.id ? 0.5 : 1 }}
+                  >
+                    <Ionicons
+                      name={selectedPost.likes.includes(user.id) ? "heart" : "heart-outline"}
+                      size={24}
+                      color={selectedPost.likes.includes(user.id) ? "#ef4444" : "#666"}
+                    />
+                    <Text className="ml-2 text-gray-700">{selectedPost.likes.length} харесвания</Text>
+                  </Pressable>
+                  <View className="flex-row items-center">
+                    <Ionicons name="chatbubble-outline" size={22} color="#666" />
+                    <Text className="ml-2 text-gray-700">{selectedPost.comments.length} коментара</Text>
+                  </View>
+                </View>
               </View>
 
-              {/* Comments list */}
-              <ScrollView 
-                className="px-4 py-4"
-                keyboardShouldPersistTaps="handled"
-                style={{ maxHeight: '50%' }}
-              >
+              {/* Comments Section */}
+              <View className="px-4 py-4">
+                <Text className="text-lg font-bold mb-4">Коментари</Text>
                 {selectedPost.comments.length === 0 ? (
-                  <View className="items-center py-16">
+                  <View className="items-center py-8">
                     <Ionicons name="chatbubble-outline" size={48} color="#ccc" />
                     <Text className="text-gray-400 mt-4">Все още няма коментари</Text>
                     <Text className="text-gray-400 text-sm mt-2">Бъдете първите!</Text>
@@ -636,10 +712,15 @@ export default function FeedScreen() {
                     </View>
                   ))
                 )}
-              </ScrollView>
+              </View>
+            </ScrollView>
 
-              {/* Comment input */}
-              <View className="px-4 py-3 border-t border-gray-200">
+            {/* Comment Input */}
+            <KeyboardAvoidingView
+              behavior={Platform.OS === "ios" ? "padding" : "height"}
+              keyboardVerticalOffset={0}
+            >
+              <View className="px-4 py-3 border-t border-gray-200 bg-white">
                 {commentImage && (
                   <View className="mb-2 bg-blue-50 rounded-lg p-3 flex-row items-center justify-between">
                     <Text className="text-sm text-blue-700">📷 Снимка избрана</Text>
@@ -648,7 +729,7 @@ export default function FeedScreen() {
                     </Pressable>
                   </View>
                 )}
-                
+
                 <View className="flex-row items-end">
                   <Pressable
                     onPress={async () => {
@@ -665,7 +746,7 @@ export default function FeedScreen() {
                   >
                     <Ionicons name="image-outline" size={24} color="#3b82f6" />
                   </Pressable>
-                  
+
                   <TextInput
                     value={commentText}
                     onChangeText={setCommentText}
@@ -675,7 +756,7 @@ export default function FeedScreen() {
                     className="flex-1 bg-gray-100 rounded-full px-4 py-3 mr-2 max-h-24"
                     style={{ fontSize: 16 }}
                   />
-                  
+
                   <Pressable
                     onPress={() => {
                       if (commentText.trim()) {
@@ -687,14 +768,11 @@ export default function FeedScreen() {
                           imageUri: commentImage || undefined,
                           timestamp: Date.now(),
                         };
-                        
-                        // Add comment to store
+
                         addFeedComment(selectedPost.id, newComment);
-                        
-                        // Затваря модала след изпращане
+
                         setCommentText("");
                         setCommentImage(null);
-                        setSelectedPost(null);
                       }
                     }}
                     className="w-10 h-10 bg-blue-500 rounded-full items-center justify-center"
@@ -705,8 +783,8 @@ export default function FeedScreen() {
                   </Pressable>
                 </View>
               </View>
-            </View>
-          </KeyboardAvoidingView>
+            </KeyboardAvoidingView>
+          </SafeAreaView>
         </Modal>
       )}
 
