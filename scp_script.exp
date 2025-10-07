@@ -1,0 +1,6 @@
+#!/usr/bin/expect -f
+set timeout 30
+spawn scp -o StrictHostKeyChecking=no backup_20251007_221923.tar.gz root@145.223.96.213:/root/
+expect "password:"
+send "3bD2maTaImoiICwa&I1\r"
+expect eof
