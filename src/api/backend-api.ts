@@ -1,0 +1,242 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+
+// API Configuration
+const API_BASE_URL = 'http://145.223.96.213/api';
+const TOKEN_KEY = '@supplement_auth_token';
+
+// Types
+export interface ApiResponse<T = any> {
+  success: boolean;
+  data?: T;
+  error?: string;
+  message?: string;
+}
+
+export interface User {
+  id: string;
+  name: string;
+  email: string;
+  tier: 'guest' | 'free' | 'premium';
+  rating?: number;
+}
+
+export interface Post {
+  id: string;
+  userId: string;
+  content: string;
+  type: 'supplement' | 'text' | 'stack';
+  supplementName?: string;
+  brand?: string;
+  rating?: number;
+  category?: string;
+  likesCount: number;
+  commentsCount: number;
+  createdAt: string;
+  updatedAt: string;
+  author?: {
+    id: string;
+    name: string;
+    rating: number;
+  };
+  Comments?: Comment[];
+  Likes?: Like[];
+}
+
+export interface Comment {
+  id: string;
+  postId: string;
+  userId: string;
+  content: string;
+  imageUri?: string;
+  createdAt: string;
+  author?: {
+    id: string;
+    name: string;
+  };
+}
+
+export interface Like {
+  id: string;
+  postId: string;
+  userId: string;
+  createdAt: string;
+}
+
+// Token Management
+export const saveToken = async (token: string): Promise<void> => {
+  await AsyncStorage.setItem(TOKEN_KEY, token);
+};
+
+export const getToken = async (): Promise<string | null> => {
+  return await AsyncStorage.getItem(TOKEN_KEY);
+};
+
+export const removeToken = async (): Promise<void> => {
+  await AsyncStorage.removeItem(TOKEN_KEY);
+};
+
+// API Helper
+const apiRequest = async <T = any>(
+  endpoint: string,
+  options: RequestInit = {}
+): Promise<ApiResponse<T>> => {
+  try {
+    const token = await getToken();
+    
+    const headers: Record<string, string> = {
+      'Content-Type': 'application/json',
+      ...(options.headers as Record<string, string>),
+    };
+
+    if (token) {
+      headers['Authorization'] = `Bearer ${token}`;
+    }
+
+    const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+      ...options,
+      headers,
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      return {
+        success: false,
+        error: data.error || 'Something went wrong',
+      };
+    }
+
+    return data;
+  } catch (error: any) {
+    console.error('API Error:', error);
+    return {
+      success: false,
+      error: error.message || 'Network error',
+    };
+  }
+};
+
+// ============================================
+// AUTH API
+// ============================================
+
+export const authApi = {
+  register: async (name: string, email: string, password: string) => {
+    const response = await apiRequest<{ user: User; token: string }>('/auth/register', {
+      method: 'POST',
+      body: JSON.stringify({ name, email, password }),
+    });
+
+    if (response.success && response.data?.token) {
+      await saveToken(response.data.token);
+    }
+
+    return response;
+  },
+
+  login: async (email: string, password: string) => {
+    const response = await apiRequest<{ user: User; token: string }>('/auth/login', {
+      method: 'POST',
+      body: JSON.stringify({ email, password }),
+    });
+
+    if (response.success && response.data?.token) {
+      await saveToken(response.data.token);
+    }
+
+    return response;
+  },
+
+  logout: async () => {
+    await removeToken();
+  },
+};
+
+// ============================================
+// POSTS API
+// ============================================
+
+export const postsApi = {
+  // Get all posts (feed)
+  getFeed: async (limit = 20, offset = 0) => {
+    return await apiRequest<Post[]>(`/posts?limit=${limit}&offset=${offset}`);
+  },
+
+  // Create new post
+  createPost: async (postData: {
+    content: string;
+    type: 'supplement' | 'text';
+    supplementName?: string;
+    brand?: string;
+    rating?: number;
+    category?: string;
+  }) => {
+    return await apiRequest<Post>('/posts', {
+      method: 'POST',
+      body: JSON.stringify(postData),
+    });
+  },
+
+  // Update post
+  updatePost: async (postId: string, updates: {
+    content?: string;
+    supplementName?: string;
+    brand?: string;
+    rating?: number;
+    category?: string;
+  }) => {
+    return await apiRequest<Post>(`/posts/${postId}`, {
+      method: 'PUT',
+      body: JSON.stringify(updates),
+    });
+  },
+
+  // Delete post
+  deletePost: async (postId: string) => {
+    return await apiRequest(`/posts/${postId}`, {
+      method: 'DELETE',
+    });
+  },
+
+  // Like post
+  likePost: async (postId: string) => {
+    return await apiRequest(`/posts/${postId}/like`, {
+      method: 'POST',
+    });
+  },
+
+  // Unlike post
+  unlikePost: async (postId: string) => {
+    return await apiRequest(`/posts/${postId}/like`, {
+      method: 'DELETE',
+    });
+  },
+
+  // Add comment
+  addComment: async (postId: string, content: string, imageUri?: string) => {
+    return await apiRequest<Comment>(`/posts/${postId}/comments`, {
+      method: 'POST',
+      body: JSON.stringify({ content, imageUri }),
+    });
+  },
+};
+
+// ============================================
+// HEALTH CHECK
+// ============================================
+
+export const healthCheck = async () => {
+  try {
+    const response = await fetch('http://145.223.96.213/health');
+    return await response.json();
+  } catch (error) {
+    console.error('Health check failed:', error);
+    return { status: 'error' };
+  }
+};
+
+export default {
+  auth: authApi,
+  posts: postsApi,
+  healthCheck,
+};
