@@ -1075,7 +1075,7 @@ export default function FeedScreen() {
                   className="p-2"
                   hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
                 >
-                  <Ionicons name="arrow-back" size={26} color={colors.text} />
+                  <Ionicons name="arrow-back" size={32} color={colors.text} />
                 </Pressable>
                 <ThemedText className="text-lg font-semibold">Публикация</ThemedText>
                 <View style={{ width: 44 }} />
