@@ -549,11 +549,21 @@ export default function FeedScreen() {
 
       {/* Comments Modal */}
       {selectedPost && (
-        <Modal visible={!!selectedPost} transparent animationType="slide">
-          <SafeAreaView className="flex-1 bg-white">
+        <Modal 
+          visible={!!selectedPost} 
+          animationType="slide"
+          presentationStyle="pageSheet"
+          onRequestClose={() => {
+            setSelectedPost(null);
+            setCommentText("");
+            setCommentImage(null);
+          }}
+        >
+          <SafeAreaView className="flex-1 bg-white" edges={["top", "bottom"]}>
             <KeyboardAvoidingView 
               behavior={Platform.OS === "ios" ? "padding" : "height"}
               className="flex-1"
+              keyboardVerticalOffset={0}
             >
               {/* Header */}
               <View className="px-4 py-3 border-b border-gray-200 flex-row items-center justify-between">

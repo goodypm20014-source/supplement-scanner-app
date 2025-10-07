@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { View, Text, ScrollView, Pressable, TextInput, KeyboardAvoidingView, Platform, Keyboard, TouchableWithoutFeedback, Alert } from "react-native";
+import { View, Text, ScrollView, Pressable, TextInput, KeyboardAvoidingView, Platform, Keyboard, TouchableWithoutFeedback, Alert, Modal } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { useAppStore } from "../state/appStore";
@@ -26,6 +26,7 @@ export default function StackDetailScreen() {
   const [commentText, setCommentText] = useState("");
   const [showAllComments, setShowAllComments] = useState(false);
   const [isSubmittingComment, setIsSubmittingComment] = useState(false);
+  const [selectedSupplement, setSelectedSupplement] = useState<string | null>(null);
 
   const stack = stacks.find((s) => s.id === stackId);
 
@@ -257,8 +258,9 @@ export default function StackDetailScreen() {
                 Съставки ({stack.supplements.length})
               </Text>
               {stack.supplements.map((supp, idx) => (
-                <View
+                <Pressable
                   key={idx}
+                  onPress={() => setSelectedSupplement(supp)}
                   className="flex-row items-center bg-gray-50 rounded-lg p-3 mb-2"
                 >
                   <View className="w-8 h-8 rounded-full bg-amber-100 items-center justify-center mr-3">
@@ -267,7 +269,8 @@ export default function StackDetailScreen() {
                     </Text>
                   </View>
                   <Text className="text-base flex-1">{supp}</Text>
-                </View>
+                  <Ionicons name="information-circle-outline" size={20} color="#3b82f6" />
+                </Pressable>
               ))}
             </View>
           </View>
@@ -423,6 +426,47 @@ export default function StackDetailScreen() {
           </View>
         </TouchableWithoutFeedback>
       </KeyboardAvoidingView>
+
+      {/* Supplement Info Modal */}
+      <Modal
+        visible={!!selectedSupplement}
+        animationType="slide"
+        presentationStyle="pageSheet"
+        onRequestClose={() => setSelectedSupplement(null)}
+      >
+        <SafeAreaView className="flex-1 bg-white" edges={["top", "bottom"]}>
+          <View className="px-4 py-3 border-b border-gray-200 flex-row items-center justify-between">
+            <Text className="text-lg font-bold flex-1">Информация за добавка</Text>
+            <Pressable onPress={() => setSelectedSupplement(null)}>
+              <Ionicons name="close" size={28} color="#666" />
+            </Pressable>
+          </View>
+
+          <ScrollView className="flex-1 px-4 py-4">
+            <Text className="text-2xl font-bold mb-4">{selectedSupplement}</Text>
+            
+            <View className="bg-blue-50 rounded-lg p-4 mb-4">
+              <View className="flex-row items-center mb-2">
+                <Ionicons name="information-circle" size={24} color="#3b82f6" />
+                <Text className="ml-2 font-semibold text-base">За да видите пълен анализ</Text>
+              </View>
+              <Text className="text-sm text-gray-700 leading-6">
+                Отидете в База данни и потърсете тази добавка за да видите детайлен анализ с ползи, предупреждения и препоръчителна дозировка.
+              </Text>
+            </View>
+
+            <Pressable
+              onPress={() => {
+                setSelectedSupplement(null);
+                (navigation as any).navigate("Database");
+              }}
+              className="bg-blue-500 py-4 rounded-xl items-center"
+            >
+              <Text className="text-white font-bold text-lg">Отвори База данни</Text>
+            </Pressable>
+          </ScrollView>
+        </SafeAreaView>
+      </Modal>
     </SafeAreaView>
   );
 }

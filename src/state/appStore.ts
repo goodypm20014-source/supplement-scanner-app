@@ -162,6 +162,7 @@ interface AppState {
   scans: ScanRecord[];
   favorites: FavoriteIngredient[];
   stacks: Stack[];
+  activeStackId: string | null; // ID of the active stack for reminders
   messages: Message[];
   notifications: Notification[];
   friends: Friend[];
@@ -187,6 +188,7 @@ interface AppState {
   updateStack: (id: string, stack: Partial<Stack>) => void;
   removeStack: (id: string) => void;
   addSupplementToStack: (stackId: string, supplementName: string) => void;
+  setActiveStack: (stackId: string | null) => void;
   canAccessStacks: () => boolean;
   toggleStackPublic: (stackId: string) => void;
   likeStack: (stackId: string) => void;
@@ -253,6 +255,7 @@ export const useAppStore = create<AppState>()(
       scans: [],
       favorites: [],
       stacks: [],
+      activeStackId: null,
       messages: [],
       notifications: [],
       friends: [],
@@ -360,6 +363,10 @@ export const useAppStore = create<AppState>()(
               : stack
           ),
         }));
+      },
+
+      setActiveStack: (stackId) => {
+        set({ activeStackId: stackId });
       },
 
       canAccessStacks: () => {

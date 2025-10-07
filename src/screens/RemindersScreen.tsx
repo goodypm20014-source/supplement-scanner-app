@@ -3,6 +3,7 @@ import { View, Text, ScrollView, Pressable, Switch, Platform } from "react-nativ
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { useAppStore } from "../state/appStore";
+import { useNavigation } from "@react-navigation/native";
 import * as Notifications from "expo-notifications";
 
 // Configure notifications
@@ -28,8 +29,10 @@ interface Reminder {
 const DAYS_BG = ["Нд", "Пн", "Вт", "Ср", "Чт", "Пт", "Сб"];
 
 export default function RemindersScreen() {
+  const navigation = useNavigation();
   const user = useAppStore((s) => s.user);
   const stacks = useAppStore((s) => s.stacks);
+  const activeStackId = useAppStore((s) => s.activeStackId);
   const [reminders, setReminders] = useState<Reminder[]>([]);
 
   useEffect(() => {
@@ -57,20 +60,21 @@ export default function RemindersScreen() {
   const loadRemindersFromStacks = () => {
     const allReminders: Reminder[] = [];
     
-    stacks.forEach((stack) => {
-      if (stack.reminders && stack.reminders.length > 0) {
-        stack.reminders.forEach((reminder) => {
-          allReminders.push({
-            id: `${stack.id}-${reminder.supplementName}-${reminder.time}`,
-            supplementName: reminder.supplementName,
-            time: reminder.time,
-            days: reminder.days,
-            stackName: stack.name,
-            enabled: true,
-          });
+    // Only load reminders from the active stack
+    const activeStack = activeStackId ? stacks.find(s => s.id === activeStackId) : null;
+    
+    if (activeStack && activeStack.reminders && activeStack.reminders.length > 0) {
+      activeStack.reminders.forEach((reminder) => {
+        allReminders.push({
+          id: `${activeStack.id}-${reminder.supplementName}-${reminder.time}`,
+          supplementName: reminder.supplementName,
+          time: reminder.time,
+          days: reminder.days,
+          stackName: activeStack.name,
+          enabled: reminder.enabled,
         });
-      }
-    });
+      });
+    }
     
     setReminders(allReminders);
     
@@ -167,14 +171,30 @@ export default function RemindersScreen() {
       <View className="px-4 py-3 border-b border-gray-200 bg-white" style={{ paddingTop: 50, height: 60 }} />
 
       <ScrollView className="flex-1">
-        {reminders.length === 0 ? (
+        {!activeStackId ? (
+          <View className="flex-1 items-center justify-center px-8 py-16">
+            <Ionicons name="star-outline" size={64} color="#ccc" />
+            <Text className="text-gray-400 text-lg mt-4 text-center">
+              Няма активен stack
+            </Text>
+            <Text className="text-gray-400 text-sm mt-2 text-center mb-6">
+              Задайте активен stack от екрана Стакове, за да виждате напомняния тук
+            </Text>
+            <Pressable
+              onPress={() => (navigation as any).navigate("Stacks")}
+              className="bg-amber-500 px-8 py-3 rounded-lg"
+            >
+              <Text className="text-white font-semibold">Отвори Стакове</Text>
+            </Pressable>
+          </View>
+        ) : reminders.length === 0 ? (
           <View className="flex-1 items-center justify-center px-8 py-16">
             <Ionicons name="alarm-outline" size={64} color="#ccc" />
             <Text className="text-gray-400 text-lg mt-4 text-center">
               Няма настроени напомняния
             </Text>
             <Text className="text-gray-400 text-sm mt-2 text-center">
-              Създайте stack с напомняния за да виждате тук
+              Добавете напомняния към активния си stack
             </Text>
           </View>
         ) : (

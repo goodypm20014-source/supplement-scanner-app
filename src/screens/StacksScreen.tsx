@@ -11,8 +11,10 @@ export default function StacksScreen() {
   const navigation = useNavigation();
   const user = useAppStore((s) => s.user);
   const stacks = useAppStore((s) => s.stacks);
+  const activeStackId = useAppStore((s) => s.activeStackId);
   const canAccessStacks = useAppStore((s) => s.canAccessStacks);
   const addStack = useAppStore((s) => s.addStack);
+  const setActiveStack = useAppStore((s) => s.setActiveStack);
 
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [newStackName, setNewStackName] = useState("");
@@ -170,12 +172,76 @@ export default function StacksScreen() {
         </View>
       ) : (
         <ScrollView className="flex-1 p-4">
-          {stacks.map((stack) => (
-            <Pressable
-              key={stack.id}
-              onPress={() => handleStackPress(stack.id)}
-              className="bg-white rounded-xl p-4 mb-3 border border-gray-200"
-            >
+          {/* Active Stack Section */}
+          {activeStackId && stacks.find(s => s.id === activeStackId) && (
+            <>
+              <Text className="text-sm font-semibold text-gray-600 mb-2 uppercase tracking-wide">
+                Активен Stack
+              </Text>
+              {(() => {
+                const activeStack = stacks.find(s => s.id === activeStackId)!;
+                return (
+                  <Pressable
+                    onPress={() => handleStackPress(activeStack.id)}
+                    className="bg-amber-50 rounded-xl p-4 mb-4 border-2 border-amber-400"
+                  >
+                    <View className="flex-row items-center justify-between mb-3">
+                      <View className="flex-row items-center flex-1">
+                        <Ionicons name="star" size={20} color="#f59e0b" style={{ marginRight: 8 }} />
+                        <Text className="text-lg font-bold flex-1">{activeStack.name}</Text>
+                      </View>
+                      <Ionicons name="chevron-forward" size={20} color="#f59e0b" />
+                    </View>
+
+                    {activeStack.description && (
+                      <Text className="text-sm text-gray-700 mb-2" numberOfLines={2}>
+                        {activeStack.description}
+                      </Text>
+                    )}
+
+                    <View className="flex-row flex-wrap mb-2">
+                      {activeStack.supplements.slice(0, 3).map((supp, idx) => (
+                        <View key={idx} className="bg-amber-100 px-2 py-1 rounded mr-2 mb-1">
+                          <Text className="text-xs font-medium text-amber-900">{supp}</Text>
+                        </View>
+                      ))}
+                      {activeStack.supplements.length > 3 && (
+                        <View className="bg-amber-100 px-2 py-1 rounded">
+                          <Text className="text-xs font-medium text-amber-900">
+                            +{activeStack.supplements.length - 3}
+                          </Text>
+                        </View>
+                      )}
+                    </View>
+
+                    {activeStack.reminders && activeStack.reminders.length > 0 && (
+                      <View className="flex-row items-center mt-2">
+                        <Ionicons name="notifications" size={14} color="#f59e0b" />
+                        <Text className="text-xs text-amber-700 ml-1">
+                          {activeStack.reminders.filter(r => r.enabled).length} активни напомняния
+                        </Text>
+                      </View>
+                    )}
+                  </Pressable>
+                );
+              })()}
+
+              <Text className="text-sm font-semibold text-gray-600 mb-2 mt-4 uppercase tracking-wide">
+                Всички Стакове
+              </Text>
+            </>
+          )}
+
+          {stacks.map((stack) => {
+            // Skip if this is the active stack (already shown above)
+            if (stack.id === activeStackId) return null;
+            
+            return (
+              <Pressable
+                key={stack.id}
+                onPress={() => handleStackPress(stack.id)}
+                className="bg-white rounded-xl p-4 mb-3 border border-gray-200"
+              >
               <View className="flex-row items-center justify-between mb-3">
                 <View className="flex-row items-center flex-1">
                   <Text className="text-lg font-bold flex-1">{stack.name}</Text>
@@ -220,28 +286,44 @@ export default function StacksScreen() {
               </View>
 
               {/* Social stats */}
-              <View className="flex-row items-center pt-2 border-t border-gray-100">
-                <View className="flex-row items-center mr-4">
-                  <Ionicons name="heart" size={14} color="#ef4444" />
-                  <Text className="text-xs text-gray-600 ml-1">{stack.likes.length}</Text>
-                </View>
-                <View className="flex-row items-center mr-4">
-                  <Ionicons name="chatbubble" size={14} color="#666" />
-                  <Text className="text-xs text-gray-600 ml-1">{stack.comments.length}</Text>
-                </View>
-                <View className="flex-row items-center mr-4">
-                  <Ionicons name="eye" size={14} color="#666" />
-                  <Text className="text-xs text-gray-600 ml-1">{stack.followers.length}</Text>
-                </View>
+              <View className="flex-row items-center justify-between pt-2 border-t border-gray-100">
                 <View className="flex-row items-center">
-                  <Ionicons name="alarm-outline" size={14} color="#666" />
-                  <Text className="text-xs text-gray-600 ml-1">
-                    {stack.reminders ? stack.reminders.filter((r) => r.enabled).length : 0}
-                  </Text>
+                  <View className="flex-row items-center mr-4">
+                    <Ionicons name="heart" size={14} color="#ef4444" />
+                    <Text className="text-xs text-gray-600 ml-1">{stack.likes.length}</Text>
+                  </View>
+                  <View className="flex-row items-center mr-4">
+                    <Ionicons name="chatbubble" size={14} color="#666" />
+                    <Text className="text-xs text-gray-600 ml-1">{stack.comments.length}</Text>
+                  </View>
+                  <View className="flex-row items-center mr-4">
+                    <Ionicons name="eye" size={14} color="#666" />
+                    <Text className="text-xs text-gray-600 ml-1">{stack.followers.length}</Text>
+                  </View>
+                  <View className="flex-row items-center">
+                    <Ionicons name="alarm-outline" size={14} color="#666" />
+                    <Text className="text-xs text-gray-600 ml-1">
+                      {stack.reminders ? stack.reminders.filter((r) => r.enabled).length : 0}
+                    </Text>
+                  </View>
                 </View>
+                
+                {/* Set as Active button */}
+                {stack.createdBy === user.id && (
+                  <Pressable
+                    onPress={(e) => {
+                      e.stopPropagation();
+                      setActiveStack(stack.id);
+                    }}
+                    className="bg-amber-500 px-3 py-1 rounded-full"
+                  >
+                    <Text className="text-xs text-white font-semibold">Задай активен</Text>
+                  </Pressable>
+                )}
               </View>
             </Pressable>
-          ))}
+            );
+          })}
         </ScrollView>
       )}
 
