@@ -6,7 +6,8 @@ import { useAppStore, SupplementCategory, FeedPost, FeedComment } from "../state
 import { useNavigation } from "@react-navigation/native";
 import { SUPPLEMENT_CATEGORIES } from "../utils/categories";
 import * as ImagePicker from 'expo-image-picker';
-import { postsApi } from "../api/backend-api";
+import { postsApi, checkApiAvailability } from "../api/backend-api";
+import ApiStatusBanner from "../components/ApiStatusBanner";
 
 export default function FeedScreen() {
   const navigation = useNavigation();
@@ -39,11 +40,25 @@ export default function FeedScreen() {
   const [newPostCategory, setNewPostCategory] = useState<SupplementCategory>("vitamins");
   const [isLoadingFeed, setIsLoadingFeed] = useState(false);
   const [feedError, setFeedError] = useState<string | null>(null);
+  const [apiMode, setApiMode] = useState<'checking' | 'online' | 'offline'>('checking');
 
   // Load feed from API on mount
   useEffect(() => {
-    loadFeedFromAPI();
+    initializeFeed();
   }, []);
+
+  const initializeFeed = async () => {
+    setApiMode('checking');
+    const isOnline = await checkApiAvailability();
+    
+    if (isOnline) {
+      setApiMode('online');
+      await loadFeedFromAPI();
+    } else {
+      setApiMode('offline');
+      setFeedError('Backend API не е достъпен. Използваме локални данни.');
+    }
+  };
 
   const loadFeedFromAPI = async () => {
     setIsLoadingFeed(true);
@@ -117,26 +132,29 @@ export default function FeedScreen() {
     const post = feedPosts.find(p => p.id === postId);
     const isLiked = post?.likes.includes(user.id);
     
-    // Optimistic update
+    // Optimistic update (always work locally)
     if (isLiked) {
       unlikeFeedPost(postId);
     } else {
       likeFeedPost(postId);
     }
     
-    // Call API
-    try {
-      if (isLiked) {
-        await postsApi.unlikePost(postId);
-      } else {
-        await postsApi.likePost(postId);
-      }
-    } catch (error) {
-      // Revert on error
-      if (isLiked) {
-        likeFeedPost(postId);
-      } else {
-        unlikeFeedPost(postId);
+    // If online, sync with backend
+    if (apiMode === 'online') {
+      try {
+        if (isLiked) {
+          await postsApi.unlikePost(postId);
+        } else {
+          await postsApi.likePost(postId);
+        }
+      } catch (error) {
+        console.log('[Feed] Failed to sync like with backend');
+        // Revert on error
+        if (isLiked) {
+          likeFeedPost(postId);
+        } else {
+          unlikeFeedPost(postId);
+        }
       }
     }
   };
@@ -175,47 +193,50 @@ export default function FeedScreen() {
 
     if (!newPostContent.trim()) return;
 
-    // Show loading state
-    setIsLoadingFeed(true);
+    // Create local post first (optimistic update)
+    const localPost: FeedPost = {
+      id: Date.now().toString(),
+      userName: user.name,
+      userId: user.id,
+      timestamp: Date.now(),
+      content: newPostContent.trim(),
+      likes: [],
+      comments: [],
+      type: newPostType,
+      ...(newPostType === "supplement" && {
+        supplementName: newPostSupplementName.trim(),
+        brand: newPostBrand.trim(),
+        rating: newPostRating,
+        category: newPostCategory,
+      }),
+    };
 
-    try {
-      // Call API to create post
-      const response = await postsApi.createPost({
-        content: newPostContent.trim(),
-        type: newPostType,
-        ...(newPostType === "supplement" && {
-          supplementName: newPostSupplementName.trim(),
-          brand: newPostBrand.trim(),
-          rating: newPostRating,
-          category: newPostCategory,
-        }),
-      });
+    addFeedPost(localPost);
 
-      if (response.success && response.data) {
-        // Convert API response to FeedPost format
-        const newPost: FeedPost = {
-          id: response.data.id,
-          userName: user.name,
-          userId: user.id,
-          timestamp: new Date(response.data.createdAt).getTime(),
-          content: response.data.content,
-          likes: [],
-          comments: [],
-          type: response.data.type,
-          supplementName: response.data.supplementName,
-          brand: response.data.brand,
-          rating: response.data.rating,
-          category: response.data.category as SupplementCategory,
-        };
+    // If online, sync with backend
+    if (apiMode === 'online') {
+      setIsLoadingFeed(true);
+      try {
+        const response = await postsApi.createPost({
+          content: newPostContent.trim(),
+          type: newPostType,
+          ...(newPostType === "supplement" && {
+            supplementName: newPostSupplementName.trim(),
+            brand: newPostBrand.trim(),
+            rating: newPostRating,
+            category: newPostCategory,
+          }),
+        });
 
-        addFeedPost(newPost);
-      } else {
-        alert(response.error || "Failed to create post");
+        if (response.success && response.data) {
+          // Update local post with server ID
+          updateFeedPost(localPost.id, { id: response.data.id });
+        }
+      } catch (error: any) {
+        console.log('[Feed] Failed to sync post with backend:', error.message);
+      } finally {
+        setIsLoadingFeed(false);
       }
-    } catch (error: any) {
-      alert(error.message || "Network error");
-    } finally {
-      setIsLoadingFeed(false);
     }
     
     // Reset form
@@ -288,8 +309,13 @@ export default function FeedScreen() {
 
   return (
     <SafeAreaView className="flex-1 bg-white" edges={["bottom"]}>
+      {/* API Status Banner */}
+      <View style={{ marginTop: 44 }}>
+        <ApiStatusBanner mode={apiMode} onRetry={initializeFeed} />
+      </View>
+      
       {/* Header */}
-      <View className="px-4 py-3 border-b border-gray-200 flex-row items-center justify-between bg-white" style={{ paddingTop: 50 }}>
+      <View className="px-4 py-3 border-b border-gray-200 flex-row items-center justify-between bg-white">
         <Text className="text-2xl font-bold">Feed</Text>
         
         <View className="flex-row items-center">

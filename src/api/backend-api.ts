@@ -8,6 +8,37 @@ const API_BASE_URL = __DEV__
   
 const TOKEN_KEY = '@supplement_auth_token';
 
+// Flag to track if API is available
+let apiAvailable = true;
+let apiCheckInProgress = false;
+
+// Check API availability
+export const checkApiAvailability = async (): Promise<boolean> => {
+  if (apiCheckInProgress) return apiAvailable;
+  
+  apiCheckInProgress = true;
+  try {
+    console.log('[API] Checking availability...');
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 5000); // 5 second timeout
+    
+    const response = await fetch('http://145.223.96.213/health', {
+      signal: controller.signal,
+    });
+    clearTimeout(timeoutId);
+    
+    apiAvailable = response.ok;
+    console.log('[API] Availability check:', apiAvailable ? 'ONLINE' : 'OFFLINE');
+    return apiAvailable;
+  } catch (error) {
+    console.log('[API] Not available, will use mock data');
+    apiAvailable = false;
+    return false;
+  } finally {
+    apiCheckInProgress = false;
+  }
+};
+
 // Types
 export interface ApiResponse<T = any> {
   success: boolean;
