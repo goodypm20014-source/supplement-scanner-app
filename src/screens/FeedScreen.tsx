@@ -552,34 +552,46 @@ export default function FeedScreen() {
         <Modal 
           visible={!!selectedPost} 
           animationType="slide"
+          transparent={true}
           onRequestClose={() => {
             setSelectedPost(null);
             setCommentText("");
             setCommentImage(null);
           }}
         >
-          <SafeAreaView className="flex-1 bg-white">
-            {/* Header */}
-            <View className="px-4 py-3 border-b border-gray-200 flex-row items-center justify-between">
-              <Text className="text-lg font-semibold">Коментари</Text>
-              <Pressable onPress={() => {
-                setSelectedPost(null);
-                setCommentText("");
-                setCommentImage(null);
-              }}>
-                <Ionicons name="close" size={28} color="#666" />
-              </Pressable>
-            </View>
+          <Pressable 
+            className="flex-1 bg-black/50" 
+            onPress={() => {
+              setSelectedPost(null);
+              setCommentText("");
+              setCommentImage(null);
+            }}
+          >
+            <View className="flex-1" />
+          </Pressable>
 
-            <KeyboardAvoidingView 
-              behavior={Platform.OS === "ios" ? "padding" : "height"}
-              style={{ flex: 1 }}
-              keyboardVerticalOffset={Platform.OS === "ios" ? 0 : 20}
-            >
+          <KeyboardAvoidingView 
+            behavior={Platform.OS === "ios" ? "padding" : "height"}
+            keyboardVerticalOffset={0}
+          >
+            <View className="bg-white rounded-t-3xl" style={{ maxHeight: '65%' }}>
+              {/* Header */}
+              <View className="px-4 py-3 border-b border-gray-200 flex-row items-center justify-between">
+                <Text className="text-lg font-semibold">Коментари</Text>
+                <Pressable onPress={() => {
+                  setSelectedPost(null);
+                  setCommentText("");
+                  setCommentImage(null);
+                }}>
+                  <Ionicons name="close" size={28} color="#666" />
+                </Pressable>
+              </View>
+
               {/* Comments list */}
               <ScrollView 
-                className="flex-1 px-4 py-4"
+                className="px-4 py-4"
                 keyboardShouldPersistTaps="handled"
+                style={{ maxHeight: '50%' }}
               >
                 {selectedPost.comments.length === 0 ? (
                   <View className="items-center py-16">
@@ -672,12 +684,10 @@ export default function FeedScreen() {
                           return p;
                         }));
                         
+                        // Затваря модала след изпращане
                         setCommentText("");
                         setCommentImage(null);
-                        setSelectedPost({
-                          ...selectedPost,
-                          comments: [...selectedPost.comments, newComment]
-                        });
+                        setSelectedPost(null);
                       }
                     }}
                     className="w-10 h-10 bg-blue-500 rounded-full items-center justify-center"
@@ -688,8 +698,8 @@ export default function FeedScreen() {
                   </Pressable>
                 </View>
               </View>
-            </KeyboardAvoidingView>
-          </SafeAreaView>
+            </View>
+          </KeyboardAvoidingView>
         </Modal>
       )}
     </SafeAreaView>
