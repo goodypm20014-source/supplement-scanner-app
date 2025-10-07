@@ -1179,7 +1179,7 @@ export default function FeedScreen() {
                 )}
 
                 {/* Like stats */}
-                <View className="flex-row items-center pt-3 mt-3 border-t border-gray-100">
+                <View className="flex-row items-center pt-3 mt-3" style={{ borderTopWidth: 1, borderTopColor: colors.divider }}>
                   <Pressable
                     className="flex-row items-center mr-6"
                     onPress={() => {
@@ -1192,31 +1192,34 @@ export default function FeedScreen() {
                     <Ionicons
                       name={selectedPost.likes.includes(user.id) ? "heart" : "heart-outline"}
                       size={24}
-                      color={selectedPost.likes.includes(user.id) ? "#ef4444" : "#666"}
+                      color={selectedPost.likes.includes(user.id) ? colors.like : colors.textSecondary}
                     />
-                    <Text className="ml-2 text-gray-700">{selectedPost.likes.length} харесвания</Text>
+                    <ThemedText className="ml-2">{selectedPost.likes.length} харесвания</ThemedText>
                   </Pressable>
                   <View className="flex-row items-center">
                     <Ionicons name="chatbubble-outline" size={22} color={colors.textSecondary} />
-                    <Text className="ml-2 text-gray-700">{selectedPost.comments.length} коментара</Text>
+                    <ThemedText className="ml-2">{selectedPost.comments.length} коментара</ThemedText>
                   </View>
                 </View>
               </View>
 
               {/* Comments Section */}
               <View className="px-4 py-4">
-                <Text className="text-lg font-bold mb-4">Коментари</Text>
+                <ThemedText className="text-lg font-bold mb-4">Коментари</ThemedText>
                 {selectedPost.comments.length === 0 ? (
                   <View className="items-center py-8">
-                    <Ionicons name="chatbubble-outline" size={48} color="#ccc" />
-                    <Text className="text-gray-400 mt-4">Все още няма коментари</Text>
-                    <Text className="text-gray-400 text-sm mt-2">Бъдете първите!</Text>
+                    <Ionicons name="chatbubble-outline" size={48} color={colors.border} />
+                    <ThemedText className="mt-4" style={{ color: colors.textTertiary }}>Все още няма коментари</ThemedText>
+                    <ThemedText className="text-sm mt-2" style={{ color: colors.textTertiary }}>Бъдете първите!</ThemedText>
                   </View>
                 ) : (
                   selectedPost.comments.map((comment) => (
                     <Pressable 
                       key={comment.id} 
                       onPress={() => {
+                        if (hapticsEnabled) {
+                          Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                        }
                         setSelectedComment(comment);
                         setShowCommentOptionsModal(true);
                       }}
@@ -1229,18 +1232,18 @@ export default function FeedScreen() {
                         <View className="flex-1">
                           {/* Reply reference */}
                           {comment.replyTo && (
-                            <View className="bg-gray-100 rounded-lg p-2 mb-2">
-                              <Text className="text-xs text-gray-600">
-                                Отговор на <Text className="font-semibold">{comment.replyTo.userName}</Text>
-                              </Text>
-                              <Text className="text-xs text-gray-500 mt-1" numberOfLines={2}>
+                            <View className="rounded-lg p-2 mb-2" style={{ backgroundColor: colors.surface }}>
+                              <ThemedText className="text-xs" style={{ color: colors.textSecondary }}>
+                                Отговор на <ThemedText className="font-semibold">{comment.replyTo.userName}</ThemedText>
+                              </ThemedText>
+                              <ThemedText className="text-xs mt-1" style={{ color: colors.textTertiary }} numberOfLines={2}>
                                 "{comment.replyTo.content}"
-                              </Text>
+                              </ThemedText>
                             </View>
                           )}
                           
-                          <Text className="font-semibold">{comment.userName}</Text>
-                          <Text className="text-gray-700 mt-1">{comment.content}</Text>
+                          <ThemedText className="font-semibold">{comment.userName}</ThemedText>
+                          <ThemedText className="mt-1">{comment.content}</ThemedText>
                           {comment.imageUri && (
                             <Pressable 
                               onPress={() => setFullscreenImage(comment.imageUri || null)}
@@ -1253,9 +1256,9 @@ export default function FeedScreen() {
                               />
                             </Pressable>
                           )}
-                          <Text className="text-xs text-gray-400 mt-1">
+                          <ThemedText className="text-xs mt-1" style={{ color: colors.textTertiary }}>
                             {new Date(comment.timestamp).toLocaleString("bg-BG")}
-                          </Text>
+                          </ThemedText>
                         </View>
                       </View>
                     </Pressable>
@@ -1269,7 +1272,7 @@ export default function FeedScreen() {
               behavior={Platform.OS === "ios" ? "padding" : "height"}
               keyboardVerticalOffset={0}
             >
-              <View className="px-4 py-3 border-t border-gray-200 bg-white">
+              <View className="px-4 py-3" style={{ borderTopWidth: 1, borderTopColor: colors.border, backgroundColor: colors.background }}>
                 {/* Replying To indicator */}
                 {replyingToComment && (
                   <View className="mb-2 bg-blue-50 rounded-lg p-3">
@@ -1277,7 +1280,12 @@ export default function FeedScreen() {
                       <Text className="text-sm font-semibold text-blue-700">
                         Отговаряте на {replyingToComment.userName}
                       </Text>
-                      <Pressable onPress={() => setReplyingToComment(null)}>
+                      <Pressable onPress={() => {
+                        if (hapticsEnabled) {
+                          Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                        }
+                        setReplyingToComment(null);
+                      }}>
                         <Ionicons name="close-circle" size={20} color="#3b82f6" />
                       </Pressable>
                     </View>
@@ -1290,7 +1298,12 @@ export default function FeedScreen() {
                 {commentImage && (
                   <View className="mb-2 bg-blue-50 rounded-lg p-3 flex-row items-center justify-between">
                     <Text className="text-sm text-blue-700">📷 Снимка избрана</Text>
-                    <Pressable onPress={() => setCommentImage(null)}>
+                    <Pressable onPress={() => {
+                      if (hapticsEnabled) {
+                        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                      }
+                      setCommentImage(null);
+                    }}>
                       <Ionicons name="close-circle" size={20} color="#3b82f6" />
                     </Pressable>
                   </View>
@@ -1299,8 +1312,11 @@ export default function FeedScreen() {
                 <View className="flex-row items-end">
                   <Pressable
                     onPress={async () => {
+                      if (hapticsEnabled) {
+                        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                      }
                       const result = await ImagePicker.launchImageLibraryAsync({
-                        mediaTypes: ImagePicker.MediaTypeOptions.Images,
+                        mediaTypes: "images",
                         allowsEditing: true,
                         quality: 0.8,
                       });
@@ -1310,17 +1326,17 @@ export default function FeedScreen() {
                     }}
                     className="w-10 h-10 items-center justify-center mr-2"
                   >
-                    <Ionicons name="image-outline" size={24} color="#3b82f6" />
+                    <Ionicons name="image-outline" size={24} color={colors.primary} />
                   </Pressable>
 
                   <TextInput
                     value={commentText}
                     onChangeText={setCommentText}
                     placeholder="Напишете коментар..."
-                    placeholderTextColor="#999"
+                    placeholderTextColor={colors.textTertiary}
                     multiline
-                    className="flex-1 bg-gray-100 rounded-full px-4 py-3 mr-2 max-h-24"
-                    style={{ fontSize: 16 }}
+                    className="flex-1 rounded-full px-4 py-3 mr-2 max-h-24"
+                    style={{ fontSize: 16, backgroundColor: colors.surface, color: colors.text }}
                   />
 
                   <Pressable
