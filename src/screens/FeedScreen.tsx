@@ -139,6 +139,16 @@ export default function FeedScreen() {
       likeFeedPost(postId);
     }
     
+    // If modal is open, update selectedPost immediately
+    if (selectedPost && selectedPost.id === postId) {
+      setSelectedPost({
+        ...selectedPost,
+        likes: isLiked 
+          ? selectedPost.likes.filter(id => id !== user.id)
+          : [...selectedPost.likes, user.id]
+      });
+    }
+    
     // If online, sync with backend
     if (apiMode === 'online') {
       try {
@@ -154,6 +164,15 @@ export default function FeedScreen() {
           likeFeedPost(postId);
         } else {
           unlikeFeedPost(postId);
+        }
+        // Revert selectedPost too
+        if (selectedPost && selectedPost.id === postId) {
+          setSelectedPost({
+            ...selectedPost,
+            likes: isLiked 
+              ? [...selectedPost.likes, user.id]
+              : selectedPost.likes.filter(id => id !== user.id)
+          });
         }
       }
     }
@@ -949,7 +968,15 @@ export default function FeedScreen() {
                           timestamp: Date.now(),
                         };
 
+                        // Add to Zustand
                         addFeedComment(selectedPost.id, newComment);
+                        
+                        // Update selectedPost immediately to show in modal
+                        setSelectedPost({
+                          ...selectedPost,
+                          comments: [...selectedPost.comments, newComment]
+                        });
+                        
                         setCommentText("");
                         setCommentImage(null);
 
