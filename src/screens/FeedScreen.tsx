@@ -11,6 +11,7 @@ import * as MediaLibrary from 'expo-media-library';
 import { postsApi, checkApiAvailability } from "../api/backend-api";
 import ApiStatusBanner from "../components/ApiStatusBanner";
 import { validateImageForReview, logExifValidation, ExifValidationResult } from "../utils/exif-validator";
+import { moderateImage, logImageModeration, ImageModerationResult } from "../api/image-moderation";
 
 export default function FeedScreen() {
   const navigation = useNavigation();
@@ -45,6 +46,7 @@ export default function FeedScreen() {
   const [newPostCategory, setNewPostCategory] = useState<SupplementCategory>("vitamins");
   const [newPostImage, setNewPostImage] = useState<string | null>(null);
   const [exifValidationResult, setExifValidationResult] = useState<ExifValidationResult | null>(null);
+  const [imageModerationResult, setImageModerationResult] = useState<ImageModerationResult | null>(null);
   const [isValidatingImage, setIsValidatingImage] = useState(false);
   const [showSpamFilterModal, setShowSpamFilterModal] = useState(false);
   const [spamFilterMessage, setSpamFilterMessage] = useState("");
@@ -238,13 +240,30 @@ export default function FeedScreen() {
       const validation = await validateImageForReview(imageUri, user.tier);
       
       setExifValidationResult(validation.result);
-      setIsValidatingImage(false);
 
       // Log validation for analytics
       logExifValidation(user.id, validation.result, 'review');
 
       if (validation.allowed) {
-        // Image passed validation
+        // EXIF passed - now check content moderation
+        const moderation = await moderateImage(imageUri);
+        setImageModerationResult(moderation);
+        
+        // Log moderation for analytics
+        logImageModeration(user.id, moderation);
+
+        if (moderation.flagged) {
+          // Image contains inappropriate content - REJECT
+          setIsValidatingImage(false);
+          setSpamFilterMessage(
+            `Снимката съдържа неподходящо съдържание (${moderation.reason}). Моля качете друга снимка.`
+          );
+          setShowSpamFilterModal(true);
+          return;
+        }
+
+        // Both EXIF and content moderation passed
+        setIsValidatingImage(false);
         setNewPostImage(imageUri);
         
         // Show success message for non-premium users
@@ -256,7 +275,8 @@ export default function FeedScreen() {
           );
         }
       } else {
-        // Image rejected - show custom modal
+        // EXIF validation failed - show custom modal
+        setIsValidatingImage(false);
         setSpamFilterMessage(validation.message);
         setShowSpamFilterModal(true);
       }
@@ -292,12 +312,27 @@ export default function FeedScreen() {
       setIsValidatingImage(true);
       const validation = await validateImageForReview(imageUri, user.tier);
       setExifValidationResult(validation.result);
-      setIsValidatingImage(false);
 
       logExifValidation(user.id, validation.result, 'review');
 
       if (validation.allowed) {
-        // Camera photos should always pass (unless EXIF is stripped or location wrong)
+        // EXIF passed - now check content moderation
+        const moderation = await moderateImage(imageUri);
+        setImageModerationResult(moderation);
+        logImageModeration(user.id, moderation);
+
+        if (moderation.flagged) {
+          // Image contains inappropriate content
+          setIsValidatingImage(false);
+          setSpamFilterMessage(
+            `Снимката съдържа неподходящо съдържание (${moderation.reason}). Моля качете друга снимка.`
+          );
+          setShowSpamFilterModal(true);
+          return;
+        }
+
+        // Both passed
+        setIsValidatingImage(false);
         setNewPostImage(imageUri);
         
         if (validation.result.trustScore < 100 && user.tier !== 'premium') {
@@ -309,6 +344,7 @@ export default function FeedScreen() {
         }
       } else {
         // Even camera photo rejected (probably location issue)
+        setIsValidatingImage(false);
         setSpamFilterMessage(validation.message);
         setShowSpamFilterModal(true);
       }
