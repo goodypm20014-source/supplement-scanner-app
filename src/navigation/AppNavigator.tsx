@@ -17,6 +17,7 @@ import StackDetailScreen from "../screens/StackDetailScreen";
 import PublicStacksFeedScreen from "../screens/PublicStacksFeedScreen";
 import RegistrationScreen from "../screens/RegistrationScreen";
 import EditProfileScreen from "../screens/EditProfileScreen";
+import SettingsScreen from "../screens/SettingsScreen";
 import ApiTestScreen from "../screens/ApiTestScreen";
 import NetworkTestScreen from "../screens/NetworkTestScreen";
 import { useAppStore } from "../state/appStore";
@@ -222,6 +223,14 @@ export default function AppNavigator() {
         component={MessagesScreen}
         options={{
           presentation: "modal",
+          headerShown: false,
+        }}
+      />
+      <Stack.Screen
+        name="Settings"
+        component={SettingsScreen}
+        options={{
+          presentation: "card",
           headerShown: false,
         }}
       />

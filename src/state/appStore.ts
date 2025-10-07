@@ -203,8 +203,20 @@ export interface UserProfile {
   savedPosts: string[]; // postIds that user saved
 }
 
+export type ThemeMode = "auto" | "light" | "dark";
+export type FontSize = "small" | "medium" | "large" | "xlarge";
+
+export interface AppSettings {
+  hapticsEnabled: boolean;
+  themeMode: ThemeMode;
+  fontSize: FontSize;
+  notificationsEnabled: boolean;
+  soundEnabled: boolean;
+}
+
 interface AppState {
   user: UserProfile;
+  settings: AppSettings;
   scans: ScanRecord[];
   favorites: FavoriteIngredient[];
   stacks: Stack[];
@@ -286,6 +298,12 @@ interface AppState {
   // Database access (premium only)
   canAccessFullDatabase: () => boolean;
   
+  // Settings
+  updateSettings: (settings: Partial<AppSettings>) => void;
+  toggleHaptics: () => void;
+  setThemeMode: (mode: ThemeMode) => void;
+  setFontSize: (size: FontSize) => void;
+  
   // Dev helpers
   addMockData: () => void;
 }
@@ -316,6 +334,13 @@ export const useAppStore = create<AppState>()(
             goals: false,
           },
         },
+      },
+      settings: {
+        hapticsEnabled: true,
+        themeMode: "auto",
+        fontSize: "medium",
+        notificationsEnabled: true,
+        soundEnabled: true,
       },
       scans: [],
       favorites: [],
@@ -753,6 +778,31 @@ export const useAppStore = create<AppState>()(
 
       getProductReviews: (productId) => {
         return get().productReviews.filter(r => r.productId === productId);
+      },
+
+      // Settings management
+      updateSettings: (settings) => {
+        set((state) => ({
+          settings: { ...state.settings, ...settings },
+        }));
+      },
+
+      toggleHaptics: () => {
+        set((state) => ({
+          settings: { ...state.settings, hapticsEnabled: !state.settings.hapticsEnabled },
+        }));
+      },
+
+      setThemeMode: (mode) => {
+        set((state) => ({
+          settings: { ...state.settings, themeMode: mode },
+        }));
+      },
+
+      setFontSize: (size) => {
+        set((state) => ({
+          settings: { ...state.settings, fontSize: size },
+        }));
       },
 
       // Dev helper to add mock data for testing

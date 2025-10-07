@@ -565,7 +565,21 @@ export default function FeedScreen() {
       
       {/* Header */}
       <View className="px-4 py-3 border-b border-gray-200 flex-row items-center justify-between bg-white">
-        <Text className="text-2xl font-bold">Feed</Text>
+        <View className="flex-row items-center">
+          {/* Settings Button */}
+          <Pressable
+            onPress={() => {
+              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+              navigation.navigate("Settings" as never);
+            }}
+            className="mr-3"
+            hitSlop={10}
+          >
+            <Ionicons name="settings-outline" size={24} color="#666" />
+          </Pressable>
+          
+          <Text className="text-2xl font-bold">Feed</Text>
+        </View>
         
         <View className="flex-row items-center">
           {/* Create Post Button */}
