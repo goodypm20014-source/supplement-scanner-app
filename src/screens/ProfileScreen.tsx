@@ -412,7 +412,7 @@ export default function ProfileScreen() {
       <Modal visible={showFriendsModal} transparent animationType="slide">
         <SafeAreaView className="flex-1 bg-white">
           {/* Header */}
-          <View className="px-4 py-3 border-b border-gray-200 flex-row items-center justify-between">
+          <View className="px-4 py-3 border-b border-gray-200 flex-row items-center justify-between" style={{ paddingTop: 50 }}>
             <Text className="text-2xl font-bold">Приятели</Text>
             <Pressable onPress={() => setShowFriendsModal(false)}>
               <Ionicons name="close" size={28} color="#666" />
