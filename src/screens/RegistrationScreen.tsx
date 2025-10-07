@@ -133,47 +133,54 @@ export default function RegistrationScreen() {
   const completeRegistration = async () => {
     setIsLoading(true);
     
+    // Always register locally first
+    const currentUser = useAppStore.getState().user;
+    
+    useAppStore.setState({
+      user: {
+        ...currentUser,
+        id: Date.now().toString(), // Local ID
+        name: username,
+        email: email,
+        tier: 'free',
+        phoneNumber,
+        isPhoneVerified: true,
+        isEmailVerified: true,
+        rating: 0,
+        registeredAt: Date.now(),
+      },
+    });
+
+    // Try to register with backend (but don't block if offline)
     try {
-      // Register with backend API
-      const response = await authApi.register(username, email, "password123"); // Default password for now
+      const response = await authApi.register(username, email, "password123");
       
       if (response.success && response.data) {
-        // Update local state with user data
-        const currentUser = useAppStore.getState().user;
-        
+        // Update with backend ID if successful
         useAppStore.setState({
           user: {
-            ...currentUser, // Keep existing fields like hasCompletedOnboarding, profileCard, badges, etc.
-            id: response.data.user.id,
-            name: response.data.user.name,
-            email: response.data.user.email,
-            tier: response.data.user.tier || 'free',
-            phoneNumber,
-            isPhoneVerified: true,
-            isEmailVerified: true,
-            rating: response.data.user.rating || 0,
-            registeredAt: Date.now(),
+            ...useAppStore.getState().user,
+            id: response.data.user.id, // Use backend ID
           },
         });
-
-        Alert.alert(
-          "Регистрацията завърши успешно!",
-          `Добре дошли в нашата общност, ${username}!`,
-          [
-            {
-              text: "Започни",
-              onPress: () => (navigation as any).navigate("Main"),
-            },
-          ]
-        );
-      } else {
-        Alert.alert("Грешка", response.error || "Регистрацията се провали");
+        console.log('[Registration] Synced with backend');
       }
     } catch (error: any) {
-      Alert.alert("Грешка", error.message || "Нещо се обърка");
-    } finally {
-      setIsLoading(false);
+      console.log('[Registration] Backend unavailable, using local registration');
     }
+
+    Alert.alert(
+      "Регистрацията завърши успешно!",
+      `Добре дошли в нашата общност, ${username}!`,
+      [
+        {
+          text: "Започни",
+          onPress: () => (navigation as any).navigate("Main"),
+        },
+      ]
+    );
+    
+    setIsLoading(false);
   };
 
   const renderPhoneStep = () => (

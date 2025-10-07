@@ -252,21 +252,22 @@ export default function FeedScreen() {
   const handleEditPost = async () => {
     if (!editingPost || !newPostContent.trim()) return;
 
-    setIsLoadingFeed(true);
+    // Update locally first (works offline)
+    updateFeedPost(editingPost.id, {
+      content: newPostContent.trim(),
+      ...(editingPost.type === "supplement" && {
+        supplementName: newPostSupplementName.trim(),
+        brand: newPostBrand.trim(),
+        rating: newPostRating,
+        category: newPostCategory,
+      }),
+    });
 
-    try {
-      const response = await postsApi.updatePost(editingPost.id, {
-        content: newPostContent.trim(),
-        ...(editingPost.type === "supplement" && {
-          supplementName: newPostSupplementName.trim(),
-          brand: newPostBrand.trim(),
-          rating: newPostRating,
-          category: newPostCategory,
-        }),
-      });
-
-      if (response.success) {
-        updateFeedPost(editingPost.id, {
+    // If online, sync with backend
+    if (apiMode === 'online') {
+      setIsLoadingFeed(true);
+      try {
+        const response = await postsApi.updatePost(editingPost.id, {
           content: newPostContent.trim(),
           ...(editingPost.type === "supplement" && {
             supplementName: newPostSupplementName.trim(),
@@ -275,13 +276,15 @@ export default function FeedScreen() {
             category: newPostCategory,
           }),
         });
-      } else {
-        alert(response.error || "Failed to update post");
+
+        if (!response.success) {
+          console.log('[Feed] Failed to sync edit with backend');
+        }
+      } catch (error: any) {
+        console.log('[Feed] Failed to sync edit:', error.message);
+      } finally {
+        setIsLoadingFeed(false);
       }
-    } catch (error: any) {
-      alert(error.message || "Network error");
-    } finally {
-      setIsLoadingFeed(false);
     }
 
     // Reset form
@@ -803,20 +806,24 @@ export default function FeedScreen() {
                     </Pressable>
                     <Pressable
                       onPress={async () => {
-                        setIsLoadingFeed(true);
-                        try {
-                          const response = await postsApi.deletePost(selectedPost.id);
-                          if (response.success) {
-                            deleteFeedPost(selectedPost.id);
-                            setShowPostDetailModal(false);
-                            setSelectedPost(null);
-                          } else {
-                            alert(response.error || "Failed to delete post");
+                        // Delete locally first (works offline)
+                        deleteFeedPost(selectedPost.id);
+                        setShowPostDetailModal(false);
+                        setSelectedPost(null);
+
+                        // If online, sync with backend
+                        if (apiMode === 'online') {
+                          setIsLoadingFeed(true);
+                          try {
+                            const response = await postsApi.deletePost(selectedPost.id);
+                            if (!response.success) {
+                              console.log('[Feed] Failed to sync delete with backend');
+                            }
+                          } catch (error: any) {
+                            console.log('[Feed] Failed to sync delete:', error.message);
+                          } finally {
+                            setIsLoadingFeed(false);
                           }
-                        } catch (error: any) {
-                          alert(error.message || "Network error");
-                        } finally {
-                          setIsLoadingFeed(false);
                         }
                       }}
                       className="flex-1 bg-red-500 py-3 rounded-lg flex-row items-center justify-center"
@@ -932,35 +939,39 @@ export default function FeedScreen() {
                   <Pressable
                     onPress={async () => {
                       if (commentText.trim()) {
-                        setIsLoadingFeed(true);
-                        
-                        try {
-                          const response = await postsApi.addComment(
-                            selectedPost.id,
-                            commentText.trim(),
-                            commentImage || undefined
-                          );
-                          
-                          if (response.success && response.data) {
-                            const newComment: FeedComment = {
-                              id: response.data.id,
-                              userId: user.id,
-                              userName: user.name,
-                              content: commentText,
-                              imageUri: commentImage || undefined,
-                              timestamp: new Date(response.data.createdAt).getTime(),
-                            };
+                        // Create comment locally first (works offline)
+                        const newComment: FeedComment = {
+                          id: Date.now().toString(),
+                          userId: user.id,
+                          userName: user.name,
+                          content: commentText.trim(),
+                          imageUri: commentImage || undefined,
+                          timestamp: Date.now(),
+                        };
 
-                            addFeedComment(selectedPost.id, newComment);
-                            setCommentText("");
-                            setCommentImage(null);
-                          } else {
-                            alert(response.error || "Failed to add comment");
+                        addFeedComment(selectedPost.id, newComment);
+                        setCommentText("");
+                        setCommentImage(null);
+
+                        // If online, sync with backend
+                        if (apiMode === 'online') {
+                          setIsLoadingFeed(true);
+                          try {
+                            const response = await postsApi.addComment(
+                              selectedPost.id,
+                              newComment.content,
+                              newComment.imageUri
+                            );
+                            
+                            if (response.success && response.data) {
+                              // Update local comment with server ID
+                              console.log('[Feed] Comment synced with backend');
+                            }
+                          } catch (error: any) {
+                            console.log('[Feed] Failed to sync comment:', error.message);
+                          } finally {
+                            setIsLoadingFeed(false);
                           }
-                        } catch (error: any) {
-                          alert(error.message || "Network error");
-                        } finally {
-                          setIsLoadingFeed(false);
                         }
                       }
                     }}
