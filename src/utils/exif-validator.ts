@@ -9,6 +9,7 @@
 
 import * as ImageManipulator from 'expo-image-manipulator';
 import * as Device from 'expo-device';
+import * as Cellular from 'expo-cellular';
 import { Alert } from 'react-native';
 
 // Configuration
@@ -40,6 +41,21 @@ const BULGARIA_BOUNDS = {
   maxLng: 28.6,   // East border
 };
 
+// Bulgaria mobile operators
+const BULGARIA_MOBILE_OPERATORS = {
+  isoCountryCode: 'bg',
+  mobileCountryCode: '284', // Bulgaria MCC
+  carriers: [
+    'Vivacom',
+    'A1 Bulgaria',
+    'Yettel',
+    'Telenor',
+    'Globul',
+    'M-Tel',
+    'Max Telecom'
+  ]
+};
+
 /**
  * Check if GPS coordinates are within Bulgaria
  */
@@ -50,6 +66,42 @@ export function isLocationInBulgaria(lat: number, lng: number): boolean {
     lng >= BULGARIA_BOUNDS.minLng &&
     lng <= BULGARIA_BOUNDS.maxLng
   );
+}
+
+/**
+ * Check if user is using Bulgarian mobile network
+ * This is a fallback when GPS data is not available
+ */
+export async function isBulgarianMobileNetwork(): Promise<boolean> {
+  try {
+    // Check ISO country code (most reliable)
+    const isoCode = await Cellular.getIsoCountryCodeAsync();
+    if (isoCode && isoCode.toLowerCase() === BULGARIA_MOBILE_OPERATORS.isoCountryCode) {
+      return true;
+    }
+
+    // Fallback: Check Mobile Country Code (MCC)
+    const mcc = await Cellular.getMobileCountryCodeAsync();
+    if (mcc && mcc === BULGARIA_MOBILE_OPERATORS.mobileCountryCode) {
+      return true;
+    }
+
+    // Fallback: Check carrier name
+    const carrier = await Cellular.getCarrierNameAsync();
+    if (carrier) {
+      const isKnownBulgarianCarrier = BULGARIA_MOBILE_OPERATORS.carriers.some(
+        bgCarrier => carrier.toLowerCase().includes(bgCarrier.toLowerCase())
+      );
+      if (isKnownBulgarianCarrier) {
+        return true;
+      }
+    }
+
+    return false;
+  } catch (error) {
+    console.error('[Cellular] Failed to check mobile network:', error);
+    return false; // Assume not in Bulgaria if check fails
+  }
 }
 
 export interface ExifData {
@@ -121,10 +173,10 @@ export async function extractExifData(imageUri: string): Promise<ExifData | null
 /**
  * Validate EXIF data against anti-spam rules
  */
-export function validateExifData(
+export async function validateExifData(
   exifData: ExifData | null,
   userTier: 'guest' | 'free' | 'premium' = 'free'
-): ExifValidationResult {
+): Promise<ExifValidationResult> {
   const result: ExifValidationResult = {
     isValid: false,
     trustScore: 0,
@@ -195,9 +247,9 @@ export function validateExifData(
     result.warnings.push('⚠️ No timestamp in EXIF');
   }
 
-  // Check 3: GPS data (20 points)
+  // Check 3: GPS data + Cellular fallback (20 points)
   if (exifData.gpsLatitude && exifData.gpsLongitude) {
-    // Check if location is in Bulgaria
+    // Has GPS - check if location is in Bulgaria
     const inBulgaria = isLocationInBulgaria(exifData.gpsLatitude, exifData.gpsLongitude);
     
     if (EXIF_CONFIG.REQUIRE_BULGARIA_LOCATION && !inBulgaria) {
@@ -209,15 +261,29 @@ export function validateExifData(
       return result; // Early return - hard rejection
     }
     
-    // Location is in Bulgaria or check is disabled
+    // Location is in Bulgaria
     score += 20;
-    if (inBulgaria) {
-      result.warnings.push('✅ GPS локация: България');
-    } else {
-      result.warnings.push('✅ GPS данни налични');
+    result.warnings.push('✅ GPS локация: България');
+  } else {
+    // No GPS data - check cellular network as fallback
+    if (EXIF_CONFIG.REQUIRE_BULGARIA_LOCATION) {
+      const isBulgarianNetwork = await isBulgarianMobileNetwork();
+      
+      if (!isBulgarianNetwork) {
+        // Not on Bulgarian network - REJECT
+        result.errors.push('❌ Невалидна мрежа');
+        result.verdict = 'REJECTED';
+        result.reason = 'NOT_BULGARIAN_NETWORK';
+        result.trustScore = 0;
+        return result; // Early return - hard rejection
+      }
+      
+      // On Bulgarian network - give some points but less than GPS
+      score += 15; // Less than GPS (20) because cellular is less precise
+      result.warnings.push('✅ Българска мобилна мрежа');
+    } else if (EXIF_CONFIG.REQUIRE_GPS_FOR_RATINGS) {
+      result.warnings.push('⚠️ Няма GPS данни');
     }
-  } else if (EXIF_CONFIG.REQUIRE_GPS_FOR_RATINGS) {
-    result.warnings.push('⚠️ Няма GPS данни');
   }
 
   // Check 4: Camera technical data (10 points)
@@ -256,8 +322,8 @@ export async function validateImageForReview(
   // Extract EXIF
   const exifData = await extractExifData(imageUri);
   
-  // Validate
-  const result = validateExifData(exifData, userTier);
+  // Validate (now async)
+  const result = await validateExifData(exifData, userTier);
 
   // Generate user message
   let message = '';
