@@ -1,3 +1,4 @@
+// UPDATED: Post Detail Modal Fixed - $(date +%s)
 import React, { useState, useMemo, useEffect, useRef } from "react";
 import { View, Text, ScrollView, Pressable, Modal, TextInput, KeyboardAvoidingView, Platform, ActivityIndicator, Image, Share, Alert } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -1057,6 +1058,7 @@ export default function FeedScreen() {
 
       {/* Post Detail Modal */}
       {selectedPost && showPostDetailModal && (
+      {/* FORCE RELOAD - Post Detail Modal - Updated */}
         <Modal visible={showPostDetailModal} animationType="slide">
           <View className="flex-1" style={{ backgroundColor: colors.background }}>
             {/* Header */}
