@@ -1,7 +1,5 @@
 import React, { createContext, useContext, ReactNode, useEffect, useState } from "react";
-import { useColorScheme } from "react-native";
 import { useAppStore } from "../state/appStore";
-import { LightSensor } from "expo-sensors";
 
 type Theme = "light" | "dark";
 
@@ -134,42 +132,25 @@ const ThemeContext = createContext<ThemeContextValue>({
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const themeMode = useAppStore((s) => s.settings.themeMode);
-  const systemTheme = useColorScheme();
-  const [lightLevel, setLightLevel] = useState(500); // Default medium light
+  const [currentHour, setCurrentHour] = useState(new Date().getHours());
   
-  // Subscribe to light sensor when in auto mode
+  // Update hour every minute for auto mode
   useEffect(() => {
     if (themeMode === "auto") {
-      let subscription: any;
+      const interval = setInterval(() => {
+        setCurrentHour(new Date().getHours());
+      }, 60000); // Check every minute
       
-      // Check if light sensor is available
-      LightSensor.isAvailableAsync().then((available) => {
-        if (available) {
-          // Set update interval
-          LightSensor.setUpdateInterval(1000); // Update every 1 second
-          
-          // Subscribe to light sensor
-          subscription = LightSensor.addListener((data) => {
-            // data.illuminance is in lux
-            setLightLevel(data.illuminance);
-          });
-        }
-      });
-      
-      return () => {
-        if (subscription) {
-          subscription.remove();
-        }
-      };
+      return () => clearInterval(interval);
     }
   }, [themeMode]);
   
   // Determine active theme
-  // Auto mode: Use light sensor (< 50 lux = dark, >= 50 lux = light)
+  // Auto mode: Dark between 20:00-07:00, Light between 07:00-20:00
   // Manual mode: Use user selection
   const activeTheme: Theme = 
     themeMode === "auto" 
-      ? (lightLevel < 50 ? "dark" : "light")  // 50 lux threshold
+      ? (currentHour >= 20 || currentHour < 7 ? "dark" : "light")
       : (themeMode === "dark" ? "dark" : "light");
   
   const colors = activeTheme === "dark" ? darkColors : lightColors;

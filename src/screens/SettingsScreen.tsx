@@ -92,7 +92,7 @@ export default function SettingsScreen() {
                     settings.themeMode === "auto" ? "text-blue-500" : "text-gray-400"
                   }`}
                 >
-                  (според осветеност)
+                  (според часа)
                 </Text>
               </Pressable>
 

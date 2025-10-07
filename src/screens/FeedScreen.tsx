@@ -676,7 +676,7 @@ export default function FeedScreen() {
               <View
                 className="px-4 py-2 rounded-full flex-row items-center"
                 style={{
-                  backgroundColor: isSelected ? category.color : category.bgColor,
+                  backgroundColor: isSelected ? category.color : (theme === "dark" ? category.bgColorDark : category.bgColor),
                 }}
               >
                 <Ionicons
@@ -861,7 +861,9 @@ export default function FeedScreen() {
                         style={{
                           backgroundColor: isGuest 
                             ? `rgba(243, 244, 246, ${iconOpacity})` 
-                            : SUPPLEMENT_CATEGORIES.find((c) => c.id === post.category)?.bgColor,
+                            : (theme === "dark" 
+                                ? SUPPLEMENT_CATEGORIES.find((c) => c.id === post.category)?.bgColorDark 
+                                : SUPPLEMENT_CATEGORIES.find((c) => c.id === post.category)?.bgColor),
                         }}
                       >
                         <View className="flex-row items-center mb-1">
@@ -1097,7 +1099,9 @@ export default function FeedScreen() {
                   <View
                     className="rounded-lg p-3 mb-3"
                     style={{
-                      backgroundColor: SUPPLEMENT_CATEGORIES.find((c) => c.id === selectedPost.category)?.bgColor,
+                      backgroundColor: theme === "dark"
+                        ? SUPPLEMENT_CATEGORIES.find((c) => c.id === selectedPost.category)?.bgColorDark
+                        : SUPPLEMENT_CATEGORIES.find((c) => c.id === selectedPost.category)?.bgColor,
                     }}
                   >
                     <View className="flex-row items-center mb-1">
@@ -1480,7 +1484,9 @@ export default function FeedScreen() {
                           <View
                             className="px-3 py-2 rounded-lg flex-row items-center"
                             style={{
-                              backgroundColor: newPostCategory === category.id ? category.color : category.bgColor,
+                              backgroundColor: newPostCategory === category.id 
+                                ? category.color 
+                                : (theme === "dark" ? category.bgColorDark : category.bgColor),
                             }}
                           >
                             <Ionicons
@@ -1692,7 +1698,9 @@ export default function FeedScreen() {
                           <View
                             className="px-3 py-2 rounded-lg flex-row items-center"
                             style={{
-                              backgroundColor: newPostCategory === category.id ? category.color : category.bgColor,
+                              backgroundColor: newPostCategory === category.id 
+                                ? category.color 
+                                : (theme === "dark" ? category.bgColorDark : category.bgColor),
                             }}
                           >
                             <Ionicons

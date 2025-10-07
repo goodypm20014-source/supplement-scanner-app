@@ -5,6 +5,7 @@ export interface CategoryInfo {
   name: string;
   color: string;
   bgColor: string;
+  bgColorDark: string; // Dark mode background
   icon: string;
   description: string;
 }
@@ -17,7 +18,8 @@ export const SUPPLEMENT_CATEGORIES: CategoryInfo[] = [
     id: "vitamins",
     name: "Витамини",
     color: "#3b82f6", // blue
-    bgColor: "#dbeafe",
+    bgColor: "#dbeafe", // light mode
+    bgColorDark: "#1e3a5f", // dark mode - тъмно синьо
     icon: "nutrition",
     description: "Витамини и минерали",
   },
@@ -25,7 +27,8 @@ export const SUPPLEMENT_CATEGORIES: CategoryInfo[] = [
     id: "herbs",
     name: "Билки",
     color: "#22c55e", // green
-    bgColor: "#dcfce7",
+    bgColor: "#dcfce7", // light mode
+    bgColorDark: "#14532d", // dark mode - тъмно зелено
     icon: "leaf",
     description: "Билки и ботанически",
   },
@@ -33,7 +36,8 @@ export const SUPPLEMENT_CATEGORIES: CategoryInfo[] = [
     id: "proteins",
     name: "Протеини",
     color: "#ef4444", // red
-    bgColor: "#fee2e2",
+    bgColor: "#fee2e2", // light mode
+    bgColorDark: "#7f1d1d", // dark mode - тъмно червено
     icon: "fitness",
     description: "Аминокиселини и протеини",
   },
@@ -41,7 +45,8 @@ export const SUPPLEMENT_CATEGORIES: CategoryInfo[] = [
     id: "probiotics",
     name: "Пробиотици",
     color: "#f59e0b", // amber
-    bgColor: "#fef3c7",
+    bgColor: "#fef3c7", // light mode
+    bgColorDark: "#78350f", // dark mode - тъмно оранжево
     icon: "analytics",
     description: "Ензими, метаболити и други",
   },
@@ -49,7 +54,8 @@ export const SUPPLEMENT_CATEGORIES: CategoryInfo[] = [
     id: "multi",
     name: "Мулти",
     color: "#8b5cf6", // purple
-    bgColor: "#ede9fe",
+    bgColor: "#ede9fe", // light mode
+    bgColorDark: "#4c1d95", // dark mode - тъмно лилаво
     icon: "apps",
     description: "Комбинирани или функционални",
   },
