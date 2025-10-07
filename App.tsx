@@ -6,6 +6,7 @@ import { useState, useEffect } from "react";
 import AppNavigator from "./src/navigation/AppNavigator";
 import WelcomeScreen from "./src/screens/WelcomeScreen";
 import { useAppStore } from "./src/state/appStore";
+import { ThemeProvider } from "./src/utils/ThemeContext";
 
 /*
 IMPORTANT NOTICE: DO NOT REMOVE
@@ -65,10 +66,12 @@ export default function App() {
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>
-        <NavigationContainer>
-          <AppNavigator />
-          <StatusBar style="auto" />
-        </NavigationContainer>
+        <ThemeProvider>
+          <NavigationContainer>
+            <AppNavigator />
+            <StatusBar style="auto" />
+          </NavigationContainer>
+        </ThemeProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>
   );

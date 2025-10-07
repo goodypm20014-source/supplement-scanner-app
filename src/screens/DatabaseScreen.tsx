@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { useTheme } from "../utils/ThemeContext";
 import { View, Text, ScrollView, Pressable, TextInput, Modal, KeyboardAvoidingView, Platform } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";

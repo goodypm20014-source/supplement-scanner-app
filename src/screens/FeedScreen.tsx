@@ -13,8 +13,10 @@ import { postsApi, checkApiAvailability } from "../api/backend-api";
 import ApiStatusBanner from "../components/ApiStatusBanner";
 import { validateImageForReview, logExifValidation, ExifValidationResult } from "../utils/exif-validator";
 import { moderateImage, logImageModeration, ImageModerationResult } from "../api/image-moderation";
+import { useTheme } from "../utils/ThemeContext";
 
 export default function FeedScreen() {
+  const { colors, theme } = useTheme();
   const navigation = useNavigation();
   const user = useAppStore((s) => s.user);
   const feedPosts = useAppStore((s) => s.feedPosts);
@@ -577,8 +579,6 @@ export default function FeedScreen() {
           >
             <Ionicons name="settings-outline" size={24} color="#666" />
           </Pressable>
-          
-          <Text className="text-2xl font-bold">Feed</Text>
         </View>
         
         <View className="flex-row items-center">

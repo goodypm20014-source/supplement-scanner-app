@@ -5,8 +5,10 @@ import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import { useAppStore } from "../state/appStore";
 import { useNavigation } from "@react-navigation/native";
+import { useTheme } from "../utils/ThemeContext";
 
 export default function ProfileScreen() {
+  const { colors, theme } = useTheme();
   const navigation = useNavigation();
   const user = useAppStore((s) => s.user);
   const scans = useAppStore((s) => s.scans);

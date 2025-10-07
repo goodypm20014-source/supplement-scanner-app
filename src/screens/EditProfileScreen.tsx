@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { useTheme } from "../utils/ThemeContext";
 import { View, Text, TextInput, Pressable, ScrollView, Image, Alert } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
@@ -144,7 +145,7 @@ export default function EditProfileScreen() {
         }}>
           <Ionicons name="arrow-back" size={24} color="#000" />
         </Pressable>
-        <Text className="text-xl font-bold">Редактирай профил</Text>
+        <View style={{ width: 24 }} />
         <Pressable
           onPress={() => {
             Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
