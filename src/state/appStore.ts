@@ -766,7 +766,7 @@ export const useAppStore = create<AppState>()(
       },
 
       isPostSaved: (postId) => {
-        return get().user.savedPosts.includes(postId);
+        return get().user.savedPosts?.includes(postId) || false;
       },
 
       // Product reviews management
@@ -1210,6 +1210,13 @@ export const useAppStore = create<AppState>()(
     {
       name: "supplement-app-storage",
       storage: createJSONStorage(() => AsyncStorage),
+      migrate: (persistedState: any, version: number) => {
+        // Migrate old data to ensure savedPosts exists
+        if (persistedState && persistedState.user && !persistedState.user.savedPosts) {
+          persistedState.user.savedPosts = [];
+        }
+        return persistedState;
+      },
     }
   )
 );
