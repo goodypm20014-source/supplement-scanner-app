@@ -1,11 +1,13 @@
 import React, { useState, useMemo, useEffect, useRef } from "react";
-import { View, Text, ScrollView, Pressable, Modal, TextInput, KeyboardAvoidingView, Platform, ActivityIndicator, Image } from "react-native";
+import { View, Text, ScrollView, Pressable, Modal, TextInput, KeyboardAvoidingView, Platform, ActivityIndicator, Image, Share, Alert } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { useAppStore, SupplementCategory, FeedPost, FeedComment } from "../state/appStore";
 import { useNavigation } from "@react-navigation/native";
 import { SUPPLEMENT_CATEGORIES } from "../utils/categories";
 import * as ImagePicker from 'expo-image-picker';
+import * as FileSystem from 'expo-file-system';
+import * as MediaLibrary from 'expo-media-library';
 import { postsApi, checkApiAvailability } from "../api/backend-api";
 import ApiStatusBanner from "../components/ApiStatusBanner";
 
@@ -31,6 +33,7 @@ export default function FeedScreen() {
   const [commentText, setCommentText] = useState("");
   const [commentImage, setCommentImage] = useState<string | null>(null);
   const [fullscreenImage, setFullscreenImage] = useState<string | null>(null);
+  const [imageZoom, setImageZoom] = useState(1);
   
   // Create post state
   const [newPostType, setNewPostType] = useState<"supplement" | "text">("supplement");
@@ -331,6 +334,58 @@ export default function FeedScreen() {
     setNewPostRating(post.rating || 5);
     setNewPostCategory(post.category || "vitamins");
     setShowEditPostModal(true);
+  };
+
+  // Image viewer functions
+  const handleShareImage = async () => {
+    if (!fullscreenImage) return;
+    
+    try {
+      await Share.share({
+        message: 'Check out this image!',
+        url: fullscreenImage,
+      });
+    } catch (error) {
+      console.log('Share error:', error);
+    }
+  };
+
+  const handleDownloadImage = async () => {
+    if (!fullscreenImage) return;
+    
+    try {
+      // Request permissions
+      const { status } = await MediaLibrary.requestPermissionsAsync();
+      if (status !== 'granted') {
+        Alert.alert('Permission needed', 'Please allow access to save images');
+        return;
+      }
+
+      // Download image
+      const filename = fullscreenImage.split('/').pop() || `image-${Date.now()}.jpg`;
+      const downloadPath = `${FileSystem.documentDirectory}${filename}`;
+      
+      const { uri } = await FileSystem.downloadAsync(fullscreenImage, downloadPath);
+      
+      // Save to media library
+      await MediaLibrary.createAssetAsync(uri);
+      
+      Alert.alert('Success', 'Image saved to gallery!');
+    } catch (error: any) {
+      Alert.alert('Error', 'Failed to save image: ' + error.message);
+    }
+  };
+
+  const handleZoomIn = () => {
+    setImageZoom(prev => Math.min(prev + 0.5, 3));
+  };
+
+  const handleZoomOut = () => {
+    setImageZoom(prev => Math.max(prev - 0.5, 1));
+  };
+
+  const handleResetZoom = () => {
+    setImageZoom(1);
   };
 
   return (
@@ -1316,26 +1371,101 @@ export default function FeedScreen() {
         visible={fullscreenImage !== null}
         transparent={true}
         animationType="fade"
-        onRequestClose={() => setFullscreenImage(null)}
+        onRequestClose={() => {
+          setFullscreenImage(null);
+          handleResetZoom();
+        }}
       >
-        <Pressable 
-          onPress={() => setFullscreenImage(null)}
-          className="flex-1 bg-black items-center justify-center"
-        >
-          {fullscreenImage && (
-            <Image
-              source={{ uri: fullscreenImage }}
-              className="w-full h-full"
-              resizeMode="contain"
-            />
-          )}
-          <Pressable 
-            onPress={() => setFullscreenImage(null)}
-            className="absolute top-12 right-4 w-10 h-10 bg-black/50 rounded-full items-center justify-center"
+        <View className="flex-1 bg-black">
+          <ScrollView
+            maximumZoomScale={3}
+            minimumZoomScale={1}
+            className="flex-1"
+            contentContainerStyle={{ 
+              flex: 1,
+              alignItems: 'center',
+              justifyContent: 'center'
+            }}
           >
-            <Ionicons name="close" size={28} color="white" />
-          </Pressable>
-        </Pressable>
+            {fullscreenImage && (
+              <Image
+                source={{ uri: fullscreenImage }}
+                style={{ 
+                  width: '100%', 
+                  height: '100%',
+                  transform: [{ scale: imageZoom }]
+                }}
+                resizeMode="contain"
+              />
+            )}
+          </ScrollView>
+
+          {/* Top Bar - Close Button */}
+          <View className="absolute top-0 left-0 right-0 pt-12 px-4 flex-row justify-between items-center">
+            <View className="w-10" />
+            <Pressable 
+              onPress={() => {
+                setFullscreenImage(null);
+                handleResetZoom();
+              }}
+              className="w-10 h-10 bg-black/70 rounded-full items-center justify-center"
+            >
+              <Ionicons name="close" size={28} color="white" />
+            </Pressable>
+          </View>
+
+          {/* Bottom Bar - Controls */}
+          <View className="absolute bottom-0 left-0 right-0 pb-12 px-4">
+            <View className="bg-black/70 rounded-2xl p-4 flex-row justify-around items-center">
+              {/* Zoom Out */}
+              <Pressable 
+                onPress={handleZoomOut}
+                disabled={imageZoom <= 1}
+                className="w-12 h-12 items-center justify-center"
+                style={{ opacity: imageZoom <= 1 ? 0.3 : 1 }}
+              >
+                <Ionicons name="remove-circle-outline" size={32} color="white" />
+              </Pressable>
+
+              {/* Zoom Level */}
+              <Pressable 
+                onPress={handleResetZoom}
+                className="px-4 py-2 bg-white/20 rounded-full"
+              >
+                <Text className="text-white font-bold">{Math.round(imageZoom * 100)}%</Text>
+              </Pressable>
+
+              {/* Zoom In */}
+              <Pressable 
+                onPress={handleZoomIn}
+                disabled={imageZoom >= 3}
+                className="w-12 h-12 items-center justify-center"
+                style={{ opacity: imageZoom >= 3 ? 0.3 : 1 }}
+              >
+                <Ionicons name="add-circle-outline" size={32} color="white" />
+              </Pressable>
+
+              {/* Divider */}
+              <View className="w-px h-8 bg-white/30 mx-2" />
+
+              {/* Share */}
+              <Pressable 
+                onPress={handleShareImage}
+                className="w-12 h-12 items-center justify-center"
+              >
+                <Ionicons name="share-outline" size={28} color="white" />
+              </Pressable>
+
+              {/* Download */}
+              <Pressable 
+                onPress={handleDownloadImage}
+                className="w-12 h-12 items-center justify-center"
+              >
+                <Ionicons name="download-outline" size={28} color="white" />
+              </Pressable>
+            </View>
+          </View>
+        </View>
       </Modal>
     </SafeAreaView>
   );
