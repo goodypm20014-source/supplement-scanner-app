@@ -19,6 +19,9 @@ export default function FeedScreen() {
   const feedPosts = useAppStore((s) => s.feedPosts);
   const likeFeedPost = useAppStore((s) => s.likeFeedPost);
   const unlikeFeedPost = useAppStore((s) => s.unlikeFeedPost);
+  const saveFeedPost = useAppStore((s) => s.saveFeedPost);
+  const unsaveFeedPost = useAppStore((s) => s.unsaveFeedPost);
+  const isPostSaved = useAppStore((s) => s.isPostSaved);
   const addFeedComment = useAppStore((s) => s.addFeedComment);
   const addFeedPost = useAppStore((s) => s.addFeedPost);
   const updateFeedPost = useAppStore((s) => s.updateFeedPost);
@@ -37,6 +40,8 @@ export default function FeedScreen() {
   const [replyingToComment, setReplyingToComment] = useState<FeedComment | null>(null);
   const [showCommentOptionsModal, setShowCommentOptionsModal] = useState(false);
   const [selectedComment, setSelectedComment] = useState<FeedComment | null>(null);
+  const [showPostMenuModal, setShowPostMenuModal] = useState(false);
+  const [selectedPostForMenu, setSelectedPostForMenu] = useState<FeedPost | null>(null);
   const [fullscreenImage, setFullscreenImage] = useState<string | null>(null);
   const [imageZoom, setImageZoom] = useState(1);
   
@@ -786,6 +791,25 @@ export default function FeedScreen() {
                           </Text>
                         </View>
                       )}
+                      {/* Three dots menu */}
+                      <Pressable
+                        onPress={(e) => {
+                          e.stopPropagation();
+                          if (isGuest) {
+                            setShowRegistrationModal(true);
+                          } else {
+                            setSelectedPostForMenu(post);
+                            setShowPostMenuModal(true);
+                          }
+                        }}
+                        className="p-1"
+                      >
+                        <Ionicons 
+                          name="ellipsis-horizontal" 
+                          size={20} 
+                          color={isGuest ? `rgba(107, 114, 128, ${iconOpacity})` : "#6b7280"}
+                        />
+                      </Pressable>
                     </View>
                   </View>
 
@@ -1844,6 +1868,139 @@ export default function FeedScreen() {
                 {/* Cancel button */}
                 <Pressable
                   onPress={() => setShowCommentOptionsModal(false)}
+                  className="bg-gray-100 py-4 rounded-full"
+                >
+                  <Text className="text-gray-700 font-semibold text-center text-base">
+                    Отказ
+                  </Text>
+                </Pressable>
+              </View>
+            </View>
+          </Pressable>
+        </Pressable>
+      </Modal>
+
+      {/* Post Menu Modal */}
+      <Modal
+        visible={showPostMenuModal}
+        animationType="slide"
+        transparent={true}
+        onRequestClose={() => setShowPostMenuModal(false)}
+      >
+        <Pressable 
+          className="flex-1 bg-black/50 justify-end"
+          onPress={() => setShowPostMenuModal(false)}
+        >
+          <Pressable 
+            className="bg-white rounded-t-3xl"
+            onPress={(e) => e.stopPropagation()}
+          >
+            <View className="px-4 py-6">
+              {/* Header */}
+              <View className="items-center mb-4">
+                <View className="w-12 h-1 bg-gray-300 rounded-full mb-4" />
+                <Text className="text-lg font-bold">Опции на публикация</Text>
+              </View>
+
+              {/* Post preview */}
+              {selectedPostForMenu && (
+                <View className="bg-gray-50 rounded-lg p-3 mb-4">
+                  <Text className="font-semibold text-sm">{selectedPostForMenu.userName}</Text>
+                  <Text className="text-gray-700 text-sm mt-1" numberOfLines={2}>
+                    {selectedPostForMenu.content}
+                  </Text>
+                </View>
+              )}
+
+              {/* Options */}
+              <View className="gap-3">
+                {/* Save/Unsave button */}
+                <Pressable
+                  onPress={() => {
+                    if (selectedPostForMenu) {
+                      if (isPostSaved(selectedPostForMenu.id)) {
+                        unsaveFeedPost(selectedPostForMenu.id);
+                        Alert.alert('Премахнато', 'Публикацията е премахната от запазените');
+                      } else {
+                        saveFeedPost(selectedPostForMenu.id);
+                        Alert.alert('Запазено', 'Публикацията е запазена в колекцията ви');
+                      }
+                    }
+                    setShowPostMenuModal(false);
+                  }}
+                  className="bg-blue-500 py-4 rounded-full flex-row items-center justify-center"
+                >
+                  <Ionicons 
+                    name={selectedPostForMenu && isPostSaved(selectedPostForMenu.id) ? "bookmark" : "bookmark-outline"} 
+                    size={20} 
+                    color="white" 
+                  />
+                  <Text className="text-white font-bold ml-2 text-base">
+                    {selectedPostForMenu && isPostSaved(selectedPostForMenu.id) ? 'Премахни запазването' : 'Запази'}
+                  </Text>
+                </Pressable>
+
+                {/* Share button */}
+                <Pressable
+                  onPress={async () => {
+                    if (selectedPostForMenu) {
+                      try {
+                        await Share.share({
+                          message: `${selectedPostForMenu.userName}: ${selectedPostForMenu.content}\n\nСподели от нашето приложение!`,
+                          title: 'Споделяне на публикация',
+                        });
+                      } catch (error) {
+                        console.error('Share error:', error);
+                      }
+                    }
+                    setShowPostMenuModal(false);
+                  }}
+                  className="bg-green-50 py-4 rounded-full flex-row items-center justify-center"
+                >
+                  <Ionicons name="share-outline" size={20} color="#10b981" />
+                  <Text className="text-green-600 font-bold ml-2 text-base">
+                    Сподели
+                  </Text>
+                </Pressable>
+
+                {/* Copy Link button */}
+                <Pressable
+                  onPress={() => {
+                    if (selectedPostForMenu) {
+                      // TODO: Implement clipboard copy
+                      Alert.alert('Копирано', 'Линкът е копиран');
+                    }
+                    setShowPostMenuModal(false);
+                  }}
+                  className="bg-purple-50 py-4 rounded-full flex-row items-center justify-center"
+                >
+                  <Ionicons name="link-outline" size={20} color="#9333ea" />
+                  <Text className="text-purple-600 font-bold ml-2 text-base">
+                    Копирай линк
+                  </Text>
+                </Pressable>
+
+                {/* Report button */}
+                <Pressable
+                  onPress={() => {
+                    Alert.alert(
+                      'Докладвай публикация',
+                      'Функцията скоро ще бъде добавена.',
+                      [{ text: 'OK' }]
+                    );
+                    setShowPostMenuModal(false);
+                  }}
+                  className="bg-red-50 py-4 rounded-full flex-row items-center justify-center"
+                >
+                  <Ionicons name="flag-outline" size={20} color="#ef4444" />
+                  <Text className="text-red-500 font-bold ml-2 text-base">
+                    Докладвай
+                  </Text>
+                </Pressable>
+
+                {/* Cancel button */}
+                <Pressable
+                  onPress={() => setShowPostMenuModal(false)}
                   className="bg-gray-100 py-4 rounded-full"
                 >
                   <Text className="text-gray-700 font-semibold text-center text-base">

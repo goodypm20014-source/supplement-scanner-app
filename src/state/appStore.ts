@@ -200,6 +200,7 @@ export interface UserProfile {
   badges: Badge[];
   following: string[]; // userIds being followed
   followers: string[]; // userIds following this user
+  savedPosts: string[]; // postIds that user saved
 }
 
 interface AppState {
@@ -260,6 +261,9 @@ interface AppState {
   likeFeedPost: (postId: string) => void;
   unlikeFeedPost: (postId: string) => void;
   addFeedComment: (postId: string, comment: FeedComment) => void;
+  saveFeedPost: (postId: string) => void;
+  unsaveFeedPost: (postId: string) => void;
+  isPostSaved: (postId: string) => boolean;
   
   // Product reviews
   addProductReview: (review: ProductReview) => void;
@@ -298,6 +302,7 @@ export const useAppStore = create<AppState>()(
         badges: [],
         following: [],
         followers: [],
+        savedPosts: [],
         isPhoneVerified: false,
         isEmailVerified: false,
         profileCard: {
@@ -715,6 +720,28 @@ export const useAppStore = create<AppState>()(
             actionData: { postId },
           });
         }
+      },
+
+      saveFeedPost: (postId) => {
+        set((state) => ({
+          user: {
+            ...state.user,
+            savedPosts: [...state.user.savedPosts, postId],
+          },
+        }));
+      },
+
+      unsaveFeedPost: (postId) => {
+        set((state) => ({
+          user: {
+            ...state.user,
+            savedPosts: state.user.savedPosts.filter((id) => id !== postId),
+          },
+        }));
+      },
+
+      isPostSaved: (postId) => {
+        return get().user.savedPosts.includes(postId);
       },
 
       // Product reviews management
