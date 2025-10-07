@@ -328,20 +328,20 @@ export default function StacksScreen() {
       )}
 
       {/* Create Stack Modal */}
-      <Modal visible={showCreateModal} transparent animationType="slide">
-        <KeyboardAvoidingView 
-          behavior={Platform.OS === "ios" ? "padding" : "height"}
-          className="flex-1"
-        >
-          <View className="flex-1 bg-black/50 justify-end">
-            <View className="bg-white rounded-t-3xl p-6 pb-8" style={{ maxHeight: '80%' }}>
-              <ScrollView showsVerticalScrollIndicator={false}>
-            <View className="flex-row items-center justify-between mb-6">
-              <Text className="text-2xl font-bold">Нов Stack</Text>
-              <Pressable onPress={() => setShowCreateModal(false)}>
-                <Ionicons name="close" size={28} color="#666" />
-              </Pressable>
-            </View>
+      <Modal visible={showCreateModal} animationType="slide" presentationStyle="pageSheet">
+        <SafeAreaView className="flex-1 bg-white" edges={["top"]}>
+          <KeyboardAvoidingView 
+            behavior={Platform.OS === "ios" ? "padding" : "height"}
+            style={{ flex: 1 }}
+          >
+            <View className="flex-1">
+              <ScrollView className="flex-1 px-6 py-4" keyboardShouldPersistTaps="handled">
+                <View className="flex-row items-center justify-between mb-6">
+                  <Text className="text-2xl font-bold">Нов Stack</Text>
+                  <Pressable onPress={() => setShowCreateModal(false)}>
+                    <Ionicons name="close" size={28} color="#666" />
+                  </Pressable>
+                </View>
 
             <View className="mb-4">
               <Text className="text-sm font-semibold text-gray-700 mb-2">
@@ -432,8 +432,8 @@ export default function StacksScreen() {
             </Pressable>
               </ScrollView>
             </View>
-          </View>
-        </KeyboardAvoidingView>
+          </KeyboardAvoidingView>
+        </SafeAreaView>
       </Modal>
     </SafeAreaView>
   );

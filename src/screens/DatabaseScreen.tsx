@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { View, Text, ScrollView, Pressable, TextInput, Modal } from "react-native";
+import { View, Text, ScrollView, Pressable, TextInput, Modal, KeyboardAvoidingView, Platform } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { useAppStore } from "../state/appStore";
@@ -498,18 +498,21 @@ export default function DatabaseScreen() {
       <Modal
         visible={showReviewModal}
         animationType="slide"
-        transparent={true}
+        presentationStyle="pageSheet"
         onRequestClose={() => setShowReviewModal(false)}
       >
-        <View className="flex-1 justify-end bg-black/50">
-          <View className="bg-white rounded-t-3xl" style={{ maxHeight: "80%" }}>
+        <SafeAreaView className="flex-1 bg-white" edges={["top"]}>
+          <KeyboardAvoidingView 
+            behavior={Platform.OS === "ios" ? "padding" : "height"}
+            style={{ flex: 1 }}
+          >
             <View className="px-4 py-3 border-b border-gray-200 flex-row items-center justify-between">
               <Text className="text-lg font-bold">Напиши ревю</Text>
               <Pressable onPress={() => setShowReviewModal(false)} className="p-2">
                 <Ionicons name="close" size={24} color="#000" />
               </Pressable>
             </View>
-            <ScrollView className="px-4 py-4">
+            <ScrollView className="px-4 py-4" keyboardShouldPersistTaps="handled">
               {selectedProduct && (
                 <>
                   <Text className="font-semibold text-base mb-2">{selectedProduct.name}</Text>
@@ -561,8 +564,8 @@ export default function DatabaseScreen() {
                 </>
               )}
             </ScrollView>
-          </View>
-        </View>
+          </KeyboardAvoidingView>
+        </SafeAreaView>
       </Modal>
     </SafeAreaView>
   );

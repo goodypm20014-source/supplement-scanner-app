@@ -552,19 +552,18 @@ export default function FeedScreen() {
         <Modal 
           visible={!!selectedPost} 
           animationType="slide"
-          presentationStyle="formSheet"
+          presentationStyle="pageSheet"
           onRequestClose={() => {
             setSelectedPost(null);
             setCommentText("");
             setCommentImage(null);
           }}
         >
-          <KeyboardAvoidingView 
-            behavior={Platform.OS === "ios" ? "padding" : "height"}
-            style={{ flex: 1 }}
-            keyboardVerticalOffset={0}
-          >
-            <SafeAreaView className="flex-1 bg-white" edges={["top", "bottom"]}>
+          <SafeAreaView className="flex-1 bg-white" edges={["top"]}>
+            <KeyboardAvoidingView 
+              behavior={Platform.OS === "ios" ? "padding" : "height"}
+              style={{ flex: 1 }}
+            >
               {/* Header */}
               <View className="px-4 py-3 border-b border-gray-200 flex-row items-center justify-between">
                 <Text className="text-lg font-semibold">Коментари</Text>
@@ -581,7 +580,6 @@ export default function FeedScreen() {
               <ScrollView 
                 className="flex-1 px-4 py-4"
                 keyboardShouldPersistTaps="handled"
-                contentContainerStyle={{ flexGrow: 1 }}
               >
                 {selectedPost.comments.length === 0 ? (
                   <View className="items-center py-16">
@@ -690,8 +688,8 @@ export default function FeedScreen() {
                   </Pressable>
                 </View>
               </View>
-            </SafeAreaView>
-          </KeyboardAvoidingView>
+            </KeyboardAvoidingView>
+          </SafeAreaView>
         </Modal>
       )}
     </SafeAreaView>

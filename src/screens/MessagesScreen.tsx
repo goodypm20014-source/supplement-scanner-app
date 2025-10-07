@@ -119,12 +119,11 @@ function MessagesTab() {
 
       {/* Conversation Modal */}
       {selectedConversation && (
-        <Modal visible={!!selectedConversation} transparent animationType="slide">
-          <SafeAreaView className="flex-1 bg-white">
+        <Modal visible={!!selectedConversation} animationType="slide" presentationStyle="pageSheet">
+          <SafeAreaView className="flex-1 bg-white" edges={["top"]}>
             <KeyboardAvoidingView
               behavior={Platform.OS === "ios" ? "padding" : "height"}
-              className="flex-1"
-              keyboardVerticalOffset={0}
+              style={{ flex: 1 }}
             >
               {/* Header */}
               <View className="px-4 py-3 border-b border-gray-200 flex-row items-center justify-between">
