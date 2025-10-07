@@ -1,18 +1,41 @@
 import React, { useState } from "react";
-import { View, Text, ScrollView, Pressable, TextInput } from "react-native";
+import { View, Text, ScrollView, Pressable, TextInput, Modal } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { useAppStore } from "../state/appStore";
 
+interface Product {
+  id: string;
+  name: string;
+  brand: string;
+  category: string;
+  score: number;
+  newForUser: boolean;
+  analysis?: {
+    benefits: string[];
+    warnings: string[];
+    dosage: string;
+    summary: string;
+  };
+}
+
 export default function DatabaseScreen() {
   const user = useAppStore((s) => s.user);
+  const stacks = useAppStore((s) => s.stacks);
+  const friends = useAppStore((s) => s.friends);
+  const addFavorite = useAppStore((s) => s.addFavorite);
   const canAccessFullDatabase = useAppStore((s) => s.canAccessFullDatabase);
   const [searchQuery, setSearchQuery] = useState("");
+  const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
+  const [showShareModal, setShowShareModal] = useState(false);
+  const [showStackModal, setShowStackModal] = useState(false);
+  const [reviewText, setReviewText] = useState("");
+  const [reviewRating, setReviewRating] = useState(5);
 
   const hasAccess = canAccessFullDatabase();
 
   // Mock database products
-  const mockProducts = [
+  const mockProducts: Product[] = [
     {
       id: "1",
       name: "BCAA 2:1:1",
@@ -20,6 +43,20 @@ export default function DatabaseScreen() {
       category: "Аминокиселини",
       score: 92,
       newForUser: true,
+      analysis: {
+        benefits: [
+          "Стимулира мускулния растеж",
+          "Намалява мускулната умора",
+          "Подобрява възстановяването след тренировка",
+          "Предпазва от разграждане на мускулна маса"
+        ],
+        warnings: [
+          "Не е подходящо за хора с бъбречни проблеми",
+          "Може да взаимодейства с лекарства за диабет"
+        ],
+        dosage: "5-10g преди или по време на тренировка",
+        summary: "BCAA съдържа три основни аминокиселини (левцин, изолевцин, валин) в съотношение 2:1:1. Този продукт е идеален за спортисти и активни хора, които искат да подобрят възстановяването и да запазят мускулната си маса."
+      }
     },
     {
       id: "2",
@@ -28,6 +65,20 @@ export default function DatabaseScreen() {
       category: "Протеини",
       score: 88,
       newForUser: false,
+      analysis: {
+        benefits: [
+          "Висока концентрация на протеин (90%+)",
+          "Бързо усвояване",
+          "Нисък процент мазнини и въглехидрати",
+          "Богат на есенциални аминокиселини"
+        ],
+        warnings: [
+          "Не е подходящо за хора с непоносимост към лактоза",
+          "Алергия към млечни продукти"
+        ],
+        dosage: "25-30g след тренировка или като допълнение към храна",
+        summary: "Whey Protein Isolate е най-чистата форма на суроватъчен протеин. Отличен избор за хора, които искат високо качество протеин без излишни калории."
+      }
     },
     {
       id: "3",
@@ -36,6 +87,21 @@ export default function DatabaseScreen() {
       category: "Мазнини",
       score: 95,
       newForUser: true,
+      analysis: {
+        benefits: [
+          "Подобрява сърдечно-съдовото здраве",
+          "Намалява възпаления",
+          "Подобрява когнитивните функции",
+          "Подпомага ставното здраве",
+          "Подобрява настроението"
+        ],
+        warnings: [
+          "Може да разредява кръвта - внимание при приемане на антикоагуланти",
+          "Висока доза може да причини стомашен дискомфорт"
+        ],
+        dosage: "1-2 капсули дневно с храна (1000-2000mg EPA/DHA)",
+        summary: "Високо качествен рибен омега-3 от скандинавски производител. Съдържа оптимални нива на EPA и DHA за максимална полза за здравето. Тествано за чистота и устойчивост."
+      }
     },
   ];
 
@@ -141,6 +207,7 @@ export default function DatabaseScreen() {
           <Pressable
             key={product.id}
             className="px-4 py-4 border-b border-gray-200 flex-row items-center"
+            onPress={() => setSelectedProduct(product)}
           >
             {/* Product info */}
             <View className="flex-1">
@@ -167,6 +234,242 @@ export default function DatabaseScreen() {
           </Pressable>
         ))}
       </ScrollView>
+
+      {/* Product Detail Modal */}
+      <Modal
+        visible={selectedProduct !== null}
+        animationType="slide"
+        presentationStyle="pageSheet"
+        onRequestClose={() => setSelectedProduct(null)}
+      >
+        {selectedProduct && (
+          <SafeAreaView className="flex-1 bg-white">
+            {/* Modal header */}
+            <View className="px-4 py-3 border-b border-gray-200 flex-row items-center justify-between">
+              <Pressable onPress={() => setSelectedProduct(null)} className="p-2">
+                <Ionicons name="close" size={28} color="#000" />
+              </Pressable>
+              <Text className="text-lg font-bold flex-1 text-center">Детайли</Text>
+              <View style={{ width: 44 }} />
+            </View>
+
+            <ScrollView className="flex-1">
+              {/* Product header */}
+              <View className="px-4 py-4 border-b border-gray-200">
+                <Text className="text-2xl font-bold mb-2">{selectedProduct.name}</Text>
+                <Text className="text-base text-gray-600 mb-3">{selectedProduct.brand}</Text>
+                
+                {/* Score */}
+                <View className="flex-row items-center">
+                  <View
+                    className="px-4 py-2 rounded-full"
+                    style={{
+                      backgroundColor:
+                        selectedProduct.score >= 90
+                          ? "#dcfce7"
+                          : selectedProduct.score >= 70
+                          ? "#fef3c7"
+                          : "#fee2e2",
+                    }}
+                  >
+                    <Text
+                      className="font-bold text-lg"
+                      style={{
+                        color:
+                          selectedProduct.score >= 90
+                            ? "#15803d"
+                            : selectedProduct.score >= 70
+                            ? "#d97706"
+                            : "#dc2626",
+                      }}
+                    >
+                      {selectedProduct.score}/100
+                    </Text>
+                  </View>
+                  <Text className="ml-3 text-sm text-gray-500">{selectedProduct.category}</Text>
+                </View>
+              </View>
+
+              {/* Summary */}
+              {selectedProduct.analysis && (
+                <View className="px-4 py-4 border-b border-gray-200">
+                  <Text className="text-base text-gray-700 leading-6">
+                    {selectedProduct.analysis.summary}
+                  </Text>
+                </View>
+              )}
+
+              {/* Benefits */}
+              {selectedProduct.analysis && selectedProduct.analysis.benefits.length > 0 && (
+                <View className="px-4 py-4 border-b border-gray-200">
+                  <Text className="font-bold text-lg mb-3">Ползи</Text>
+                  {selectedProduct.analysis.benefits.map((benefit, idx) => (
+                    <View key={idx} className="flex-row items-start mb-2">
+                      <Ionicons name="checkmark-circle" size={20} color="#22c55e" style={{ marginTop: 2 }} />
+                      <Text className="ml-2 flex-1 text-base text-gray-700">{benefit}</Text>
+                    </View>
+                  ))}
+                </View>
+              )}
+
+              {/* Warnings */}
+              {selectedProduct.analysis && selectedProduct.analysis.warnings.length > 0 && (
+                <View className="px-4 py-4 border-b border-gray-200">
+                  <Text className="font-bold text-lg mb-3">Предупреждения</Text>
+                  {selectedProduct.analysis.warnings.map((warning, idx) => (
+                    <View key={idx} className="flex-row items-start mb-2">
+                      <Ionicons name="warning" size={20} color="#ef4444" style={{ marginTop: 2 }} />
+                      <Text className="ml-2 flex-1 text-base text-gray-700">{warning}</Text>
+                    </View>
+                  ))}
+                </View>
+              )}
+
+              {/* Dosage */}
+              {selectedProduct.analysis && (
+                <View className="px-4 py-4 border-b border-gray-200">
+                  <Text className="font-bold text-lg mb-2">Дозировка</Text>
+                  <Text className="text-base text-gray-700">{selectedProduct.analysis.dosage}</Text>
+                </View>
+              )}
+
+              {/* Action buttons */}
+              <View className="px-4 py-6 space-y-3">
+                <Pressable
+                  className="bg-red-500 py-4 rounded-xl flex-row items-center justify-center mb-3"
+                  onPress={() => {
+                    addFavorite({
+                      id: selectedProduct.id,
+                      name: selectedProduct.name,
+                      addedAt: Date.now(),
+                      analysis: selectedProduct.analysis
+                        ? {
+                            overall_score: selectedProduct.score,
+                            summary: selectedProduct.analysis.summary,
+                          }
+                        : undefined,
+                    });
+                    alert("Добавено в любими!");
+                  }}
+                >
+                  <Ionicons name="heart" size={22} color="white" />
+                  <Text className="text-white font-bold text-lg ml-2">Добави в любими</Text>
+                </Pressable>
+
+                <Pressable
+                  className="bg-orange-500 py-4 rounded-xl flex-row items-center justify-center mb-3"
+                  onPress={() => setShowStackModal(true)}
+                >
+                  <Ionicons name="albums" size={22} color="white" />
+                  <Text className="text-white font-bold text-lg ml-2">Добави към Stack</Text>
+                </Pressable>
+
+                <Pressable
+                  className="bg-blue-500 py-4 rounded-xl flex-row items-center justify-center mb-3"
+                  onPress={() => setShowShareModal(true)}
+                >
+                  <Ionicons name="person-add" size={22} color="white" />
+                  <Text className="text-white font-bold text-lg ml-2">Сподели с приятел</Text>
+                </Pressable>
+
+                <Pressable className="bg-amber-500 py-4 rounded-xl flex-row items-center justify-center">
+                  <Ionicons name="star" size={22} color="white" />
+                  <Text className="text-white font-bold text-lg ml-2">Напиши ревю</Text>
+                </Pressable>
+              </View>
+            </ScrollView>
+          </SafeAreaView>
+        )}
+      </Modal>
+
+      {/* Share with Friend Modal */}
+      <Modal
+        visible={showShareModal}
+        animationType="slide"
+        transparent={true}
+        onRequestClose={() => setShowShareModal(false)}
+      >
+        <View className="flex-1 justify-end bg-black/50">
+          <View className="bg-white rounded-t-3xl" style={{ maxHeight: "80%" }}>
+            <View className="px-4 py-3 border-b border-gray-200 flex-row items-center justify-between">
+              <Text className="text-lg font-bold">Сподели с приятел</Text>
+              <Pressable onPress={() => setShowShareModal(false)} className="p-2">
+                <Ionicons name="close" size={24} color="#000" />
+              </Pressable>
+            </View>
+            <ScrollView className="px-4 py-3">
+              {friends.length === 0 ? (
+                <View className="py-12 items-center">
+                  <Ionicons name="people-outline" size={48} color="#999" />
+                  <Text className="text-gray-500 mt-3">Все още нямате приятели</Text>
+                </View>
+              ) : (
+                friends.map((friend) => (
+                  <Pressable
+                    key={friend.id}
+                    className="flex-row items-center py-3 border-b border-gray-100"
+                    onPress={() => {
+                      setShowShareModal(false);
+                      alert(`Споделено с ${friend.name}!`);
+                    }}
+                  >
+                    <View className="w-12 h-12 bg-gray-300 rounded-full" />
+                    <View className="flex-1 ml-3">
+                      <Text className="font-semibold">{friend.name}</Text>
+                      <Text className="text-sm text-gray-500">ID: {friend.userId}</Text>
+                    </View>
+                    <Ionicons name="send" size={20} color="#3b82f6" />
+                  </Pressable>
+                ))
+              )}
+            </ScrollView>
+          </View>
+        </View>
+      </Modal>
+
+      {/* Add to Stack Modal */}
+      <Modal
+        visible={showStackModal}
+        animationType="slide"
+        transparent={true}
+        onRequestClose={() => setShowStackModal(false)}
+      >
+        <View className="flex-1 justify-end bg-black/50">
+          <View className="bg-white rounded-t-3xl" style={{ maxHeight: "80%" }}>
+            <View className="px-4 py-3 border-b border-gray-200 flex-row items-center justify-between">
+              <Text className="text-lg font-bold">Избери Stack</Text>
+              <Pressable onPress={() => setShowStackModal(false)} className="p-2">
+                <Ionicons name="close" size={24} color="#000" />
+              </Pressable>
+            </View>
+            <ScrollView className="px-4 py-3">
+              {stacks.length === 0 ? (
+                <View className="py-12 items-center">
+                  <Ionicons name="albums-outline" size={48} color="#999" />
+                  <Text className="text-gray-500 mt-3">Все още нямате stacks</Text>
+                  <Text className="text-gray-400 text-sm mt-1">Създайте първия си stack</Text>
+                </View>
+              ) : (
+                stacks.map((stack) => (
+                  <Pressable
+                    key={stack.id}
+                    className="py-3 border-b border-gray-100"
+                    onPress={() => {
+                      setShowStackModal(false);
+                      alert(`Добавено към ${stack.name}!`);
+                    }}
+                  >
+                    <Text className="font-semibold text-base">{stack.name}</Text>
+                    <Text className="text-sm text-gray-500 mt-1">
+                      {stack.supplements.length} добавки
+                    </Text>
+                  </Pressable>
+                ))
+              )}
+            </ScrollView>
+          </View>
+        </View>
+      </Modal>
     </SafeAreaView>
   );
 }
