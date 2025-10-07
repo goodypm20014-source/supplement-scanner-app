@@ -35,8 +35,16 @@ export default function DatabaseScreen() {
   const [showReviewModal, setShowReviewModal] = useState(false);
   const [reviewText, setReviewText] = useState("");
   const [reviewRating, setReviewRating] = useState(5);
+  const [toastMessage, setToastMessage] = useState("");
+  const [showToast, setShowToast] = useState(false);
 
   const hasAccess = canAccessFullDatabase();
+
+  const showToastMessage = (message: string) => {
+    setToastMessage(message);
+    setShowToast(true);
+    setTimeout(() => setShowToast(false), 3000);
+  };
 
   // Mock database products
   const mockProducts: Product[] = [
@@ -353,7 +361,7 @@ export default function DatabaseScreen() {
                           }
                         : undefined,
                     });
-                    alert("Добавено в любими!");
+                    showToastMessage("Добавено в любими!");
                   }}
                 >
                   <Ionicons name="heart" size={22} color="white" />
@@ -430,7 +438,7 @@ export default function DatabaseScreen() {
                           attachedData: selectedProduct,
                         });
                         setShowShareModal(false);
-                        alert(`Споделено с ${friend.name}!`);
+                        showToastMessage(`Споделено с ${friend.name}!`);
                       }
                     }}
                   >
@@ -479,7 +487,7 @@ export default function DatabaseScreen() {
                       if (selectedProduct) {
                         addSupplementToStack(stack.id, selectedProduct.name);
                         setShowStackModal(false);
-                        alert(`"${selectedProduct.name}" добавен към "${stack.name}"!`);
+                        showToastMessage(`"${selectedProduct.name}" добавен към "${stack.name}"!`);
                       }
                     }}
                   >
@@ -566,7 +574,7 @@ export default function DatabaseScreen() {
                         setShowReviewModal(false);
                         setReviewText("");
                         setReviewRating(5);
-                        alert("Благодарим за вашето ревю! То е записано.");
+                        showToastMessage("Благодарим за вашето ревю! То е записано.");
                       }
                     }}
                     className="bg-amber-500 py-4 rounded-xl items-center"
@@ -581,6 +589,17 @@ export default function DatabaseScreen() {
           </KeyboardAvoidingView>
         </SafeAreaView>
       </Modal>
+
+      {/* Toast Notification */}
+      {showToast && (
+        <View 
+          className="absolute bottom-20 left-4 right-4 bg-green-500 rounded-lg p-4 flex-row items-center"
+          style={{ elevation: 10, shadowColor: "#000", shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.25, shadowRadius: 4 }}
+        >
+          <Ionicons name="checkmark-circle" size={24} color="white" />
+          <Text className="text-white font-semibold ml-3 flex-1">{toastMessage}</Text>
+        </View>
+      )}
     </SafeAreaView>
   );
 }

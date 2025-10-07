@@ -41,7 +41,7 @@ export default function RemindersScreen() {
     
     // Load reminders from active stacks
     loadRemindersFromStacks();
-  }, [stacks]);
+  }, [stacks, activeStackId]);
 
   const requestNotificationPermissions = async () => {
     const { status: existingStatus } = await Notifications.getPermissionsAsync();

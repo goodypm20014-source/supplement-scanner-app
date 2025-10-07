@@ -26,11 +26,11 @@ const NEW_PRODUCTS_COUNT = 2;
 
 function TabNavigator() {
   const stacks = useAppStore((s) => s.stacks);
+  const activeStackId = useAppStore((s) => s.activeStackId);
   
-  // Count active reminders from stacks
-  const activeRemindersCount = stacks.reduce((count, stack) => {
-    return count + (stack.reminders?.length || 0);
-  }, 0);
+  // Count active reminders from ONLY the active stack
+  const activeStack = activeStackId ? stacks.find(s => s.id === activeStackId) : null;
+  const activeRemindersCount = activeStack?.reminders?.filter(r => r.enabled).length || 0;
   
   return (
     <Tab.Navigator

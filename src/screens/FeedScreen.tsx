@@ -264,64 +264,70 @@ export default function FeedScreen() {
                         {formatTimestamp(post.timestamp)}
                       </Text>
                     </View>
-                    <View className="flex-row items-center">
-                      <Ionicons 
-                        name="star" 
-                        size={16} 
-                        color={isGuest ? `rgba(245, 158, 11, ${iconOpacity})` : "#f59e0b"}
-                      />
-                      <Text 
-                        className="ml-1 font-semibold"
-                        style={{ 
-                          color: isGuest ? `rgba(0, 0, 0, ${textOpacity})` : "#000"
-                        }}
-                      >
-                        {post.rating}
-                      </Text>
-                    </View>
-                  </View>
-
-                  {/* Post content */}
-                  <View className="px-4 pb-3">
-                    <View
-                      className="rounded-lg p-3 mb-3"
-                      style={{
-                        backgroundColor: isGuest 
-                          ? `rgba(243, 244, 246, ${iconOpacity})` 
-                          : SUPPLEMENT_CATEGORIES.find((c) => c.id === post.category)?.bgColor,
-                      }}
-                    >
-                      <View className="flex-row items-center mb-1">
-                        <Ionicons
-                          name={
-                            SUPPLEMENT_CATEGORIES.find((c) => c.id === post.category)
-                              ?.icon as any
-                          }
-                          size={16}
-                          color={
-                            isGuest 
-                              ? `rgba(156, 163, 175, ${iconOpacity})` 
-                              : SUPPLEMENT_CATEGORIES.find((c) => c.id === post.category)?.color
-                          }
+                    {post.type === "supplement" && post.rating && (
+                      <View className="flex-row items-center">
+                        <Ionicons 
+                          name="star" 
+                          size={16} 
+                          color={isGuest ? `rgba(245, 158, 11, ${iconOpacity})` : "#f59e0b"}
                         />
                         <Text 
-                          className="font-bold text-lg ml-2"
+                          className="ml-1 font-semibold"
                           style={{ 
                             color: isGuest ? `rgba(0, 0, 0, ${textOpacity})` : "#000"
                           }}
                         >
-                          {post.supplementName}
+                          {post.rating}
                         </Text>
                       </View>
-                      <Text 
-                        className="text-sm"
-                        style={{ 
-                          color: isGuest ? `rgba(75, 85, 99, ${textOpacity})` : "#4b5563"
+                    )}
+                  </View>
+
+                  {/* Post content */}
+                  <View className="px-4 pb-3">
+                    {post.type === "supplement" && post.supplementName && (
+                      <View
+                        className="rounded-lg p-3 mb-3"
+                        style={{
+                          backgroundColor: isGuest 
+                            ? `rgba(243, 244, 246, ${iconOpacity})` 
+                            : SUPPLEMENT_CATEGORIES.find((c) => c.id === post.category)?.bgColor,
                         }}
                       >
-                        {post.brand}
-                      </Text>
-                    </View>
+                        <View className="flex-row items-center mb-1">
+                          <Ionicons
+                            name={
+                              SUPPLEMENT_CATEGORIES.find((c) => c.id === post.category)
+                                ?.icon as any
+                            }
+                            size={16}
+                            color={
+                              isGuest 
+                                ? `rgba(156, 163, 175, ${iconOpacity})` 
+                                : SUPPLEMENT_CATEGORIES.find((c) => c.id === post.category)?.color
+                            }
+                          />
+                          <Text 
+                            className="font-bold text-lg ml-2"
+                            style={{ 
+                              color: isGuest ? `rgba(0, 0, 0, ${textOpacity})` : "#000"
+                            }}
+                          >
+                            {post.supplementName}
+                          </Text>
+                        </View>
+                        {post.brand && (
+                          <Text 
+                            className="text-sm"
+                            style={{ 
+                              color: isGuest ? `rgba(75, 85, 99, ${textOpacity})` : "#4b5563"
+                            }}
+                          >
+                            {post.brand}
+                          </Text>
+                        )}
+                      </View>
+                    )}
                     <Text 
                       className="text-base leading-6"
                       style={{ 

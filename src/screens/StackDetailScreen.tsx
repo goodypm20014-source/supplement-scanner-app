@@ -97,6 +97,8 @@ export default function StackDetailScreen() {
       };
 
       // Add comment to stack
+      // Note: Using updateStack directly instead of addStackComment
+      // because we need to include moderation data from AI check
       const currentStack = useAppStore.getState().stacks.find(s => s.id === stackId);
       if (currentStack) {
         useAppStore.getState().updateStack(stackId, {
