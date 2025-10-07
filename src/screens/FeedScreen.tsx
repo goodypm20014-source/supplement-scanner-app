@@ -40,115 +40,30 @@ export default function FeedScreen() {
   const getUnreadCount = (categoryId: string) => {
     return 0; // Can implement later based on lastSeen timestamps
   };
-    {
-      id: "1",
-      username: "Иван Петров",
-      userId: "user1",
-      timestamp: Date.now() - 2 * 60 * 60 * 1000,
-      supplementName: "BCAA 2:1:1",
-      brand: "Optimum Nutrition",
-      review: "Отличен продукт! Забелязвам по-бърз възстановяване след тренировка.",
-      likes: ["user5", "user6"],
-      comments: [],
-      rating: 4.5,
-      category: "proteins",
-      hasUnreadComments: true,
-    },
-    {
-      id: "2",
-      username: "Мария Георгиева",
-      userId: "user2",
-      timestamp: Date.now() - 5 * 60 * 60 * 1000,
-      supplementName: "Omega-3 Fish Oil",
-      brand: "Nordic Naturals",
-      review: "Препоръчвам! Високо качество и без неприятен вкус.",
-      likes: ["user3", "user4", "user5"],
-      comments: [],
-      rating: 5.0,
-      category: "probiotics",
-    },
-    {
-      id: "3",
-      username: "Георги Иванов",
-      userId: "user3",
-      timestamp: Date.now() - 24 * 60 * 60 * 1000,
-      supplementName: "Creatine Monohydrate",
-      brand: "MyProtein",
-      review: "Чиста креатин на страхотна цена. Резултатите са видими след 2 седмици.",
-      likes: ["user2", "user4", "user5", "user6"],
-      comments: [],
-      rating: 4.8,
-      category: "proteins",
-    },
-    {
-      id: "4",
-      username: "Елена Димитрова",
-      userId: "user4",
-      timestamp: Date.now() - 3 * 60 * 60 * 1000,
-      supplementName: "Vitamin D3 5000 IU",
-      brand: "NOW Foods",
-      review: "Супер добавка за имунитета, особено през зимата!",
-      likes: ["user1", "user2"],
-      comments: [],
-      rating: 4.7,
-      category: "vitamins",
-      hasUnreadComments: true,
-    },
-    {
-      id: "5",
-      username: "Стоян Петков",
-      userId: "user5",
-      timestamp: Date.now() - 6 * 60 * 60 * 1000,
-      supplementName: "Ashwagandha Extract",
-      brand: "Himalaya",
-      review: "Помага за стреса и съня. Виждам промяна след 2 седмици.",
-      likes: ["user1", "user3", "user6"],
-      comments: [],
-      rating: 4.9,
-      category: "herbs",
-    },
-    {
-      id: "6",
-      username: "Антон Георгиев",
-      userId: "user6",
-      timestamp: Date.now() - 12 * 60 * 60 * 1000,
-      supplementName: "Multivitamin Complex",
-      brand: "Centrum",
-      review: "Добра комбинация за ежедневна употреба.",
-      likes: ["user2", "user5"],
-      comments: [],
-      rating: 4.3,
-      category: "multi",
-      hasUnreadComments: true,
-    },
-  ]);
 
-  // Filter posts by category
-  const filteredPosts = useMemo(() => {
-    if (selectedCategory === "all") {
-      return mockPosts;
+  // Handle like/unlike
+  const handleLike = (postId: string) => {
+    if (isGuest) {
+      setShowRegistrationModal(true);
+      return;
     }
-    return mockPosts.filter((post) => post.category === selectedCategory);
-  }, [selectedCategory]);
-
-  // Sort by timestamp (newest first) or by unread comments
-  const sortedPosts = useMemo(() => {
-    return [...filteredPosts].sort((a, b) => {
-      // Prioritize posts with unread comments
-      if (a.hasUnreadComments && !b.hasUnreadComments) return -1;
-      if (!a.hasUnreadComments && b.hasUnreadComments) return 1;
-      // Then sort by timestamp
-      return b.timestamp - a.timestamp;
-    });
-  }, [filteredPosts]);
-
-  // Count new items per category (mock data)
-  const getNewItemsCount = (categoryId: SupplementCategory | "all"): number => {
-    if (categoryId === "all") {
-      return mockPosts.filter((p) => p.hasUnreadComments).length;
+    const post = feedPosts.find(p => p.id === postId);
+    if (post?.likes.includes(user.id)) {
+      unlikeFeedPost(postId);
+    } else {
+      likeFeedPost(postId);
     }
-    return mockPosts.filter((p) => p.category === categoryId && p.hasUnreadComments).length;
   };
+
+  // Count new items (for now returns 0, can implement with lastSeen logic later)
+  const getNewItemsCount = (categoryId: string) => {
+    return 0;
+  };
+
+  // Sort posts by timestamp
+  const sortedPosts = useMemo(() => {
+    return [...filteredPosts].sort((a, b) => b.timestamp - a.timestamp);
+  }, [filteredPosts]);
 
   const handleTeaserTap = () => {
     setShowRegistrationModal(true);
@@ -328,7 +243,7 @@ export default function FeedScreen() {
                           color: isGuest ? `rgba(255, 255, 255, ${textOpacity * 3})` : "#fff"
                         }}
                       >
-                        {post.username[0]}
+                        {post.userName[0]}
                       </Text>
                     </View>
                     <View className="flex-1">
@@ -338,7 +253,7 @@ export default function FeedScreen() {
                           color: isGuest ? `rgba(0, 0, 0, ${textOpacity})` : "#000"
                         }}
                       >
-                        {post.username}
+                        {post.userName}
                       </Text>
                       <Text 
                         className="text-xs"
@@ -413,7 +328,7 @@ export default function FeedScreen() {
                         color: isGuest ? `rgba(0, 0, 0, ${textOpacity})` : "#000"
                       }}
                     >
-                      {post.review}
+                      {post.content}
                     </Text>
                   </View>
 
@@ -426,18 +341,7 @@ export default function FeedScreen() {
                           setShowRegistrationModal(true);
                           return;
                         }
-                        setMockPosts(prev => prev.map(p => {
-                          if (p.id === post.id) {
-                            const hasLiked = p.likes.includes(user.id);
-                            return {
-                              ...p,
-                              likes: hasLiked 
-                                ? p.likes.filter(id => id !== user.id)
-                                : [...p.likes, user.id]
-                            };
-                          }
-                          return p;
-                        }));
+                        handleLike(post.id);
                       }}
                     >
                       <Ionicons 
@@ -477,9 +381,6 @@ export default function FeedScreen() {
                       >
                         {post.comments.length}
                       </Text>
-                      {post.hasUnreadComments && !isGuest && (
-                        <View className="ml-1 w-2 h-2 bg-red-500 rounded-full" />
-                      )}
                     </Pressable>
                   </View>
                 </Pressable>
@@ -666,15 +567,8 @@ export default function FeedScreen() {
                           timestamp: Date.now(),
                         };
                         
-                        setMockPosts(prev => prev.map(p => {
-                          if (p.id === selectedPost.id) {
-                            return {
-                              ...p,
-                              comments: [...p.comments, newComment]
-                            };
-                          }
-                          return p;
-                        }));
+                        // Add comment to store
+                        addFeedComment(selectedPost.id, newComment);
                         
                         // Затваря модала след изпращане
                         setCommentText("");
