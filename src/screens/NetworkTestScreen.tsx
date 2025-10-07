@@ -7,6 +7,7 @@ import {
   ActivityIndicator,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import * as Haptics from 'expo-haptics';
 
 export default function NetworkTestScreen() {
   const insets = useSafeAreaInsets();
@@ -18,19 +19,23 @@ export default function NetworkTestScreen() {
   };
 
   const testPublicAPI = async () => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     setLoading(true);
     try {
       addResult('Testing public API (jsonplaceholder.typicode.com)...');
       const response = await fetch('https://jsonplaceholder.typicode.com/posts/1');
       const data = await response.json();
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       addResult(`✅ Public API works! Got post: "${data.title}"`);
     } catch (error: any) {
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
       addResult(`❌ Public API failed: ${error.message}`);
     }
     setLoading(false);
   };
 
   const testBackendHTTP = async () => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     setLoading(true);
     try {
       addResult('Testing backend via LOCAL PROXY (localhost:3001)...');
@@ -42,14 +47,17 @@ export default function NetworkTestScreen() {
         },
       });
       const data = await response.json();
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       addResult(`✅ Proxy works! Backend status: ${data.status}`);
     } catch (error: any) {
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
       addResult(`❌ Proxy failed: ${error.message}`);
     }
     setLoading(false);
   };
 
   const testBackendAPI = async () => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     setLoading(true);
     try {
       addResult('Testing backend API via PROXY (/api/posts)...');
@@ -61,14 +69,17 @@ export default function NetworkTestScreen() {
         },
       });
       const data = await response.json();
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       addResult(`✅ API via Proxy works! Posts: ${JSON.stringify(data).slice(0, 100)}`);
     } catch (error: any) {
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
       addResult(`❌ API via Proxy failed: ${error.message}`);
     }
     setLoading(false);
   };
 
   const clearResults = () => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     setResults([]);
   };
 

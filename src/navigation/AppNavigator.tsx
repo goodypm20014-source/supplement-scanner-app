@@ -3,6 +3,7 @@ import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { Ionicons } from "@expo/vector-icons";
 import { View, Text } from "react-native";
+import * as Haptics from 'expo-haptics';
 import FeedScreen from "../screens/FeedScreen";
 import ScanScreen from "../screens/ScanScreen";
 import DatabaseScreen from "../screens/DatabaseScreen";
@@ -40,6 +41,11 @@ function TabNavigator() {
         headerShown: false,
         tabBarActiveTintColor: "#007AFF",
         tabBarInactiveTintColor: "#8E8E93",
+      }}
+      screenListeners={{
+        tabPress: () => {
+          Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+        },
       }}
     >
       <Tab.Screen

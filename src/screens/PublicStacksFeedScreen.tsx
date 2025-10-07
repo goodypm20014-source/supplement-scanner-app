@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { View, Text, ScrollView, Pressable } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
+import * as Haptics from "expo-haptics";
 import { useAppStore, Stack } from "../state/appStore";
 import { useNavigation } from "@react-navigation/native";
 
@@ -33,6 +34,7 @@ export default function PublicStacksFeedScreen() {
   });
 
   const handleStackPress = (stackId: string) => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     (navigation as any).navigate("StackDetail", { stackId });
   };
 
@@ -136,7 +138,12 @@ export default function PublicStacksFeedScreen() {
       <View className="px-4 py-3 border-b border-gray-200">
         <View className="flex-row items-center justify-between mb-4">
           <Text className="text-2xl font-bold">Открий Стакове</Text>
-          <Pressable onPress={() => navigation.goBack()}>
+          <Pressable
+            onPress={() => {
+              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+              navigation.goBack();
+            }}
+          >
             <Ionicons name="close" size={28} color="#666" />
           </Pressable>
         </View>
@@ -144,7 +151,10 @@ export default function PublicStacksFeedScreen() {
         {/* Filter tabs */}
         <View className="flex-row">
           <Pressable
-            onPress={() => setFilter("all")}
+            onPress={() => {
+              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+              setFilter("all");
+            }}
             className={`flex-1 py-2 border-b-2 ${
               filter === "all" ? "border-amber-500" : "border-transparent"
             }`}
@@ -158,7 +168,10 @@ export default function PublicStacksFeedScreen() {
             </Text>
           </Pressable>
           <Pressable
-            onPress={() => setFilter("following")}
+            onPress={() => {
+              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+              setFilter("following");
+            }}
             className={`flex-1 py-2 border-b-2 ${
               filter === "following" ? "border-amber-500" : "border-transparent"
             }`}
@@ -172,7 +185,10 @@ export default function PublicStacksFeedScreen() {
             </Text>
           </Pressable>
           <Pressable
-            onPress={() => setFilter("popular")}
+            onPress={() => {
+              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+              setFilter("popular");
+            }}
             className={`flex-1 py-2 border-b-2 ${
               filter === "popular" ? "border-amber-500" : "border-transparent"
             }`}

@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { View, Text, TextInput, Pressable, KeyboardAvoidingView, Platform, ScrollView, Alert, ActivityIndicator } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
+import * as Haptics from "expo-haptics";
 import { useAppStore } from "../state/appStore";
 import { useNavigation } from "@react-navigation/native";
 import { authApi } from "../api/backend-api";
@@ -204,6 +205,7 @@ export default function RegistrationScreen() {
           <TextInput
             value={phoneNumber}
             onChangeText={setPhoneNumber}
+            onFocus={() => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)}
             placeholder="87 XXX XXXX"
             placeholderTextColor="#999"
             keyboardType="phone-pad"
@@ -217,7 +219,10 @@ export default function RegistrationScreen() {
       </View>
 
       <Pressable
-        onPress={sendSMSCode}
+        onPress={() => {
+          Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+          sendSMSCode();
+        }}
         disabled={isLoading || phoneNumber.length < 10}
         className={`py-4 rounded-lg ${
           isLoading || phoneNumber.length < 10 ? "bg-gray-300" : "bg-blue-500"
@@ -249,6 +254,7 @@ export default function RegistrationScreen() {
         <TextInput
           value={smsCode}
           onChangeText={setSmsCode}
+          onFocus={() => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)}
           placeholder="123456"
           placeholderTextColor="#999"
           keyboardType="number-pad"
@@ -259,7 +265,10 @@ export default function RegistrationScreen() {
       </View>
 
       <Pressable
-        onPress={verifySMSCode}
+        onPress={() => {
+          Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+          verifySMSCode();
+        }}
         disabled={isLoading || smsCode.length !== 6}
         className={`py-4 rounded-lg mb-3 ${
           isLoading || smsCode.length !== 6 ? "bg-gray-300" : "bg-green-500"
@@ -270,7 +279,10 @@ export default function RegistrationScreen() {
         </Text>
       </Pressable>
 
-      <Pressable onPress={sendSMSCode} disabled={isLoading}>
+      <Pressable onPress={() => {
+        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+        sendSMSCode();
+      }} disabled={isLoading}>
         <Text className="text-blue-500 text-center font-semibold">
           Изпрати код отново
         </Text>
@@ -297,6 +309,7 @@ export default function RegistrationScreen() {
         <TextInput
           value={username}
           onChangeText={setUsername}
+          onFocus={() => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)}
           placeholder="Вашето име"
           placeholderTextColor="#999"
           maxLength={30}
@@ -312,6 +325,7 @@ export default function RegistrationScreen() {
         <TextInput
           value={email}
           onChangeText={setEmail}
+          onFocus={() => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)}
           placeholder="example@email.com"
           placeholderTextColor="#999"
           keyboardType="email-address"
@@ -324,7 +338,10 @@ export default function RegistrationScreen() {
       </View>
 
       <Pressable
-        onPress={sendEmailVerification}
+        onPress={() => {
+          Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+          sendEmailVerification();
+        }}
         disabled={isLoading || !email.includes("@") || username.trim().length < 2}
         className={`py-4 rounded-lg ${
           isLoading || !email.includes("@") || username.trim().length < 2
@@ -364,7 +381,10 @@ export default function RegistrationScreen() {
       </View>
 
       <Pressable
-        onPress={completeRegistration}
+        onPress={() => {
+          Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+          completeRegistration();
+        }}
         className="bg-amber-500 py-4 rounded-lg mb-3"
       >
         <Text className="text-white font-bold text-center text-lg">
@@ -372,7 +392,10 @@ export default function RegistrationScreen() {
         </Text>
       </Pressable>
 
-      <Pressable onPress={sendEmailVerification}>
+      <Pressable onPress={() => {
+        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+        sendEmailVerification();
+      }}>
         <Text className="text-blue-500 text-center font-semibold">
           Изпрати имейл отново
         </Text>
@@ -387,6 +410,7 @@ export default function RegistrationScreen() {
         {step !== "phone" && (
           <Pressable
             onPress={() => {
+              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
               if (step === "sms_code") setStep("phone");
               else if (step === "email") setStep("sms_code");
               else if (step === "email_verify") setStep("email");
@@ -398,7 +422,10 @@ export default function RegistrationScreen() {
         )}
         <Text className="text-xl font-bold">Регистрация</Text>
         <Pressable
-          onPress={() => navigation.goBack()}
+          onPress={() => {
+            Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+            navigation.goBack();
+          }}
           className="ml-auto"
         >
           <Ionicons name="close" size={28} color="#666" />

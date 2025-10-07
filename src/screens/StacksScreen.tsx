@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { View, Text, ScrollView, Pressable, Modal, TextInput, Alert, KeyboardAvoidingView, Platform } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
+import * as Haptics from "expo-haptics";
 import { useAppStore, SupplementCategory } from "../state/appStore";
 import { useNavigation } from "@react-navigation/native";
 import { moderateStack } from "../api/moderation";
@@ -85,6 +86,7 @@ export default function StacksScreen() {
   };
 
   const handleStackPress = (stackId: string) => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     (navigation as any).navigate("StackDetail", { stackId });
   };
 
@@ -147,7 +149,10 @@ export default function StacksScreen() {
       <View className="px-4 py-3 border-b border-gray-200 flex-row items-center justify-between">
         <Text className="text-2xl font-bold">Стакове</Text>
         <Pressable
-          onPress={() => setShowCreateModal(true)}
+          onPress={() => {
+            Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+            setShowCreateModal(true);
+          }}
           className="bg-amber-500 w-10 h-10 rounded-full items-center justify-center"
         >
           <Ionicons name="add" size={28} color="white" />
@@ -164,7 +169,10 @@ export default function StacksScreen() {
             Създайте си първи stack с добавки
           </Text>
           <Pressable
-            onPress={() => setShowCreateModal(true)}
+            onPress={() => {
+              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+              setShowCreateModal(true);
+            }}
             className="bg-amber-500 px-8 py-3 rounded-lg"
           >
             <Text className="text-white font-semibold">Създай Stack</Text>
@@ -182,7 +190,10 @@ export default function StacksScreen() {
                 const activeStack = stacks.find(s => s.id === activeStackId)!;
                 return (
                   <Pressable
-                    onPress={() => handleStackPress(activeStack.id)}
+                    onPress={() => {
+                      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                      handleStackPress(activeStack.id);
+                    }}
                     className="bg-amber-50 rounded-xl p-4 mb-4 border-2 border-amber-400"
                   >
                     <View className="flex-row items-center justify-between mb-3">
@@ -239,7 +250,10 @@ export default function StacksScreen() {
             return (
               <Pressable
                 key={stack.id}
-                onPress={() => handleStackPress(stack.id)}
+                onPress={() => {
+                  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                  handleStackPress(stack.id);
+                }}
                 className="bg-white rounded-xl p-4 mb-3 border border-gray-200"
               >
               <View className="flex-row items-center justify-between mb-3">
@@ -312,6 +326,7 @@ export default function StacksScreen() {
                 {stack.createdBy === user.id && (
                   <Pressable
                     onPress={(e) => {
+                      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
                       e.stopPropagation();
                       setActiveStack(stack.id);
                     }}
@@ -332,7 +347,10 @@ export default function StacksScreen() {
         <SafeAreaView className="flex-1 bg-white">
           <View className="px-4 py-3 border-b border-gray-200 flex-row items-center justify-between">
             <Text className="text-2xl font-bold">Нов Stack</Text>
-            <Pressable onPress={() => setShowCreateModal(false)}>
+            <Pressable onPress={() => {
+              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+              setShowCreateModal(false);
+            }}>
               <Ionicons name="close" size={28} color="#666" />
             </Pressable>
           </View>
@@ -369,7 +387,10 @@ export default function StacksScreen() {
                 {SUPPLEMENT_CATEGORIES.map((category) => (
                   <Pressable
                     key={category.id}
-                    onPress={() => setNewStackCategory(category.id)}
+                    onPress={() => {
+                      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                      setNewStackCategory(category.id);
+                    }}
                     className="mr-2"
                   >
                     <View
@@ -420,7 +441,10 @@ export default function StacksScreen() {
             </View>
 
             <Pressable
-              onPress={handleCreateStack}
+              onPress={() => {
+                Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+                handleCreateStack();
+              }}
               disabled={!newStackName.trim() || isCreating}
               className={`py-4 rounded-lg ${
                 !newStackName.trim() || isCreating ? "bg-gray-300" : "bg-amber-500"

@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { View, Text, TextInput, Pressable, ScrollView, Image, Alert } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
+import * as Haptics from "expo-haptics";
 import { useAppStore } from "../state/appStore";
 import { useNavigation } from "@react-navigation/native";
 import * as ImagePicker from "expo-image-picker";
@@ -17,6 +18,7 @@ export default function EditProfileScreen() {
   const [isLoading, setIsLoading] = useState(false);
 
   const pickImage = async () => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
     
     if (status !== "granted") {
@@ -37,6 +39,7 @@ export default function EditProfileScreen() {
   };
 
   const takePhoto = async () => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     const { status } = await ImagePicker.requestCameraPermissionsAsync();
     
     if (status !== "granted") {
@@ -56,6 +59,7 @@ export default function EditProfileScreen() {
   };
 
   const handlePhotoOptions = () => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     Alert.alert(
       "Профилна снимка",
       "Изберете източник",
@@ -134,12 +138,18 @@ export default function EditProfileScreen() {
     <SafeAreaView className="flex-1 bg-white" edges={["top"]}>
       {/* Header */}
       <View className="px-4 py-3 border-b border-gray-200 flex-row items-center justify-between">
-        <Pressable onPress={() => navigation.goBack()}>
+        <Pressable onPress={() => {
+          Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+          navigation.goBack();
+        }}>
           <Ionicons name="arrow-back" size={24} color="#000" />
         </Pressable>
         <Text className="text-xl font-bold">Редактирай профил</Text>
         <Pressable
-          onPress={saveProfile}
+          onPress={() => {
+            Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+            saveProfile();
+          }}
           disabled={isLoading || name.trim().length < 2}
         >
           <Text
@@ -183,14 +193,15 @@ export default function EditProfileScreen() {
             <Text className="text-sm font-semibold text-gray-700 mb-2">
               Име
             </Text>
-            <TextInput
-              value={name}
-              onChangeText={setName}
-              placeholder="Вашето име"
-              placeholderTextColor="#999"
-              maxLength={30}
-              className="bg-gray-100 rounded-lg px-4 py-3 text-base"
-            />
+          <TextInput
+            value={name}
+            onChangeText={setName}
+            onFocus={() => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)}
+            placeholder="Вашето име"
+            placeholderTextColor="#999"
+            maxLength={30}
+            className="bg-gray-100 rounded-lg px-4 py-3 text-base"
+          />
             <Text className="text-xs text-gray-500 mt-1">
               Това име ще виждат другите потребители
             </Text>
@@ -205,17 +216,18 @@ export default function EditProfileScreen() {
                 {bio.length}/200
               </Text>
             </View>
-            <TextInput
-              value={bio}
-              onChangeText={setBio}
-              placeholder="Разкажете нещо за себе си..."
-              placeholderTextColor="#999"
-              multiline
-              numberOfLines={4}
-              maxLength={200}
-              className="bg-gray-100 rounded-lg px-4 py-3 text-base"
-              style={{ textAlignVertical: "top" }}
-            />
+          <TextInput
+            value={bio}
+            onChangeText={setBio}
+            onFocus={() => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)}
+            placeholder="Разкажете нещо за себе си..."
+            placeholderTextColor="#999"
+            multiline
+            numberOfLines={4}
+            maxLength={200}
+            className="bg-gray-100 rounded-lg px-4 py-3 text-base"
+            style={{ textAlignVertical: "top" }}
+          />
             <Text className="text-xs text-gray-500 mt-1">
               Вашата биография ще бъде модерирана автоматично преди публикуване
             </Text>

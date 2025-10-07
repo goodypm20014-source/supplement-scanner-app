@@ -8,6 +8,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
+import * as Haptics from 'expo-haptics';
 import { authApi, postsApi, healthCheck } from '../api/backend-api';
 
 export default function ApiTestScreen() {
@@ -21,17 +22,21 @@ export default function ApiTestScreen() {
   };
 
   const testHealthCheck = async () => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     setLoading(true);
     try {
       const result = await healthCheck();
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       addResult(`✅ Health Check: ${JSON.stringify(result)}`);
     } catch (error: any) {
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
       addResult(`❌ Health Check Error: ${error.message}`);
     }
     setLoading(false);
   };
 
   const testRegister = async () => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     setLoading(true);
     try {
       const randomNum = Math.floor(Math.random() * 10000);
@@ -42,33 +47,41 @@ export default function ApiTestScreen() {
       );
       
       if (result.success) {
+        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
         addResult(`✅ Register Success: User ID ${result.data?.user.id}`);
       } else {
+        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
         addResult(`❌ Register Failed: ${result.error}`);
       }
     } catch (error: any) {
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
       addResult(`❌ Register Error: ${error.message}`);
     }
     setLoading(false);
   };
 
   const testGetFeed = async () => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     setLoading(true);
     try {
       const result = await postsApi.getFeed();
       
       if (result.success) {
+        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
         addResult(`✅ Get Feed: ${result.data?.length || 0} posts`);
       } else {
+        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
         addResult(`❌ Get Feed Failed: ${result.error}`);
       }
     } catch (error: any) {
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
       addResult(`❌ Get Feed Error: ${error.message}`);
     }
     setLoading(false);
   };
 
   const testCreatePost = async () => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     setLoading(true);
     try {
       const result = await postsApi.createPost({
@@ -77,17 +90,21 @@ export default function ApiTestScreen() {
       });
       
       if (result.success) {
+        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
         addResult(`✅ Create Post: ID ${result.data?.id}`);
       } else {
+        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
         addResult(`❌ Create Post Failed: ${result.error}`);
       }
     } catch (error: any) {
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
       addResult(`❌ Create Post Error: ${error.message}`);
     }
     setLoading(false);
   };
 
   const clearResults = () => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     setResults([]);
   };
 
@@ -104,7 +121,10 @@ export default function ApiTestScreen() {
         {/* Test Buttons */}
         <View className="space-y-3">
           <Pressable
-            onPress={() => (navigation as any).navigate('NetworkTest')}
+            onPress={() => {
+              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+              (navigation as any).navigate('NetworkTest');
+            }}
             disabled={loading}
             className="bg-red-500 rounded-lg py-4 px-4 active:bg-red-600"
           >

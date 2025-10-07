@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { View, Text, ScrollView, Pressable, Modal, TextInput, KeyboardAvoidingView, Platform } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
+import * as Haptics from "expo-haptics";
 import { useAppStore } from "../state/appStore";
 import { createMaterialTopTabNavigator } from "@react-navigation/material-top-tabs";
 
@@ -32,6 +33,7 @@ function MessagesTab() {
   };
 
   const handleOpenConversation = (userId: string) => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     setSelectedConversation(userId);
     // Mark all messages in this conversation as read
     const conversationMsgs = getConversationMessages(userId);
@@ -44,6 +46,7 @@ function MessagesTab() {
 
   const handleSendReply = () => {
     if (replyText.trim() && selectedConversation) {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
       const conversationMsgs = getConversationMessages(selectedConversation);
       const otherUser = conversationMsgs[0];
       
@@ -86,7 +89,10 @@ function MessagesTab() {
           return (
             <Pressable
               key={userId}
-              onPress={() => handleOpenConversation(userId)}
+              onPress={() => {
+                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                handleOpenConversation(userId);
+              }}
               className="px-4 py-4 border-b border-gray-200 flex-row items-center"
             >
               <View className="w-12 h-12 bg-blue-500 rounded-full items-center justify-center mr-3">
@@ -143,7 +149,10 @@ function MessagesTab() {
                   );
                 })()}
               </View>
-              <Pressable onPress={() => setSelectedConversation(null)}>
+              <Pressable onPress={() => {
+                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                setSelectedConversation(null);
+              }}>
                 <Ionicons name="close" size={28} color="#666" />
               </Pressable>
             </View>
@@ -262,13 +271,16 @@ function NotificationsTab() {
       {notifications.map((notif) => {
         const icon = getNotificationIcon(notif.type);
         return (
-          <Pressable
-            key={notif.id}
-            onPress={() => markNotificationAsRead(notif.id)}
-            className={`px-4 py-4 border-b border-gray-200 ${
-              !notif.read ? "bg-blue-50" : ""
-            }`}
-          >
+            <Pressable
+              key={notif.id}
+              onPress={() => {
+                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                markNotificationAsRead(notif.id);
+              }}
+              className={`px-4 py-4 border-b border-gray-200 ${
+                !notif.read ? "bg-blue-50" : ""
+              }`}
+            >
             <View className="flex-row items-start">
               <View
                 className="w-10 h-10 rounded-full items-center justify-center mr-3"
@@ -284,7 +296,10 @@ function NotificationsTab() {
                 {notif.type === "friend_request" && notif.actionData && (
                   <View className="flex-row mt-3">
                     <Pressable
-                      onPress={() => acceptFriendRequest(notif.actionData.friendId)}
+                      onPress={() => {
+                        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+                        acceptFriendRequest(notif.actionData.friendId);
+                      }}
                       className="bg-blue-500 px-4 py-2 rounded-lg mr-2"
                     >
                       <Text className="text-white font-semibold text-sm">Приеми</Text>

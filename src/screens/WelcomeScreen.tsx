@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { View, Text, Pressable } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
+import * as Haptics from "expo-haptics";
 import Animated, { FadeIn } from "react-native-reanimated";
 
 interface WelcomeScreenProps {
@@ -41,6 +42,7 @@ export default function WelcomeScreen({ onComplete }: WelcomeScreenProps) {
   const currentStepData = steps[currentStep];
 
   const handleNext = () => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     if (currentStep < steps.length - 1) {
       setCurrentStep(currentStep + 1);
     } else {
@@ -49,6 +51,7 @@ export default function WelcomeScreen({ onComplete }: WelcomeScreenProps) {
   };
 
   const handleSkip = () => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     onComplete();
   };
 

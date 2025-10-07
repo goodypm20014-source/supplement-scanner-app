@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { View, Text, ScrollView, Pressable, Image, Modal } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
+import * as Haptics from "expo-haptics";
 import { useAppStore } from "../state/appStore";
 import { useNavigation } from "@react-navigation/native";
 
@@ -52,7 +53,10 @@ export default function ProfileScreen() {
       {/* Header */}
       <View className="px-4 py-3 border-b border-gray-200 flex-row items-center justify-end bg-white" style={{ paddingTop: 50 }}>
         {user.tier !== "guest" && (
-          <Pressable onPress={() => (navigation as any).navigate("EditProfile")}>
+          <Pressable onPress={() => {
+            Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+            (navigation as any).navigate("EditProfile");
+          }}>
             <Ionicons name="create-outline" size={24} color="#3b82f6" />
           </Pressable>
         )}
@@ -122,7 +126,10 @@ export default function ProfileScreen() {
               <Text className="text-sm text-gray-600 mt-1">Стакове</Text>
             </View>
             {user.tier !== "guest" && (
-              <Pressable onPress={() => setShowFriendsModal(true)} className="items-center">
+              <Pressable onPress={() => {
+                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                setShowFriendsModal(true);
+              }} className="items-center">
                 <Text className="text-3xl font-bold text-purple-500">
                   {friends.filter((f) => f.status === "accepted").length}
                 </Text>
@@ -138,7 +145,10 @@ export default function ProfileScreen() {
             <Text className="text-lg font-bold mb-4">Моите данни</Text>
             
             <Pressable
-              onPress={() => (navigation as any).navigate("Favorites")}
+              onPress={() => {
+                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                (navigation as any).navigate("Favorites");
+              }}
               className="flex-row items-center justify-between py-3 border-b border-gray-100"
             >
               <View className="flex-row items-center flex-1">
@@ -155,7 +165,10 @@ export default function ProfileScreen() {
 
             {user.tier === "premium" && (
               <Pressable
-                onPress={() => (navigation as any).navigate("Stacks")}
+                onPress={() => {
+                  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                  (navigation as any).navigate("Stacks");
+                }}
                 className="flex-row items-center justify-between py-3 border-b border-gray-100"
               >
                 <View className="flex-row items-center flex-1">
@@ -172,7 +185,10 @@ export default function ProfileScreen() {
             )}
 
             <Pressable
-              onPress={() => (navigation as any).navigate("PublicStacksFeed")}
+              onPress={() => {
+                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                (navigation as any).navigate("PublicStacksFeed");
+              }}
               className="flex-row items-center justify-between py-3"
             >
               <View className="flex-row items-center flex-1">
@@ -212,7 +228,10 @@ export default function ProfileScreen() {
                 </View>
               </View>
               <Pressable
-                onPress={() => (navigation as any).navigate("Registration")}
+                onPress={() => {
+                  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+                  (navigation as any).navigate("Registration");
+                }}
                 className="bg-green-500 py-3 rounded-lg mt-4"
               >
                 <Text className="text-white font-bold text-center">
@@ -280,8 +299,11 @@ export default function ProfileScreen() {
                   <Text className="ml-2 text-sm">Без реклами</Text>
                 </View>
               </View>
-              <Pressable
-                onPress={subscribeToPremium}
+               <Pressable
+                onPress={() => {
+                  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+                  subscribeToPremium();
+                }}
                 className="bg-amber-500 py-3 rounded-lg"
               >
                 <Text className="text-white font-bold text-center">
@@ -370,7 +392,10 @@ export default function ProfileScreen() {
           <View>
             <View className="flex-row mb-2">
               <Pressable
-                onPress={() => setUserTier("guest")}
+                onPress={() => {
+                  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                  setUserTier("guest");
+                }}
                 className="flex-1 bg-gray-400 py-2 rounded-lg mr-2"
               >
                 <Text className="text-white font-semibold text-center text-sm">
@@ -379,6 +404,7 @@ export default function ProfileScreen() {
               </Pressable>
               <Pressable
                 onPress={() => {
+                  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
                   registerUser("demo@example.com", "Demo User");
                 }}
                 className="flex-1 bg-green-500 py-2 rounded-lg mr-2"
@@ -388,7 +414,10 @@ export default function ProfileScreen() {
                 </Text>
               </Pressable>
               <Pressable
-                onPress={subscribeToPremium}
+                onPress={() => {
+                  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                  subscribeToPremium();
+                }}
                 className="flex-1 bg-amber-500 py-2 rounded-lg"
               >
                 <Text className="text-white font-semibold text-center text-sm">
@@ -398,7 +427,10 @@ export default function ProfileScreen() {
             </View>
 
             <Pressable
-              onPress={addMockData}
+              onPress={() => {
+                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+                addMockData();
+              }}
               className="bg-blue-500 py-3 rounded-lg mt-2"
             >
               <Text className="text-white font-semibold text-center">
@@ -407,7 +439,10 @@ export default function ProfileScreen() {
             </Pressable>
 
             <Pressable
-              onPress={clearAllFeedPosts}
+              onPress={() => {
+                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
+                clearAllFeedPosts();
+              }}
               className="bg-red-500 py-3 rounded-lg mt-2"
             >
               <Text className="text-white font-semibold text-center">
@@ -424,7 +459,10 @@ export default function ProfileScreen() {
           {/* Header */}
           <View className="px-4 py-3 border-b border-gray-200 flex-row items-center justify-between" style={{ paddingTop: 50 }}>
             <Text className="text-2xl font-bold">Приятели</Text>
-            <Pressable onPress={() => setShowFriendsModal(false)}>
+            <Pressable onPress={() => {
+              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+              setShowFriendsModal(false);
+            }}>
               <Ionicons name="close" size={28} color="#666" />
             </Pressable>
           </View>
@@ -462,6 +500,7 @@ export default function ProfileScreen() {
                       </View>
                       <Pressable
                         onPress={() => {
+                          Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
                           removeFriend(friend.id);
                         }}
                         className="ml-2"
@@ -502,6 +541,7 @@ export default function ProfileScreen() {
                       <View className="flex-row">
                         <Pressable
                           onPress={() => {
+                            Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
                             acceptFriendRequest(friend.id);
                           }}
                           className="flex-1 bg-blue-500 py-2 rounded-lg mr-2"
@@ -512,6 +552,7 @@ export default function ProfileScreen() {
                         </Pressable>
                         <Pressable
                           onPress={() => {
+                            Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
                             removeFriend(friend.id);
                           }}
                           className="flex-1 bg-gray-200 py-2 rounded-lg"

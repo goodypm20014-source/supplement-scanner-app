@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { View, Text, ScrollView, Image, Pressable, Modal } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
+import * as Haptics from "expo-haptics";
 import { useNavigation, useRoute } from "@react-navigation/native";
 import type { ScanRecord } from "../state/appStore";
 import { useAppStore } from "../state/appStore";
@@ -24,7 +25,10 @@ export default function ScanResultScreen() {
       <SafeAreaView className="flex-1 bg-white items-center justify-center">
         <Text className="text-gray-500">Няма данни за показване</Text>
         <Pressable
-          onPress={() => navigation.goBack()}
+          onPress={() => {
+            Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+            navigation.goBack();
+          }}
           className="mt-4 bg-blue-500 px-6 py-3 rounded-lg"
         >
           <Text className="text-white font-semibold">Назад</Text>
@@ -41,6 +45,8 @@ export default function ScanResultScreen() {
   const handleAddToFavorites = () => {
     if (!hasFavoritesAccess) return;
     
+    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    
     // Add main product
     if (analysis.product_name) {
       addFavorite({
@@ -53,6 +59,7 @@ export default function ScanResultScreen() {
   };
 
   const handleShareWithFriend = (friendName: string) => {
+    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     // TODO: Implement actual sharing
     console.log(`Sharing with ${friendName}`);
     setShowShareModal(false);
@@ -75,7 +82,13 @@ export default function ScanResultScreen() {
     <SafeAreaView className="flex-1 bg-white" edges={["top"]}>
       {/* Header */}
       <View className="px-4 py-3 border-b border-gray-200 flex-row items-center">
-        <Pressable onPress={() => navigation.goBack()} className="mr-3">
+        <Pressable
+          onPress={() => {
+            Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+            navigation.goBack();
+          }}
+          className="mr-3"
+        >
           <Ionicons name="arrow-back" size={24} color="#000" />
         </Pressable>
         <Text className="text-xl font-bold flex-1">Резултат</Text>
@@ -135,7 +148,10 @@ export default function ScanResultScreen() {
                 Регистрирайте се безплатно за да виждате нашата експертна оценка на продуктите
               </Text>
               <Pressable 
-                onPress={() => (navigation as any).navigate("Registration")}
+                onPress={() => {
+                  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+                  (navigation as any).navigate("Registration");
+                }}
                 className="bg-blue-500 py-2 rounded-lg"
               >
                 <Text className="text-white font-semibold text-center">
@@ -264,7 +280,10 @@ export default function ScanResultScreen() {
         )}
         
         <Pressable 
-          onPress={() => setShowShareModal(true)}
+          onPress={() => {
+            Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+            setShowShareModal(true);
+          }}
           className="flex-1 bg-blue-500 py-4 rounded-lg mx-1 flex-row items-center justify-center"
         >
           <Ionicons name="share-outline" size={20} color="white" />
@@ -272,7 +291,10 @@ export default function ScanResultScreen() {
         </Pressable>
         
         <Pressable
-          onPress={() => navigation.goBack()}
+          onPress={() => {
+            Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+            navigation.goBack();
+          }}
           className="flex-1 bg-gray-100 py-4 rounded-lg ml-2 items-center justify-center"
         >
           <Text className="text-gray-800 font-semibold text-base">Отново</Text>
@@ -285,7 +307,12 @@ export default function ScanResultScreen() {
           <View className="bg-white rounded-t-3xl p-6 pb-8">
             <View className="flex-row items-center justify-between mb-6">
               <Text className="text-2xl font-bold">Сподели с приятел</Text>
-              <Pressable onPress={() => setShowShareModal(false)}>
+              <Pressable
+                onPress={() => {
+                  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                  setShowShareModal(false);
+                }}
+              >
                 <Ionicons name="close" size={28} color="#666" />
               </Pressable>
             </View>
@@ -305,7 +332,10 @@ export default function ScanResultScreen() {
                 {acceptedFriends.map((friend) => (
                   <Pressable
                     key={friend.id}
-                    onPress={() => handleShareWithFriend(friend.name)}
+                    onPress={() => {
+                      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                      handleShareWithFriend(friend.name);
+                    }}
                     className="flex-row items-center py-3 border-b border-gray-100"
                   >
                     <View className="w-12 h-12 rounded-full bg-blue-500 items-center justify-center mr-3">

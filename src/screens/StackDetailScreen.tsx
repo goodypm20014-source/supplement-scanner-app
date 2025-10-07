@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { View, Text, ScrollView, Pressable, TextInput, KeyboardAvoidingView, Platform, Keyboard, TouchableWithoutFeedback, Alert, Modal } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
+import * as Haptics from "expo-haptics";
 import { useAppStore } from "../state/appStore";
 import { useNavigation, useRoute } from "@react-navigation/native";
 import { moderateComment, isContentApproved } from "../api/moderation";
@@ -47,24 +48,30 @@ export default function StackDetailScreen() {
 
   const handleLike = () => {
     if (hasLiked) {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
       unlikeStack(stackId);
     } else {
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       likeStack(stackId);
     }
   };
 
   const handleFollowStack = () => {
     if (isFollowingStack) {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
       unfollowStack(stackId);
     } else {
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       followStack(stackId);
     }
   };
 
   const handleFollowCreator = () => {
     if (isFollowingCreator) {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
       unfollowUser(stack.createdBy);
     } else {
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       followUser(stack.createdBy);
     }
   };
@@ -72,6 +79,7 @@ export default function StackDetailScreen() {
   const handleAddComment = async () => {
     if (!commentText.trim()) return;
     
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     setIsSubmittingComment(true);
 
     try {
@@ -79,6 +87,7 @@ export default function StackDetailScreen() {
       const moderation = await moderateComment(commentText.trim());
       
       if (moderation.status === "rejected") {
+        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
         Alert.alert(
           "Коментарът не може да бъде публикуван",
           `Причина: ${moderation.reason}\n\nМоля редактирайте съдържанието.`
@@ -108,6 +117,7 @@ export default function StackDetailScreen() {
 
       setCommentText("");
       Keyboard.dismiss();
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       
       if (moderation.status === "flagged") {
         Alert.alert(
@@ -116,6 +126,7 @@ export default function StackDetailScreen() {
         );
       }
     } catch (error) {
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
       Alert.alert("Грешка", "Не успяхме да добавим коментара.");
     } finally {
       setIsSubmittingComment(false);
@@ -123,6 +134,7 @@ export default function StackDetailScreen() {
   };
 
   const handleTogglePublic = () => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     toggleStackPublic(stackId);
   };
 
@@ -132,7 +144,13 @@ export default function StackDetailScreen() {
     <SafeAreaView className="flex-1 bg-white" edges={["top"]}>
       {/* Header */}
       <View className="px-4 py-3 border-b border-gray-200 flex-row items-center justify-between">
-        <Pressable onPress={() => navigation.goBack()} className="mr-3">
+        <Pressable
+          onPress={() => {
+            Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+            navigation.goBack();
+          }}
+          className="mr-3"
+        >
           <Ionicons name="arrow-back" size={24} color="#000" />
         </Pressable>
         <Text className="text-xl font-bold flex-1">{stack.name}</Text>
@@ -261,7 +279,10 @@ export default function StackDetailScreen() {
               {stack.supplements.map((supp, idx) => (
                 <Pressable
                   key={idx}
-                  onPress={() => setSelectedSupplement(supp)}
+                  onPress={() => {
+                    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                    setSelectedSupplement(supp);
+                  }}
                   className="flex-row items-center bg-gray-50 rounded-lg p-3 mb-2"
                 >
                   <View className="w-8 h-8 rounded-full bg-amber-100 items-center justify-center mr-3">
@@ -380,7 +401,10 @@ export default function StackDetailScreen() {
 
                 {stack.comments.length > 3 && !showAllComments && (
                   <Pressable
-                    onPress={() => setShowAllComments(true)}
+                    onPress={() => {
+                      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                      setShowAllComments(true);
+                    }}
                     className="py-2"
                   >
                     <Text className="text-blue-500 font-semibold">
@@ -438,7 +462,12 @@ export default function StackDetailScreen() {
         <SafeAreaView className="flex-1 bg-white" edges={["top", "bottom"]}>
           <View className="px-4 py-3 border-b border-gray-200 flex-row items-center justify-between">
             <Text className="text-lg font-bold flex-1">Информация за добавка</Text>
-            <Pressable onPress={() => setSelectedSupplement(null)}>
+            <Pressable
+              onPress={() => {
+                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                setSelectedSupplement(null);
+              }}
+            >
               <Ionicons name="close" size={28} color="#666" />
             </Pressable>
           </View>
@@ -458,6 +487,7 @@ export default function StackDetailScreen() {
 
             <Pressable
               onPress={() => {
+                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
                 setSelectedSupplement(null);
                 (navigation as any).navigate("Database");
               }}

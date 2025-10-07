@@ -4,6 +4,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { CameraView, CameraType, useCameraPermissions } from "expo-camera";
 import { Ionicons } from "@expo/vector-icons";
 import * as ImagePicker from "expo-image-picker";
+import * as Haptics from "expo-haptics";
 import { useAppStore } from "../state/appStore";
 import { scanAndAnalyzeSupplement } from "../api/supplement-backend";
 import { useNavigation } from "@react-navigation/native";
@@ -34,7 +35,10 @@ export default function ScanScreen() {
           Необходимо е разрешение за достъп до камерата
         </Text>
         <Pressable
-          onPress={requestPermission}
+          onPress={() => {
+            Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+            requestPermission();
+          }}
           className="bg-blue-500 px-6 py-3 rounded-lg mt-6"
         >
           <Text className="text-white font-semibold">Разреши достъп</Text>
@@ -44,10 +48,12 @@ export default function ScanScreen() {
   }
 
   const toggleCameraFacing = () => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     setFacing((current) => (current === "back" ? "front" : "back"));
   };
 
   const pickImageFromGallery = async () => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     const result = await ImagePicker.launchImageLibraryAsync({
       mediaTypes: "images",
       allowsEditing: true,
@@ -63,6 +69,7 @@ export default function ScanScreen() {
     if (!cameraRef.current) return;
 
     try {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
       const photo = await cameraRef.current.takePictureAsync();
 
       if (photo && photo.uri) {

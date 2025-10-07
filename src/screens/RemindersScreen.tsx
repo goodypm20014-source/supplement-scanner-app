@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { View, Text, ScrollView, Pressable, Switch, Platform } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
+import * as Haptics from "expo-haptics";
 import { useAppStore } from "../state/appStore";
 import { useNavigation } from "@react-navigation/native";
 import * as Notifications from "expo-notifications";
@@ -110,6 +111,7 @@ export default function RemindersScreen() {
   };
 
   const toggleReminder = async (reminderId: string) => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     setReminders((prev) =>
       prev.map((r) => {
         if (r.id === reminderId) {
@@ -181,7 +183,10 @@ export default function RemindersScreen() {
               Задайте активен stack от екрана Стакове, за да виждате напомняния тук
             </Text>
             <Pressable
-              onPress={() => (navigation as any).navigate("Stacks")}
+              onPress={() => {
+                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+                (navigation as any).navigate("Stacks");
+              }}
               className="bg-amber-500 px-8 py-3 rounded-lg"
             >
               <Text className="text-white font-semibold">Отвори Стакове</Text>

@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { View, Text, ScrollView, Pressable, TextInput, Modal, KeyboardAvoidingView, Platform } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
+import * as Haptics from "expo-haptics";
 import { useAppStore } from "../state/appStore";
 
 interface Product {
@@ -189,6 +190,7 @@ export default function DatabaseScreen() {
           <TextInput
             value={searchQuery}
             onChangeText={setSearchQuery}
+            onFocus={() => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)}
             placeholder="Търсене по име, марка, съставка..."
             className="flex-1 ml-2 text-base"
             placeholderTextColor="#999"
@@ -219,7 +221,10 @@ export default function DatabaseScreen() {
           <Pressable
             key={product.id}
             className="px-4 py-4 border-b border-gray-200 flex-row items-center"
-            onPress={() => setSelectedProduct(product)}
+            onPress={() => {
+              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+              setSelectedProduct(product);
+            }}
           >
             {/* Product info */}
             <View className="flex-1">
@@ -258,7 +263,10 @@ export default function DatabaseScreen() {
           <SafeAreaView className="flex-1 bg-white">
             {/* Modal header */}
             <View className="px-4 py-3 border-b border-gray-200 flex-row items-center justify-between">
-              <Pressable onPress={() => setSelectedProduct(null)} className="p-2">
+              <Pressable onPress={() => {
+                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                setSelectedProduct(null);
+              }} className="p-2">
                 <Ionicons name="close" size={28} color="#000" />
               </Pressable>
               <Text className="text-lg font-bold flex-1 text-center">Детайли</Text>
@@ -350,6 +358,7 @@ export default function DatabaseScreen() {
                 <Pressable
                   className="bg-red-500 py-4 rounded-xl flex-row items-center justify-center mb-3"
                   onPress={() => {
+                    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
                     addFavorite({
                       id: selectedProduct.id,
                       name: selectedProduct.name,
@@ -370,7 +379,10 @@ export default function DatabaseScreen() {
 
                 <Pressable
                   className="bg-orange-500 py-4 rounded-xl flex-row items-center justify-center mb-3"
-                  onPress={() => setShowStackModal(true)}
+                  onPress={() => {
+                    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+                    setShowStackModal(true);
+                  }}
                 >
                   <Ionicons name="albums" size={22} color="white" />
                   <Text className="text-white font-bold text-lg ml-2">Добави към Stack</Text>
@@ -378,7 +390,10 @@ export default function DatabaseScreen() {
 
                 <Pressable
                   className="bg-blue-500 py-4 rounded-xl flex-row items-center justify-center mb-3"
-                  onPress={() => setShowShareModal(true)}
+                  onPress={() => {
+                    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+                    setShowShareModal(true);
+                  }}
                 >
                   <Ionicons name="person-add" size={22} color="white" />
                   <Text className="text-white font-bold text-lg ml-2">Сподели с приятел</Text>
@@ -386,7 +401,10 @@ export default function DatabaseScreen() {
 
                 <Pressable 
                   className="bg-amber-500 py-4 rounded-xl flex-row items-center justify-center"
-                  onPress={() => setShowReviewModal(true)}
+                  onPress={() => {
+                    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+                    setShowReviewModal(true);
+                  }}
                 >
                   <Ionicons name="star" size={22} color="white" />
                   <Text className="text-white font-bold text-lg ml-2">Напиши ревю</Text>
@@ -408,7 +426,10 @@ export default function DatabaseScreen() {
           <View className="bg-white rounded-t-3xl" style={{ maxHeight: "80%" }}>
             <View className="px-4 py-3 border-b border-gray-200 flex-row items-center justify-between">
               <Text className="text-lg font-bold">Сподели с приятел</Text>
-              <Pressable onPress={() => setShowShareModal(false)} className="p-2">
+              <Pressable onPress={() => {
+                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                setShowShareModal(false);
+              }} className="p-2">
                 <Ionicons name="close" size={24} color="#000" />
               </Pressable>
             </View>
@@ -424,6 +445,7 @@ export default function DatabaseScreen() {
                     key={friend.id}
                     className="flex-row items-center py-3 border-b border-gray-100"
                     onPress={() => {
+                      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
                       if (selectedProduct) {
                         // Send message with product info
                         addMessage({
@@ -467,7 +489,10 @@ export default function DatabaseScreen() {
           <View className="bg-white rounded-t-3xl" style={{ maxHeight: "80%" }}>
             <View className="px-4 py-3 border-b border-gray-200 flex-row items-center justify-between">
               <Text className="text-lg font-bold">Избери Stack</Text>
-              <Pressable onPress={() => setShowStackModal(false)} className="p-2">
+              <Pressable onPress={() => {
+                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                setShowStackModal(false);
+              }} className="p-2">
                 <Ionicons name="close" size={24} color="#000" />
               </Pressable>
             </View>
@@ -484,6 +509,7 @@ export default function DatabaseScreen() {
                     key={stack.id}
                     className="py-3 border-b border-gray-100"
                     onPress={() => {
+                      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
                       if (selectedProduct) {
                         addSupplementToStack(stack.id, selectedProduct.name);
                         setShowStackModal(false);
@@ -512,7 +538,10 @@ export default function DatabaseScreen() {
         <SafeAreaView className="flex-1 bg-white">
           <View className="px-4 py-3 border-b border-gray-200 flex-row items-center justify-between">
             <Text className="text-lg font-bold">Напиши ревю</Text>
-            <Pressable onPress={() => setShowReviewModal(false)} className="p-2">
+            <Pressable onPress={() => {
+              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+              setShowReviewModal(false);
+            }} className="p-2">
               <Ionicons name="close" size={24} color="#000" />
             </Pressable>
           </View>
@@ -532,7 +561,10 @@ export default function DatabaseScreen() {
                   <Text className="font-semibold mb-2">Оценка:</Text>
                   <View className="flex-row mb-4">
                     {[1, 2, 3, 4, 5].map((star) => (
-                      <Pressable key={star} onPress={() => setReviewRating(star)} className="mr-2">
+                      <Pressable key={star} onPress={() => {
+                        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                        setReviewRating(star);
+                      }} className="mr-2">
                         <Ionicons
                           name={star <= reviewRating ? "star" : "star-outline"}
                           size={32}
@@ -558,6 +590,7 @@ export default function DatabaseScreen() {
                   {/* Submit button */}
                   <Pressable
                     onPress={() => {
+                      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
                       if (reviewText.trim() && selectedProduct) {
                         // Save review to appStore
                         addProductReview({

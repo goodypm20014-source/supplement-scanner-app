@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { View, Text, ScrollView, Pressable, Modal } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
+import * as Haptics from "expo-haptics";
 import { useAppStore } from "../state/appStore";
 import { useNavigation } from "@react-navigation/native";
 
@@ -65,7 +66,10 @@ export default function FavoritesScreen() {
           {favorites.map((favorite) => (
             <Pressable
               key={favorite.id}
-              onPress={() => setSelectedFavorite(favorite)}
+              onPress={() => {
+                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                setSelectedFavorite(favorite);
+              }}
               className="px-4 py-4 border-b border-gray-200"
             >
               <View className="flex-row items-start justify-between mb-2">
@@ -76,7 +80,10 @@ export default function FavoritesScreen() {
                   </Text>
                 </View>
                 <Pressable
-                  onPress={() => removeFavorite(favorite.id)}
+                  onPress={() => {
+                    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
+                    removeFavorite(favorite.id);
+                  }}
                   className="ml-4 w-10 h-10 items-center justify-center"
                 >
                   <Ionicons name="trash-outline" size={24} color="#ef4444" />
@@ -102,6 +109,7 @@ export default function FavoritesScreen() {
 
               <Pressable
                 onPress={() => {
+                  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
                   setSelectedFavorite(favorite);
                   setShowStackModal(true);
                 }}
@@ -121,7 +129,10 @@ export default function FavoritesScreen() {
           <View className="bg-white rounded-t-3xl p-6 pb-8">
             <View className="flex-row items-center justify-between mb-6">
               <Text className="text-2xl font-bold">Избери Stack</Text>
-              <Pressable onPress={() => setShowStackModal(false)}>
+              <Pressable onPress={() => {
+                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                setShowStackModal(false);
+              }}>
                 <Ionicons name="close" size={28} color="#666" />
               </Pressable>
             </View>
@@ -133,6 +144,7 @@ export default function FavoritesScreen() {
                   <Text className="text-gray-400 mt-4">Няма създадени stacks</Text>
                   <Pressable
                     onPress={() => {
+                      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
                       setShowStackModal(false);
                       (navigation as any).navigate("Stacks");
                     }}
@@ -146,6 +158,7 @@ export default function FavoritesScreen() {
                   <Pressable
                     key={stack.id}
                     onPress={() => {
+                      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
                       if (selectedFavorite) {
                         addSupplementToStack(stack.id, selectedFavorite.name);
                         setShowStackModal(false);
