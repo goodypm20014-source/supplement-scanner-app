@@ -25,8 +25,21 @@ export default function FeedScreen() {
   const isGuest = user.tier === "guest";
   const unreadTotal = getUnreadMessagesCount() + getUnreadNotificationsCount();
 
-  // Mock social posts with categories
-  const [mockPosts, setMockPosts] = useState<FeedPost[]>([
+  // Filter posts by category
+  const filteredPosts = useMemo(() => {
+    if (selectedCategory === "all") {
+      return feedPosts;
+    }
+    if (selectedCategory === "stacks") {
+      return feedPosts.filter((post) => post.type === "stack");
+    }
+    return feedPosts.filter((post) => post.category === selectedCategory);
+  }, [feedPosts, selectedCategory]);
+
+  // Count unread comments per category (mock for now)
+  const getUnreadCount = (categoryId: string) => {
+    return 0; // Can implement later based on lastSeen timestamps
+  };
     {
       id: "1",
       username: "Иван Петров",

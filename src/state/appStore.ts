@@ -63,15 +63,32 @@ export interface FeedComment {
 
 export interface FeedPost {
   id: string;
-  userName: string;  // changed from username
+  userName: string;
   userId: string;
   timestamp: number;
-  content: string;  // main content
+  content: string;  // review text or main content
   imageUri?: string;
   likes: string[]; // array of userIds who liked
   comments: FeedComment[];
   type: "stack" | "supplement" | "text";
-  attachedData?: any;  // for supplement/stack details
+  // For supplement posts
+  supplementName?: string;
+  brand?: string;
+  rating?: number;
+  category?: SupplementCategory;
+  // Attached data
+  attachedData?: any;
+}
+
+export interface ProductReview {
+  id: string;
+  productId: string;
+  productName: string;
+  userId: string;
+  userName: string;
+  rating: number;
+  comment: string;
+  timestamp: number;
 }
 
 export interface Stack {
@@ -186,6 +203,7 @@ interface AppState {
   stacks: Stack[];
   activeStackId: string | null; // ID of the active stack for reminders
   feedPosts: FeedPost[];
+  productReviews: ProductReview[];
   messages: Message[];
   notifications: Notification[];
   friends: Friend[];
@@ -233,6 +251,10 @@ interface AppState {
   likeFeedPost: (postId: string) => void;
   unlikeFeedPost: (postId: string) => void;
   addFeedComment: (postId: string, comment: FeedComment) => void;
+  
+  // Product reviews
+  addProductReview: (review: ProductReview) => void;
+  getProductReviews: (productId: string) => ProductReview[];
   
   // Messages & Notifications
   addMessage: (message: Message) => void;
@@ -286,6 +308,7 @@ export const useAppStore = create<AppState>()(
       stacks: [],
       activeStackId: null,
       feedPosts: [],
+      productReviews: [],
       messages: [],
       notifications: [],
       friends: [],
@@ -651,6 +674,17 @@ export const useAppStore = create<AppState>()(
         }
       },
 
+      // Product reviews management
+      addProductReview: (review) => {
+        set((state) => ({
+          productReviews: [review, ...state.productReviews],
+        }));
+      },
+
+      getProductReviews: (productId) => {
+        return get().productReviews.filter(r => r.productId === productId);
+      },
+
       // Dev helper to add mock data for testing
       addMockData: () => {
         const userId = get().user.id;
@@ -857,6 +891,60 @@ export const useAppStore = create<AppState>()(
           { id: "fav-3", name: "Vitamin D3", addedAt: Date.now() - 40 * 24 * 60 * 60 * 1000 },
         ];
 
+        // Add mock feed posts
+        const mockFeedPosts: FeedPost[] = [
+          {
+            id: "feed-1",
+            userName: "Иван Петров",
+            userId: "user1",
+            timestamp: Date.now() - 2 * 60 * 60 * 1000,
+            content: "Отличен продукт! Забелязвам по-бърз възстановяване след тренировка.",
+            type: "supplement",
+            supplementName: "BCAA 2:1:1",
+            brand: "Optimum Nutrition",
+            rating: 4.5,
+            category: "proteins",
+            likes: ["user5", "user6"],
+            comments: [],
+          },
+          {
+            id: "feed-2",
+            userName: "Мария Георгиева",
+            userId: "user2",
+            timestamp: Date.now() - 5 * 60 * 60 * 1000,
+            content: "Препоръчвам! Високо качество и без неприятен вкус.",
+            type: "supplement",
+            supplementName: "Omega-3 Fish Oil",
+            brand: "Nordic Naturals",
+            rating: 5.0,
+            category: "probiotics",
+            likes: ["user3", "user4", "user5"],
+            comments: [],
+          },
+          {
+            id: "feed-3",
+            userName: "Георги Иванов",
+            userId: "user3",
+            timestamp: Date.now() - 8 * 60 * 60 * 1000,
+            content: "Перфектно за сутрешна енергия. Чувствам се много по-фокусиран.",
+            type: "supplement",
+            supplementName: "Caffeine + L-Theanine",
+            brand: "MyProtein",
+            rating: 4.0,
+            category: "vitamins",
+            likes: ["user2", "user7"],
+            comments: [
+              {
+                id: "c1",
+                userId: "user2",
+                userName: "Мария Георгиева",
+                content: "Колко мг взимаш?",
+                timestamp: Date.now() - 7 * 60 * 60 * 1000,
+              },
+            ],
+          },
+        ];
+
         set((state) => ({
           user: {
             ...state.user,
@@ -867,6 +955,7 @@ export const useAppStore = create<AppState>()(
           favorites: [...state.favorites, ...mockFavorites],
           friends: [...state.friends, ...mockFriends],
           messages: [...state.messages, ...mockMessages],
+          feedPosts: [...state.feedPosts, ...mockFeedPosts],
         }));
       },
     }),
