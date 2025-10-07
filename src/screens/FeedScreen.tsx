@@ -1,11 +1,12 @@
-import React, { useState, useMemo } from "react";
-import { View, Text, ScrollView, Pressable, Modal, TextInput, KeyboardAvoidingView, Platform } from "react-native";
+import React, { useState, useMemo, useEffect } from "react";
+import { View, Text, ScrollView, Pressable, Modal, TextInput, KeyboardAvoidingView, Platform, ActivityIndicator } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { useAppStore, SupplementCategory, FeedPost, FeedComment } from "../state/appStore";
 import { useNavigation } from "@react-navigation/native";
 import { SUPPLEMENT_CATEGORIES } from "../utils/categories";
 import * as ImagePicker from 'expo-image-picker';
+import { postsApi } from "../api/backend-api";
 
 export default function FeedScreen() {
   const navigation = useNavigation();
@@ -36,6 +37,56 @@ export default function FeedScreen() {
   const [newPostBrand, setNewPostBrand] = useState("");
   const [newPostRating, setNewPostRating] = useState(5);
   const [newPostCategory, setNewPostCategory] = useState<SupplementCategory>("vitamins");
+  const [isLoadingFeed, setIsLoadingFeed] = useState(false);
+  const [feedError, setFeedError] = useState<string | null>(null);
+
+  // Load feed from API on mount
+  useEffect(() => {
+    loadFeedFromAPI();
+  }, []);
+
+  const loadFeedFromAPI = async () => {
+    setIsLoadingFeed(true);
+    setFeedError(null);
+    
+    try {
+      const response = await postsApi.getFeed();
+      
+      if (response.success && response.data) {
+        // Convert API posts to FeedPost format and update Zustand
+        const apiPosts: FeedPost[] = response.data.map((post: any) => ({
+          id: post.id,
+          userId: post.userId,
+          userName: post.author?.name || "Unknown",
+          timestamp: new Date(post.createdAt).getTime(),
+          content: post.content,
+          likes: post.Likes?.map((like: any) => like.userId) || [],
+          comments: post.Comments?.map((comment: any) => ({
+            id: comment.id,
+            userId: comment.userId,
+            userName: comment.author?.name || "Unknown",
+            content: comment.content,
+            imageUri: comment.imageUri,
+            timestamp: new Date(comment.createdAt).getTime(),
+          })) || [],
+          type: post.type,
+          supplementName: post.supplementName,
+          brand: post.brand,
+          rating: post.rating,
+          category: post.category,
+        }));
+        
+        // Update Zustand with API posts
+        useAppStore.setState({ feedPosts: apiPosts });
+      } else {
+        setFeedError(response.error || "Failed to load feed");
+      }
+    } catch (error: any) {
+      setFeedError(error.message || "Network error");
+    } finally {
+      setIsLoadingFeed(false);
+    }
+  };
 
   const isGuest = user.tier === "guest";
   const unreadTotal = getUnreadMessagesCount() + getUnreadNotificationsCount();
@@ -57,16 +108,36 @@ export default function FeedScreen() {
   };
 
   // Handle like/unlike
-  const handleLike = (postId: string) => {
+  const handleLike = async (postId: string) => {
     if (isGuest) {
       setShowRegistrationModal(true);
       return;
     }
+    
     const post = feedPosts.find(p => p.id === postId);
-    if (post?.likes.includes(user.id)) {
+    const isLiked = post?.likes.includes(user.id);
+    
+    // Optimistic update
+    if (isLiked) {
       unlikeFeedPost(postId);
     } else {
       likeFeedPost(postId);
+    }
+    
+    // Call API
+    try {
+      if (isLiked) {
+        await postsApi.unlikePost(postId);
+      } else {
+        await postsApi.likePost(postId);
+      }
+    } catch (error) {
+      // Revert on error
+      if (isLiked) {
+        likeFeedPost(postId);
+      } else {
+        unlikeFeedPost(postId);
+      }
     }
   };
 
@@ -96,7 +167,7 @@ export default function FeedScreen() {
     return `Преди ${days} ден${days > 1 ? "а" : ""}`;
   };
 
-  const handleCreatePost = () => {
+  const handleCreatePost = async () => {
     if (isGuest) {
       setShowRegistrationModal(true);
       return;
@@ -104,24 +175,48 @@ export default function FeedScreen() {
 
     if (!newPostContent.trim()) return;
 
-    const newPost: FeedPost = {
-      id: Date.now().toString(),
-      userName: user.name,
-      userId: user.id,
-      timestamp: Date.now(),
-      content: newPostContent.trim(),
-      likes: [],
-      comments: [],
-      type: newPostType,
-      ...(newPostType === "supplement" && {
-        supplementName: newPostSupplementName.trim(),
-        brand: newPostBrand.trim(),
-        rating: newPostRating,
-        category: newPostCategory,
-      }),
-    };
+    // Show loading state
+    setIsLoadingFeed(true);
 
-    addFeedPost(newPost);
+    try {
+      // Call API to create post
+      const response = await postsApi.createPost({
+        content: newPostContent.trim(),
+        type: newPostType,
+        ...(newPostType === "supplement" && {
+          supplementName: newPostSupplementName.trim(),
+          brand: newPostBrand.trim(),
+          rating: newPostRating,
+          category: newPostCategory,
+        }),
+      });
+
+      if (response.success && response.data) {
+        // Convert API response to FeedPost format
+        const newPost: FeedPost = {
+          id: response.data.id,
+          userName: user.name,
+          userId: user.id,
+          timestamp: new Date(response.data.createdAt).getTime(),
+          content: response.data.content,
+          likes: [],
+          comments: [],
+          type: response.data.type,
+          supplementName: response.data.supplementName,
+          brand: response.data.brand,
+          rating: response.data.rating,
+          category: response.data.category as SupplementCategory,
+        };
+
+        addFeedPost(newPost);
+      } else {
+        alert(response.error || "Failed to create post");
+      }
+    } catch (error: any) {
+      alert(error.message || "Network error");
+    } finally {
+      setIsLoadingFeed(false);
+    }
     
     // Reset form
     setNewPostContent("");
@@ -133,18 +228,40 @@ export default function FeedScreen() {
     setShowCreatePostModal(false);
   };
 
-  const handleEditPost = () => {
+  const handleEditPost = async () => {
     if (!editingPost || !newPostContent.trim()) return;
 
-    updateFeedPost(editingPost.id, {
-      content: newPostContent.trim(),
-      ...(editingPost.type === "supplement" && {
-        supplementName: newPostSupplementName.trim(),
-        brand: newPostBrand.trim(),
-        rating: newPostRating,
-        category: newPostCategory,
-      }),
-    });
+    setIsLoadingFeed(true);
+
+    try {
+      const response = await postsApi.updatePost(editingPost.id, {
+        content: newPostContent.trim(),
+        ...(editingPost.type === "supplement" && {
+          supplementName: newPostSupplementName.trim(),
+          brand: newPostBrand.trim(),
+          rating: newPostRating,
+          category: newPostCategory,
+        }),
+      });
+
+      if (response.success) {
+        updateFeedPost(editingPost.id, {
+          content: newPostContent.trim(),
+          ...(editingPost.type === "supplement" && {
+            supplementName: newPostSupplementName.trim(),
+            brand: newPostBrand.trim(),
+            rating: newPostRating,
+            category: newPostCategory,
+          }),
+        });
+      } else {
+        alert(response.error || "Failed to update post");
+      }
+    } catch (error: any) {
+      alert(error.message || "Network error");
+    } finally {
+      setIsLoadingFeed(false);
+    }
 
     // Reset form
     setNewPostContent("");
@@ -314,6 +431,23 @@ export default function FeedScreen() {
           </View>
         </Pressable>
       </ScrollView>
+
+      {/* Loading and Error States */}
+      {isLoadingFeed && (
+        <View className="absolute top-1/2 left-1/2 -ml-8 -mt-8 bg-white rounded-lg p-4 shadow-lg">
+          <ActivityIndicator size="large" color="#3b82f6" />
+        </View>
+      )}
+      
+      {feedError && (
+        <View className="absolute bottom-20 left-4 right-4 bg-red-100 border border-red-400 rounded-lg p-4 flex-row items-center">
+          <Ionicons name="alert-circle" size={24} color="#dc2626" />
+          <Text className="text-red-700 ml-3 flex-1">{feedError}</Text>
+          <Pressable onPress={loadFeedFromAPI}>
+            <Ionicons name="refresh" size={24} color="#dc2626" />
+          </Pressable>
+        </View>
+      )}
 
       <ScrollView className="flex-1" contentContainerStyle={{ flexGrow: 1 }}>
         {sortedPosts.length === 0 ? (
@@ -642,10 +776,22 @@ export default function FeedScreen() {
                       <Text className="text-white font-semibold ml-2">Редактирай</Text>
                     </Pressable>
                     <Pressable
-                      onPress={() => {
-                        deleteFeedPost(selectedPost.id);
-                        setShowPostDetailModal(false);
-                        setSelectedPost(null);
+                      onPress={async () => {
+                        setIsLoadingFeed(true);
+                        try {
+                          const response = await postsApi.deletePost(selectedPost.id);
+                          if (response.success) {
+                            deleteFeedPost(selectedPost.id);
+                            setShowPostDetailModal(false);
+                            setSelectedPost(null);
+                          } else {
+                            alert(response.error || "Failed to delete post");
+                          }
+                        } catch (error: any) {
+                          alert(error.message || "Network error");
+                        } finally {
+                          setIsLoadingFeed(false);
+                        }
                       }}
                       className="flex-1 bg-red-500 py-3 rounded-lg flex-row items-center justify-center"
                     >
@@ -758,21 +904,38 @@ export default function FeedScreen() {
                   />
 
                   <Pressable
-                    onPress={() => {
+                    onPress={async () => {
                       if (commentText.trim()) {
-                        const newComment: FeedComment = {
-                          id: Date.now().toString(),
-                          userId: user.id,
-                          userName: user.name,
-                          content: commentText,
-                          imageUri: commentImage || undefined,
-                          timestamp: Date.now(),
-                        };
+                        setIsLoadingFeed(true);
+                        
+                        try {
+                          const response = await postsApi.addComment(
+                            selectedPost.id,
+                            commentText.trim(),
+                            commentImage || undefined
+                          );
+                          
+                          if (response.success && response.data) {
+                            const newComment: FeedComment = {
+                              id: response.data.id,
+                              userId: user.id,
+                              userName: user.name,
+                              content: commentText,
+                              imageUri: commentImage || undefined,
+                              timestamp: new Date(response.data.createdAt).getTime(),
+                            };
 
-                        addFeedComment(selectedPost.id, newComment);
-
-                        setCommentText("");
-                        setCommentImage(null);
+                            addFeedComment(selectedPost.id, newComment);
+                            setCommentText("");
+                            setCommentImage(null);
+                          } else {
+                            alert(response.error || "Failed to add comment");
+                          }
+                        } catch (error: any) {
+                          alert(error.message || "Network error");
+                        } finally {
+                          setIsLoadingFeed(false);
+                        }
                       }
                     }}
                     className="w-10 h-10 bg-blue-500 rounded-full items-center justify-center"

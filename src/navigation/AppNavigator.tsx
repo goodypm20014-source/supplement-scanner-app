@@ -16,6 +16,7 @@ import StackDetailScreen from "../screens/StackDetailScreen";
 import PublicStacksFeedScreen from "../screens/PublicStacksFeedScreen";
 import RegistrationScreen from "../screens/RegistrationScreen";
 import EditProfileScreen from "../screens/EditProfileScreen";
+import ApiTestScreen from "../screens/ApiTestScreen";
 import { useAppStore } from "../state/appStore";
 
 const Tab = createBottomTabNavigator();
@@ -131,6 +132,16 @@ function TabNavigator() {
           tabBarLabel: "Профил",
           tabBarIcon: ({ color, size }) => (
             <Ionicons name="person" size={size} color={color} />
+          ),
+        }}
+      />
+      <Tab.Screen
+        name="ApiTest"
+        component={ApiTestScreen}
+        options={{
+          tabBarLabel: "API Test",
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons name="code" size={size} color={color} />
           ),
         }}
       />

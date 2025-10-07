@@ -1,9 +1,10 @@
 import React, { useState } from "react";
-import { View, Text, TextInput, Pressable, KeyboardAvoidingView, Platform, ScrollView, Alert } from "react-native";
+import { View, Text, TextInput, Pressable, KeyboardAvoidingView, Platform, ScrollView, Alert, ActivityIndicator } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { useAppStore } from "../state/appStore";
 import { useNavigation } from "@react-navigation/native";
+import { authApi } from "../api/backend-api";
 
 type RegistrationStep = "phone" | "sms_code" | "email" | "email_verify" | "complete";
 
@@ -129,30 +130,50 @@ export default function RegistrationScreen() {
   };
 
   // Complete registration
-  const completeRegistration = () => {
-    registerUser(email, username);
+  const completeRegistration = async () => {
+    setIsLoading(true);
     
-    // Update phone verification status
-    const user = useAppStore.getState().user;
-    useAppStore.setState({
-      user: {
-        ...user,
-        phoneNumber,
-        isPhoneVerified: true,
-        isEmailVerified: true,
-      },
-    });
+    try {
+      // Register with backend API
+      const response = await authApi.register(username, email, "password123"); // Default password for now
+      
+      if (response.success && response.data) {
+        // Update local state with user data
+        const currentUser = useAppStore.getState().user;
+        
+        useAppStore.setState({
+          user: {
+            ...currentUser, // Keep existing fields like hasCompletedOnboarding, profileCard, badges, etc.
+            id: response.data.user.id,
+            name: response.data.user.name,
+            email: response.data.user.email,
+            tier: response.data.user.tier || 'free',
+            phoneNumber,
+            isPhoneVerified: true,
+            isEmailVerified: true,
+            rating: response.data.user.rating || 0,
+            registeredAt: Date.now(),
+          },
+        });
 
-    Alert.alert(
-      "Регистрацията завърши успешно!",
-      "Добре дошли в нашата общност!",
-      [
-        {
-          text: "Започни",
-          onPress: () => (navigation as any).navigate("Main"),
-        },
-      ]
-    );
+        Alert.alert(
+          "Регистрацията завърши успешно!",
+          `Добре дошли в нашата общност, ${username}!`,
+          [
+            {
+              text: "Започни",
+              onPress: () => (navigation as any).navigate("Main"),
+            },
+          ]
+        );
+      } else {
+        Alert.alert("Грешка", response.error || "Регистрацията се провали");
+      }
+    } catch (error: any) {
+      Alert.alert("Грешка", error.message || "Нещо се обърка");
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const renderPhoneStep = () => (
