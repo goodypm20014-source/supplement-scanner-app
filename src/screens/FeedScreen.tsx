@@ -773,7 +773,6 @@ export default function FeedScreen() {
                       setShowPostDetailModal(true);
                     }
                   }}
-                  className="bg-white"
                   style={{ borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.card }}
                 >
                   {/* Post header */}

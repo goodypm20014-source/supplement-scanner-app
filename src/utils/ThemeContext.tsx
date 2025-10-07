@@ -1,4 +1,4 @@
-import React, { createContext, useContext, ReactNode } from "react";
+import React, { createContext, useContext, ReactNode, useEffect, useState } from "react";
 import { useColorScheme } from "react-native";
 import { useAppStore } from "../state/appStore";
 
@@ -134,6 +134,14 @@ const ThemeContext = createContext<ThemeContextValue>({
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const themeMode = useAppStore((s) => s.settings.themeMode);
   const systemTheme = useColorScheme();
+  const [forceUpdate, setForceUpdate] = useState(0);
+  
+  // Force re-render when system theme changes
+  useEffect(() => {
+    if (themeMode === "auto") {
+      setForceUpdate(prev => prev + 1);
+    }
+  }, [systemTheme, themeMode]);
   
   // Determine active theme
   const activeTheme: Theme = 
