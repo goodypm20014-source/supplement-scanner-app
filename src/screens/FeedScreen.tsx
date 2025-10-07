@@ -46,6 +46,8 @@ export default function FeedScreen() {
   const [newPostImage, setNewPostImage] = useState<string | null>(null);
   const [exifValidationResult, setExifValidationResult] = useState<ExifValidationResult | null>(null);
   const [isValidatingImage, setIsValidatingImage] = useState(false);
+  const [showSpamFilterModal, setShowSpamFilterModal] = useState(false);
+  const [spamFilterMessage, setSpamFilterMessage] = useState("");
   const [isLoadingFeed, setIsLoadingFeed] = useState(false);
   const [feedError, setFeedError] = useState<string | null>(null);
   const [apiMode, setApiMode] = useState<'checking' | 'online' | 'offline'>('checking');
@@ -254,18 +256,9 @@ export default function FeedScreen() {
           );
         }
       } else {
-        // Image rejected
-        Alert.alert(
-          validation.result.verdict === 'SUSPICIOUS' ? '⚠️ Съмнителна снимка' : '❌ Невалидна снимка',
-          validation.message,
-          [
-            { text: 'Отказ', style: 'cancel' },
-            {
-              text: 'Направи нова снимка',
-              onPress: () => handleTakePhotoForReview(),
-            },
-          ]
-        );
+        // Image rejected - show custom modal
+        setSpamFilterMessage(validation.message);
+        setShowSpamFilterModal(true);
       }
     } catch (error: any) {
       setIsValidatingImage(false);
@@ -303,15 +296,21 @@ export default function FeedScreen() {
 
       logExifValidation(user.id, validation.result, 'review');
 
-      // Camera photos should always pass (unless EXIF is stripped)
-      setNewPostImage(imageUri);
-      
-      if (validation.result.trustScore < 100 && user.tier !== 'premium') {
-        Alert.alert(
-          '✅ Снимка добавена',
-          `Trust Score: ${validation.result.trustScore}%`,
-          [{ text: 'OK' }]
-        );
+      if (validation.allowed) {
+        // Camera photos should always pass (unless EXIF is stripped or location wrong)
+        setNewPostImage(imageUri);
+        
+        if (validation.result.trustScore < 100 && user.tier !== 'premium') {
+          Alert.alert(
+            '✅ Снимка добавена',
+            `Trust Score: ${validation.result.trustScore}%`,
+            [{ text: 'OK' }]
+          );
+        }
+      } else {
+        // Even camera photo rejected (probably location issue)
+        setSpamFilterMessage(validation.message);
+        setShowSpamFilterModal(true);
       }
     } catch (error: any) {
       setIsValidatingImage(false);
@@ -1654,6 +1653,43 @@ export default function FeedScreen() {
                 <Ionicons name="download-outline" size={28} color="white" />
               </Pressable>
             </View>
+          </View>
+        </View>
+      </Modal>
+
+      {/* Spam Filter Rejection Modal */}
+      <Modal
+        visible={showSpamFilterModal}
+        animationType="fade"
+        transparent={true}
+        onRequestClose={() => setShowSpamFilterModal(false)}
+      >
+        <View className="flex-1 bg-black/50 items-center justify-center px-6">
+          <View className="bg-white rounded-3xl p-6 w-full max-w-sm">
+            {/* Icon */}
+            <View className="items-center mb-4">
+              <View className="w-20 h-20 bg-orange-100 rounded-full items-center justify-center">
+                <Ionicons name="shield-checkmark" size={40} color="#f97316" />
+              </View>
+            </View>
+
+            {/* Message */}
+            <Text className="text-xl font-bold text-center text-gray-900 mb-3">
+              Анти-спам филтър
+            </Text>
+            <Text className="text-base text-center text-gray-600 mb-6 leading-6">
+              {spamFilterMessage}
+            </Text>
+
+            {/* OK Button */}
+            <Pressable
+              onPress={() => setShowSpamFilterModal(false)}
+              className="bg-blue-500 py-4 rounded-full"
+            >
+              <Text className="text-white font-bold text-center text-lg">
+                Разбрах
+              </Text>
+            </Pressable>
           </View>
         </View>
       </Modal>

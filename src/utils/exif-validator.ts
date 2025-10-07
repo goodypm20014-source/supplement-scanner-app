@@ -22,12 +22,35 @@ export const EXIF_CONFIG = {
   // Require GPS data for reviews with rating
   REQUIRE_GPS_FOR_RATINGS: false,
   
+  // Require location to be in Bulgaria
+  REQUIRE_BULGARIA_LOCATION: true,
+  
   // Trust score thresholds
   TRUST_SCORE_MINIMUM: 60, // 0-100
   
   // Bypass EXIF check for these tiers
   BYPASS_TIERS: ['premium'] as const,
 };
+
+// Bulgaria GPS boundaries (approximate)
+const BULGARIA_BOUNDS = {
+  minLat: 41.2,   // South border
+  maxLat: 44.2,   // North border
+  minLng: 22.3,   // West border
+  maxLng: 28.6,   // East border
+};
+
+/**
+ * Check if GPS coordinates are within Bulgaria
+ */
+export function isLocationInBulgaria(lat: number, lng: number): boolean {
+  return (
+    lat >= BULGARIA_BOUNDS.minLat &&
+    lat <= BULGARIA_BOUNDS.maxLat &&
+    lng >= BULGARIA_BOUNDS.minLng &&
+    lng <= BULGARIA_BOUNDS.maxLng
+  );
+}
 
 export interface ExifData {
   // Device info
@@ -174,8 +197,25 @@ export function validateExifData(
 
   // Check 3: GPS data (20 points)
   if (exifData.gpsLatitude && exifData.gpsLongitude) {
+    // Check if location is in Bulgaria
+    const inBulgaria = isLocationInBulgaria(exifData.gpsLatitude, exifData.gpsLongitude);
+    
+    if (EXIF_CONFIG.REQUIRE_BULGARIA_LOCATION && !inBulgaria) {
+      // Location outside Bulgaria - REJECT
+      result.errors.push('❌ Невалидна локация');
+      result.verdict = 'REJECTED';
+      result.reason = 'LOCATION_OUTSIDE_BULGARIA';
+      result.trustScore = 0;
+      return result; // Early return - hard rejection
+    }
+    
+    // Location is in Bulgaria or check is disabled
     score += 20;
-    result.warnings.push('✅ GPS данни налични');
+    if (inBulgaria) {
+      result.warnings.push('✅ GPS локация: България');
+    } else {
+      result.warnings.push('✅ GPS данни налични');
+    }
   } else if (EXIF_CONFIG.REQUIRE_GPS_FOR_RATINGS) {
     result.warnings.push('⚠️ Няма GPS данни');
   }
@@ -228,19 +268,13 @@ export async function validateImageForReview(
       return { allowed: true, message, result };
       
     case 'SUSPICIOUS':
-      message = `⚠️ Съмнителна снимка (Trust: ${result.trustScore}%)`;
-      if (result.errors.length > 0) {
-        message += '\n\n' + result.errors.join('\n');
-      }
-      message += '\n\n💡 Препоръчваме да използвате актуална снимка от вашия телефон.';
+      // Generic message - don't reveal specific reason
+      message = 'Анти спам филтъра не хареса това изображение. Не се сърдете, той е тук за да ви предпази от лъжлива информация.';
       return { allowed: false, message, result };
       
     case 'REJECTED':
-      message = '❌ Снимката не може да бъде използвана';
-      if (result.errors.length > 0) {
-        message += '\n\n' + result.errors.join('\n');
-      }
-      message += '\n\n💡 Моля направете нова снимка на продукта с камерата си.';
+      // Generic message - don't reveal specific reason
+      message = 'Анти спам филтъра не хареса това изображение. Не се сърдете, той е тук за да ви предпази от лъжлива информация.';
       return { allowed: false, message, result };
   }
 }
