@@ -14,6 +14,7 @@ import ApiStatusBanner from "../components/ApiStatusBanner";
 import { validateImageForReview, logExifValidation, ExifValidationResult } from "../utils/exif-validator";
 import { moderateImage, logImageModeration, ImageModerationResult } from "../api/image-moderation";
 import { useTheme } from "../utils/ThemeContext";
+import { ThemedText } from "../components/ThemedText";
 
 export default function FeedScreen() {
   const { colors, theme } = useTheme();
@@ -1057,11 +1058,14 @@ export default function FeedScreen() {
       {/* Post Detail Modal */}
       {selectedPost && showPostDetailModal && (
         <Modal visible={showPostDetailModal} animationType="slide">
-          <View className="flex-1 bg-white">
+          <View className="flex-1" style={{ backgroundColor: colors.background }}>
             {/* Header */}
-            <SafeAreaView edges={["top"]} className="bg-white">
-              <View className="px-4 py-3 border-b border-gray-200 flex-row items-center justify-between">
+            <SafeAreaView edges={["top"]} style={{ backgroundColor: colors.background }}>
+              <View className="px-4 py-3 flex-row items-center justify-between" style={{ borderBottomWidth: 1, borderBottomColor: colors.border }}>
                 <Pressable onPress={() => {
+                  if (hapticsEnabled) {
+                    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                  }
                   setShowPostDetailModal(false);
                   setSelectedPost(null);
                   setCommentText("");
@@ -1069,27 +1073,27 @@ export default function FeedScreen() {
                 }}>
                   <Ionicons name="arrow-back" size={28} color={colors.text} />
                 </Pressable>
-                <Text className="text-lg font-semibold">Публикация</Text>
+                <ThemedText className="text-lg font-semibold">Публикация</ThemedText>
                 <View style={{ width: 28 }} />
               </View>
             </SafeAreaView>
 
             <ScrollView ref={commentsScrollRef} className="flex-1">
               {/* Post Content */}
-              <View className="p-4 border-b border-gray-200">
+              <View className="p-4" style={{ borderBottomWidth: 1, borderBottomColor: colors.border }}>
                 {/* User info */}
                 <View className="flex-row items-center mb-3">
                   <View className="w-12 h-12 bg-blue-500 rounded-full items-center justify-center mr-3">
                     <Text className="text-white font-bold text-lg">{selectedPost.userName[0]}</Text>
                   </View>
                   <View className="flex-1">
-                    <Text className="font-semibold text-base">{selectedPost.userName}</Text>
-                    <Text className="text-xs text-gray-500">{formatTimestamp(selectedPost.timestamp)}</Text>
+                    <ThemedText className="font-semibold text-base">{selectedPost.userName}</ThemedText>
+                    <ThemedText className="text-xs" style={{ color: colors.textSecondary }}>{formatTimestamp(selectedPost.timestamp)}</ThemedText>
                   </View>
                   {selectedPost.type === "supplement" && selectedPost.rating && (
                     <View className="flex-row items-center">
                       <Ionicons name="star" size={18} color="#f59e0b" />
-                      <Text className="ml-1 font-semibold text-base">{selectedPost.rating}</Text>
+                      <ThemedText className="ml-1 font-semibold text-base">{selectedPost.rating}</ThemedText>
                     </View>
                   )}
                 </View>
@@ -1110,16 +1114,26 @@ export default function FeedScreen() {
                         size={18}
                         color={SUPPLEMENT_CATEGORIES.find((c) => c.id === selectedPost.category)?.color}
                       />
-                      <Text className="font-bold text-lg ml-2">{selectedPost.supplementName}</Text>
+                      <Text 
+                        className="font-bold text-lg ml-2"
+                        style={{ color: SUPPLEMENT_CATEGORIES.find((c) => c.id === selectedPost.category)?.color }}
+                      >
+                        {selectedPost.supplementName}
+                      </Text>
                     </View>
                     {selectedPost.brand && (
-                      <Text className="text-sm text-gray-700">{selectedPost.brand}</Text>
+                      <Text 
+                        className="text-sm"
+                        style={{ color: SUPPLEMENT_CATEGORIES.find((c) => c.id === selectedPost.category)?.color }}
+                      >
+                        {selectedPost.brand}
+                      </Text>
                     )}
                   </View>
                 )}
 
                 {/* Post content */}
-                <Text className="text-base leading-6 mb-3">{selectedPost.content}</Text>
+                <ThemedText className="text-base leading-6 mb-3">{selectedPost.content}</ThemedText>
 
                 {/* Action buttons for own post */}
                 {selectedPost.userId === user.id && (
