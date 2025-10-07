@@ -1060,21 +1060,25 @@ export default function FeedScreen() {
         <Modal visible={showPostDetailModal} animationType="slide">
           <View className="flex-1" style={{ backgroundColor: colors.background }}>
             {/* Header */}
-            <SafeAreaView edges={["top"]} style={{ backgroundColor: colors.background }}>
-              <View className="px-4 py-3 flex-row items-center justify-between" style={{ borderBottomWidth: 1, borderBottomColor: colors.border }}>
-                <Pressable onPress={() => {
-                  if (hapticsEnabled) {
-                    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                  }
-                  setShowPostDetailModal(false);
-                  setSelectedPost(null);
-                  setCommentText("");
-                  setCommentImage(null);
-                }}>
-                  <Ionicons name="arrow-back" size={28} color={colors.text} />
+            <SafeAreaView edges={["top", "bottom"]} style={{ backgroundColor: colors.background }}>
+              <View className="px-4 py-4 flex-row items-center justify-between" style={{ borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.background }}>
+                <Pressable 
+                  onPress={() => {
+                    if (hapticsEnabled) {
+                      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                    }
+                    setShowPostDetailModal(false);
+                    setSelectedPost(null);
+                    setCommentText("");
+                    setCommentImage(null);
+                  }}
+                  className="p-2"
+                  hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                >
+                  <Ionicons name="arrow-back" size={26} color={colors.text} />
                 </Pressable>
                 <ThemedText className="text-lg font-semibold">Публикация</ThemedText>
-                <View style={{ width: 28 }} />
+                <View style={{ width: 44 }} />
               </View>
             </SafeAreaView>
 
