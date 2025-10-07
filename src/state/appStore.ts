@@ -968,6 +968,7 @@ export const useAppStore = create<AppState>()(
             badges: mockBadges,
           },
           stacks: [...state.stacks, ...mockStacks],
+          activeStackId: mockStacks[0].id, // Set first mock stack as active
           favorites: [...state.favorites, ...mockFavorites],
           friends: [...state.friends, ...mockFriends],
           messages: [...state.messages, ...mockMessages],
