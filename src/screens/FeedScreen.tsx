@@ -881,7 +881,9 @@ export default function FeedScreen() {
                           <Text 
                             className="font-bold text-lg ml-2"
                             style={{ 
-                              color: isGuest ? `rgba(0, 0, 0, ${textOpacity})` : colors.text
+                              color: isGuest 
+                                ? `rgba(0, 0, 0, ${textOpacity})` 
+                                : SUPPLEMENT_CATEGORIES.find((c) => c.id === post.category)?.color || "#000"
                             }}
                           >
                             {post.supplementName}
@@ -891,7 +893,9 @@ export default function FeedScreen() {
                           <Text 
                             className="text-sm"
                             style={{ 
-                              color: isGuest ? `rgba(75, 85, 99, ${textOpacity})` : "#4b5563"
+                              color: isGuest 
+                                ? `rgba(75, 85, 99, ${textOpacity})` 
+                                : (SUPPLEMENT_CATEGORIES.find((c) => c.id === post.category)?.color || "#374151")
                             }}
                           >
                             {post.brand}
