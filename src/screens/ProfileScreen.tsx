@@ -15,6 +15,7 @@ export default function ProfileScreen() {
   const subscribeToPremium = useAppStore((s) => s.subscribeToPremium);
   const registerUser = useAppStore((s) => s.registerUser);
   const addMockData = useAppStore((s) => s.addMockData);
+  const clearAllFeedPosts = useAppStore((s) => s.clearAllFeedPosts);
   const setUserTier = useAppStore((s) => s.setUserTier);
   const removeFriend = useAppStore((s) => s.removeFriend);
   const acceptFriendRequest = useAppStore((s) => s.acceptFriendRequest);
@@ -402,6 +403,15 @@ export default function ProfileScreen() {
             >
               <Text className="text-white font-semibold text-center">
                 Add Mock Data (Stacks, Badges, Favorites)
+              </Text>
+            </Pressable>
+
+            <Pressable
+              onPress={clearAllFeedPosts}
+              className="bg-red-500 py-3 rounded-lg mt-2"
+            >
+              <Text className="text-white font-semibold text-center">
+                Изтрий всички публикации в Feed
               </Text>
             </Pressable>
           </View>
