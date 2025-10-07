@@ -5,9 +5,9 @@ const compression = require('compression');
 const rateLimit = require('express-rate-limit');
 require('dotenv').config();
 
-const sequelize = require('./config/database');
-const postRoutes = require('./routes/posts');
-const authRoutes = require('./routes/auth');
+const sequelize = require('../config/database');
+const postRoutes = require('../routes/posts');
+const authRoutes = require('../routes/auth');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
