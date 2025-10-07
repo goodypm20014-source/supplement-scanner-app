@@ -76,16 +76,23 @@ export default function SettingsScreen() {
                 }`}
               >
                 <Ionicons
-                  name="phone-portrait"
+                  name="bulb"
                   size={24}
                   color={settings.themeMode === "auto" ? "#3b82f6" : "#666"}
                 />
                 <Text
-                  className={`text-sm mt-1 ${
+                  className={`text-sm mt-1 text-center ${
                     settings.themeMode === "auto" ? "text-blue-600 font-semibold" : "text-gray-600"
                   }`}
                 >
                   Автоматично
+                </Text>
+                <Text
+                  className={`text-xs mt-0.5 text-center ${
+                    settings.themeMode === "auto" ? "text-blue-500" : "text-gray-400"
+                  }`}
+                >
+                  (според осветеност)
                 </Text>
               </Pressable>
 
