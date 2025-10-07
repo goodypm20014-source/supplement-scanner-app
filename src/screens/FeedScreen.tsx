@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from "react";
+import React, { useState, useMemo, useEffect, useRef } from "react";
 import { View, Text, ScrollView, Pressable, Modal, TextInput, KeyboardAvoidingView, Platform, ActivityIndicator } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
@@ -41,6 +41,9 @@ export default function FeedScreen() {
   const [isLoadingFeed, setIsLoadingFeed] = useState(false);
   const [feedError, setFeedError] = useState<string | null>(null);
   const [apiMode, setApiMode] = useState<'checking' | 'online' | 'offline'>('checking');
+  
+  // Ref for auto-scroll to bottom after comment
+  const commentsScrollRef = useRef<ScrollView>(null);
 
   // Load feed from API on mount
   useEffect(() => {
@@ -765,7 +768,7 @@ export default function FeedScreen() {
               <View style={{ width: 28 }} />
             </View>
 
-            <ScrollView className="flex-1">
+            <ScrollView ref={commentsScrollRef} className="flex-1">
               {/* Post Content */}
               <View className="p-4 border-b border-gray-200">
                 {/* User info */}
@@ -979,6 +982,11 @@ export default function FeedScreen() {
                         
                         setCommentText("");
                         setCommentImage(null);
+                        
+                        // Auto-scroll to bottom to show new comment
+                        setTimeout(() => {
+                          commentsScrollRef.current?.scrollToEnd({ animated: true });
+                        }, 100);
 
                         // If online, sync with backend
                         if (apiMode === 'online') {
