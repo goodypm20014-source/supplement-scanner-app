@@ -1,12 +1,13 @@
 import React, { useState, useEffect } from "react";
 import { useTheme } from "../utils/ThemeContext";
-import { View, Text, ScrollView, Pressable, Switch, Platform } from "react-native";
+import { View, Text, ScrollView, Pressable, Switch } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import { useAppStore } from "../state/appStore";
 import { useNavigation } from "@react-navigation/native";
 import * as Notifications from "expo-notifications";
+import { ThemedText } from "../components/ThemedText";
 
 // Configure notifications
 Notifications.setNotificationHandler({
@@ -31,10 +32,12 @@ interface Reminder {
 const DAYS_BG = ["Нд", "Пн", "Вт", "Ср", "Чт", "Пт", "Сб"];
 
 export default function RemindersScreen() {
+  const { colors } = useTheme();
   const navigation = useNavigation();
   const user = useAppStore((s) => s.user);
   const stacks = useAppStore((s) => s.stacks);
   const activeStackId = useAppStore((s) => s.activeStackId);
+  const hapticsEnabled = useAppStore((s) => s.settings.hapticsEnabled);
   const [reminders, setReminders] = useState<Reminder[]>([]);
 
   useEffect(() => {
@@ -112,7 +115,9 @@ export default function RemindersScreen() {
   };
 
   const toggleReminder = async (reminderId: string) => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    if (hapticsEnabled) {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    }
     setReminders((prev) =>
       prev.map((r) => {
         if (r.id === reminderId) {
@@ -146,19 +151,19 @@ export default function RemindersScreen() {
 
   if (user.tier === "guest") {
     return (
-      <SafeAreaView className="flex-1 bg-white" edges={["bottom"]}>
-        <View className="px-4 py-3 border-b border-gray-200 bg-white" style={{ paddingTop: 50, height: 60 }} />
+      <SafeAreaView className="flex-1" style={{ backgroundColor: colors.background }} edges={["bottom"]}>
+        <View className="px-4 py-3" style={{ paddingTop: 50, height: 60, borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.background }} />
 
         <View className="flex-1 items-center justify-center px-8">
           <View className="bg-amber-100 w-24 h-24 rounded-full items-center justify-center mb-6">
             <Ionicons name="notifications" size={48} color="#f59e0b" />
           </View>
-          <Text className="text-3xl font-bold text-center mb-3">
+          <ThemedText className="text-3xl font-bold text-center mb-3">
             Напомняния
-          </Text>
-          <Text className="text-center text-gray-600 text-base leading-6 mb-8">
+          </ThemedText>
+          <ThemedText className="text-center text-base leading-6 mb-8" style={{ color: colors.textSecondary }}>
             Регистрирайте се безплатно за да получавате напомняния за прием на добавки
-          </Text>
+          </ThemedText>
           <Pressable className="bg-amber-500 px-10 py-4 rounded-xl">
             <Text className="text-white font-bold text-lg">
               Регистрирайте се безплатно
@@ -170,22 +175,24 @@ export default function RemindersScreen() {
   }
 
   return (
-    <SafeAreaView className="flex-1 bg-white" edges={["bottom"]}>
-      <View className="px-4 py-3 border-b border-gray-200 bg-white" style={{ paddingTop: 50, height: 60 }} />
+    <SafeAreaView className="flex-1" style={{ backgroundColor: colors.background }} edges={["bottom"]}>
+      <View className="px-4 py-3" style={{ paddingTop: 50, height: 60, borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.background }} />
 
       <ScrollView className="flex-1">
         {!activeStackId ? (
           <View className="flex-1 items-center justify-center px-8 py-16">
-            <Ionicons name="star-outline" size={64} color="#ccc" />
-            <Text className="text-gray-400 text-lg mt-4 text-center">
+            <Ionicons name="star-outline" size={64} color={colors.border} />
+            <ThemedText className="text-lg mt-4 text-center" style={{ color: colors.textTertiary }}>
               Няма активен stack
-            </Text>
-            <Text className="text-gray-400 text-sm mt-2 text-center mb-6">
+            </ThemedText>
+            <ThemedText className="text-sm mt-2 text-center mb-6" style={{ color: colors.textTertiary }}>
               Задайте активен stack от екрана Стакове, за да виждате напомняния тук
-            </Text>
+            </ThemedText>
             <Pressable
               onPress={() => {
-                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+                if (hapticsEnabled) {
+                  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+                }
                 (navigation as any).navigate("Stacks");
               }}
               className="bg-amber-500 px-8 py-3 rounded-lg"
@@ -195,53 +202,54 @@ export default function RemindersScreen() {
           </View>
         ) : reminders.length === 0 ? (
           <View className="flex-1 items-center justify-center px-8 py-16">
-            <Ionicons name="alarm-outline" size={64} color="#ccc" />
-            <Text className="text-gray-400 text-lg mt-4 text-center">
+            <Ionicons name="alarm-outline" size={64} color={colors.border} />
+            <ThemedText className="text-lg mt-4 text-center" style={{ color: colors.textTertiary }}>
               Няма настроени напомняния
-            </Text>
-            <Text className="text-gray-400 text-sm mt-2 text-center">
+            </ThemedText>
+            <ThemedText className="text-sm mt-2 text-center" style={{ color: colors.textTertiary }}>
               Добавете напомняния към активния си stack
-            </Text>
+            </ThemedText>
           </View>
         ) : (
           <View className="px-4 py-4">
             <View className="flex-row items-center mb-4">
-              <Ionicons name="alarm" size={24} color="#f59e0b" />
-              <Text className="text-lg font-bold ml-2">
+              <Ionicons name="alarm" size={24} color={colors.primary} />
+              <ThemedText className="text-lg font-bold ml-2">
                 Активни напомняния ({reminders.filter((r) => r.enabled).length})
-              </Text>
+              </ThemedText>
             </View>
 
             {reminders.map((reminder) => (
               <View
                 key={reminder.id}
-                className="bg-white border border-gray-200 rounded-xl p-4 mb-3"
+                className="rounded-xl p-4 mb-3"
+                style={{ backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border }}
               >
                 <View className="flex-row items-start justify-between mb-3">
                   <View className="flex-1">
-                    <Text className="font-bold text-lg mb-1">
+                    <ThemedText className="font-bold text-lg mb-1">
                       {reminder.supplementName}
-                    </Text>
+                    </ThemedText>
                     <View className="flex-row items-center">
-                      <Ionicons name="layers-outline" size={14} color="#666" />
-                      <Text className="text-sm text-gray-600 ml-1">
+                      <Ionicons name="layers-outline" size={14} color={colors.textSecondary} />
+                      <ThemedText className="text-sm ml-1" style={{ color: colors.textSecondary }}>
                         {reminder.stackName}
-                      </Text>
+                      </ThemedText>
                     </View>
                   </View>
                   <Switch
                     value={reminder.enabled}
                     onValueChange={() => toggleReminder(reminder.id)}
-                    trackColor={{ false: "#d1d5db", true: "#f59e0b" }}
-                    thumbColor={reminder.enabled ? "#fff" : "#f3f4f6"}
+                    trackColor={{ false: colors.border, true: colors.primary }}
+                    thumbColor={reminder.enabled ? "#fff" : colors.surface}
                   />
                 </View>
 
                 <View className="flex-row items-center mb-2">
-                  <Ionicons name="time-outline" size={20} color="#3b82f6" />
-                  <Text className="text-base font-semibold ml-2">
+                  <Ionicons name="time-outline" size={20} color={colors.info} />
+                  <ThemedText className="text-base font-semibold ml-2">
                     {reminder.time}
-                  </Text>
+                  </ThemedText>
                 </View>
 
                 <View className="flex-row items-center flex-wrap">

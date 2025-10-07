@@ -5,12 +5,16 @@ import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import { useAppStore, Stack } from "../state/appStore";
 import { useNavigation } from "@react-navigation/native";
+import { useTheme } from "../utils/ThemeContext";
+import { ThemedText } from "../components/ThemedText";
 
 export default function PublicStacksFeedScreen() {
+  const { colors } = useTheme();
   const navigation = useNavigation();
   const user = useAppStore((s) => s.user);
   const stacks = useAppStore((s) => s.stacks);
   const isFollowingUser = useAppStore((s) => s.isFollowingUser);
+  const hapticsEnabled = useAppStore((s) => s.settings.hapticsEnabled);
 
   const [filter, setFilter] = useState<"all" | "following" | "popular">("all");
 
@@ -34,7 +38,9 @@ export default function PublicStacksFeedScreen() {
   });
 
   const handleStackPress = (stackId: string) => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    if (hapticsEnabled) {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    }
     (navigation as any).navigate("StackDetail", { stackId });
   };
 
@@ -45,7 +51,8 @@ export default function PublicStacksFeedScreen() {
       <Pressable
         key={stack.id}
         onPress={() => handleStackPress(stack.id)}
-        className="bg-white rounded-xl p-4 mb-3 border border-gray-200"
+        className="rounded-xl p-4 mb-3"
+        style={{ backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border }}
       >
         {/* Creator info */}
         <View className="flex-row items-center mb-3">
@@ -53,10 +60,10 @@ export default function PublicStacksFeedScreen() {
             <Text className="text-white font-bold">{stack.createdByName[0]}</Text>
           </View>
           <View className="flex-1">
-            <Text className="font-semibold">{stack.createdByName}</Text>
-            <Text className="text-xs text-gray-500">
+            <ThemedText className="font-semibold">{stack.createdByName}</ThemedText>
+            <ThemedText className="text-xs" style={{ color: colors.textSecondary }}>
               {new Date(stack.createdAt).toLocaleDateString("bg-BG")}
-            </Text>
+            </ThemedText>
           </View>
           {isOwnStack && (
             <View className="bg-blue-100 px-2 py-1 rounded">
@@ -67,11 +74,11 @@ export default function PublicStacksFeedScreen() {
 
         {/* Stack info */}
         <View className="mb-3">
-          <Text className="text-lg font-bold mb-1">{stack.name}</Text>
+          <ThemedText className="text-lg font-bold mb-1">{stack.name}</ThemedText>
           {stack.description && (
-            <Text className="text-gray-600 text-sm leading-5" numberOfLines={2}>
+            <ThemedText className="text-sm leading-5" style={{ color: colors.textSecondary }} numberOfLines={2}>
               {stack.description}
-            </Text>
+            </ThemedText>
           )}
         </View>
 
@@ -87,45 +94,45 @@ export default function PublicStacksFeedScreen() {
                   : "bg-red-500"
               }`}
             />
-            <Text className="text-sm text-gray-600">
+            <ThemedText className="text-sm" style={{ color: colors.textSecondary }}>
               AI съвместимост: {stack.aiAnalysis.compatibility}%
-            </Text>
+            </ThemedText>
           </View>
         )}
 
         {/* Supplements preview */}
         <View className="flex-row flex-wrap mb-3">
           {stack.supplements.slice(0, 3).map((supp, idx) => (
-            <View key={idx} className="bg-gray-100 px-2 py-1 rounded mr-2 mb-1">
-              <Text className="text-xs">{supp}</Text>
+            <View key={idx} className="px-2 py-1 rounded mr-2 mb-1" style={{ backgroundColor: colors.surface }}>
+              <ThemedText className="text-xs">{supp}</ThemedText>
             </View>
           ))}
           {stack.supplements.length > 3 && (
-            <View className="bg-gray-100 px-2 py-1 rounded">
-              <Text className="text-xs">+{stack.supplements.length - 3}</Text>
+            <View className="px-2 py-1 rounded" style={{ backgroundColor: colors.surface }}>
+              <ThemedText className="text-xs">+{stack.supplements.length - 3}</ThemedText>
             </View>
           )}
         </View>
 
         {/* Social stats */}
-        <View className="flex-row items-center pt-3 border-t border-gray-100">
+        <View className="flex-row items-center pt-3" style={{ borderTopWidth: 1, borderTopColor: colors.divider }}>
           <View className="flex-row items-center mr-5">
-            <Ionicons name="heart" size={18} color="#ef4444" />
-            <Text className="text-sm text-gray-700 ml-1 font-semibold">
+            <Ionicons name="heart" size={18} color={colors.like} />
+            <ThemedText className="text-sm ml-1 font-semibold">
               {stack.likes?.length || 0}
-            </Text>
+            </ThemedText>
           </View>
           <View className="flex-row items-center mr-5">
-            <Ionicons name="chatbubble" size={16} color="#666" />
-            <Text className="text-sm text-gray-700 ml-1 font-semibold">
+            <Ionicons name="chatbubble" size={16} color={colors.comment} />
+            <ThemedText className="text-sm ml-1 font-semibold">
               {stack.comments?.length || 0}
-            </Text>
+            </ThemedText>
           </View>
           <View className="flex-row items-center">
-            <Ionicons name="eye" size={18} color="#666" />
-            <Text className="text-sm text-gray-700 ml-1 font-semibold">
-              {stack.followers?.length || 0} следят
-            </Text>
+            <Ionicons name="eye" size={18} color={colors.textSecondary} />
+            <ThemedText className="text-sm ml-1 font-semibold">
+              {stack.followers?.length || 0} следват
+            </ThemedText>
           </View>
         </View>
       </Pressable>
@@ -133,18 +140,20 @@ export default function PublicStacksFeedScreen() {
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-white" edges={["top"]}>
+    <SafeAreaView className="flex-1" style={{ backgroundColor: colors.background }} edges={["top"]}>
       {/* Header */}
-      <View className="px-4 py-3 border-b border-gray-200">
+      <View className="px-4 py-3" style={{ borderBottomWidth: 1, borderBottomColor: colors.border }}>
         <View className="flex-row items-center justify-between mb-4">
-          <Text className="text-2xl font-bold">Открий Стакове</Text>
+          <ThemedText className="text-2xl font-bold">Открий Стакове</ThemedText>
           <Pressable
             onPress={() => {
-              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+              if (hapticsEnabled) {
+                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+              }
               navigation.goBack();
             }}
           >
-            <Ionicons name="close" size={28} color="#666" />
+            <Ionicons name="close" size={28} color={colors.textSecondary} />
           </Pressable>
         </View>
 
@@ -152,54 +161,54 @@ export default function PublicStacksFeedScreen() {
         <View className="flex-row">
           <Pressable
             onPress={() => {
-              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+              if (hapticsEnabled) {
+                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+              }
               setFilter("all");
             }}
-            className={`flex-1 py-2 border-b-2 ${
-              filter === "all" ? "border-amber-500" : "border-transparent"
-            }`}
+            className="flex-1 py-2"
+            style={{ borderBottomWidth: 2, borderBottomColor: filter === "all" ? colors.primary : "transparent" }}
           >
-            <Text
-              className={`text-center font-semibold ${
-                filter === "all" ? "text-amber-500" : "text-gray-500"
-              }`}
+            <ThemedText
+              className="text-center font-semibold"
+              style={{ color: filter === "all" ? colors.primary : colors.textSecondary }}
             >
               Всички
-            </Text>
+            </ThemedText>
           </Pressable>
           <Pressable
             onPress={() => {
-              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+              if (hapticsEnabled) {
+                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+              }
               setFilter("following");
             }}
-            className={`flex-1 py-2 border-b-2 ${
-              filter === "following" ? "border-amber-500" : "border-transparent"
-            }`}
+            className="flex-1 py-2"
+            style={{ borderBottomWidth: 2, borderBottomColor: filter === "following" ? colors.primary : "transparent" }}
           >
-            <Text
-              className={`text-center font-semibold ${
-                filter === "following" ? "text-amber-500" : "text-gray-500"
-              }`}
+            <ThemedText
+              className="text-center font-semibold"
+              style={{ color: filter === "following" ? colors.primary : colors.textSecondary }}
             >
               Следвани
-            </Text>
+            </ThemedText>
           </Pressable>
           <Pressable
             onPress={() => {
-              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+              if (hapticsEnabled) {
+                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+              }
               setFilter("popular");
             }}
-            className={`flex-1 py-2 border-b-2 ${
-              filter === "popular" ? "border-amber-500" : "border-transparent"
-            }`}
+            className="flex-1 py-2"
+            style={{ borderBottomWidth: 2, borderBottomColor: filter === "popular" ? colors.primary : "transparent" }}
           >
-            <Text
-              className={`text-center font-semibold ${
-                filter === "popular" ? "text-amber-500" : "text-gray-500"
-              }`}
+            <ThemedText
+              className="text-center font-semibold"
+              style={{ color: filter === "popular" ? colors.primary : colors.textSecondary }}
             >
               Популярни
-            </Text>
+            </ThemedText>
           </Pressable>
         </View>
       </View>
@@ -207,17 +216,17 @@ export default function PublicStacksFeedScreen() {
       {/* Content */}
       {sortedStacks.length === 0 ? (
         <View className="flex-1 items-center justify-center px-8">
-          <Ionicons name="layers-outline" size={64} color="#ccc" />
-          <Text className="text-gray-400 text-lg mt-4 text-center">
+          <Ionicons name="layers-outline" size={64} color={colors.border} />
+          <ThemedText className="text-lg mt-4 text-center" style={{ color: colors.textTertiary }}>
             {filter === "following"
               ? "Все още не следвате никого"
               : "Няма публични стакове"}
-          </Text>
-          <Text className="text-gray-400 text-sm mt-2 text-center">
+          </ThemedText>
+          <ThemedText className="text-sm mt-2 text-center" style={{ color: colors.textTertiary }}>
             {filter === "following"
               ? "Открийте потребители и следвайте техните стакове"
               : "Бъдете първите, които споделят stack"}
-          </Text>
+          </ThemedText>
         </View>
       ) : (
         <ScrollView className="flex-1 p-4">

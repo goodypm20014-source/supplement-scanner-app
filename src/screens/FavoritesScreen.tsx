@@ -6,14 +6,17 @@ import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import { useAppStore } from "../state/appStore";
 import { useNavigation } from "@react-navigation/native";
+import { ThemedText } from "../components/ThemedText";
 
 export default function FavoritesScreen() {
+  const { colors } = useTheme();
   const navigation = useNavigation();
   const favorites = useAppStore((s) => s.favorites);
   const stacks = useAppStore((s) => s.stacks);
   const canAccessFavorites = useAppStore((s) => s.canAccessFavorites);
   const removeFavorite = useAppStore((s) => s.removeFavorite);
   const addSupplementToStack = useAppStore((s) => s.addSupplementToStack);
+  const hapticsEnabled = useAppStore((s) => s.settings.hapticsEnabled);
   const [selectedFavorite, setSelectedFavorite] = useState<any>(null);
   const [showStackModal, setShowStackModal] = useState(false);
 
@@ -21,19 +24,19 @@ export default function FavoritesScreen() {
 
   if (!hasAccess) {
     return (
-      <SafeAreaView className="flex-1 bg-white" edges={["bottom"]}>
-        <View className="px-4 py-3 border-b border-gray-200 bg-white" style={{ paddingTop: 50, height: 60 }} />
+      <SafeAreaView className="flex-1" style={{ backgroundColor: colors.background }} edges={["bottom"]}>
+        <View className="px-4 py-3" style={{ paddingTop: 50, height: 60, borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.background }} />
         
         <View className="flex-1 items-center justify-center px-8">
           <View className="bg-green-100 w-24 h-24 rounded-full items-center justify-center mb-6">
             <Ionicons name="heart" size={48} color="#22c55e" />
           </View>
-          <Text className="text-3xl font-bold text-center mb-3">
+          <ThemedText className="text-3xl font-bold text-center mb-3">
             Списък с любими
-          </Text>
-          <Text className="text-center text-gray-600 text-base leading-6 mb-8">
+          </ThemedText>
+          <ThemedText className="text-center text-base leading-6 mb-8" style={{ color: colors.textSecondary }}>
             Регистрирайте се безплатно за да запазвате любими съставки и да следите какво приемате
-          </Text>
+          </ThemedText>
           <Pressable className="bg-green-500 px-10 py-4 rounded-xl">
             <Text className="text-white font-bold text-lg">
               Регистрирайте се безплатно
@@ -45,18 +48,18 @@ export default function FavoritesScreen() {
   }
 
   return (
-    <SafeAreaView className="flex-1 bg-white" edges={["bottom"]}>
-      <View className="px-4 py-3 border-b border-gray-200 bg-white" style={{ paddingTop: 50, height: 60 }} />
+    <SafeAreaView className="flex-1" style={{ backgroundColor: colors.background }} edges={["bottom"]}>
+      <View className="px-4 py-3" style={{ paddingTop: 50, height: 60, borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.background }} />
 
       {favorites.length === 0 ? (
         <View className="flex-1 items-center justify-center px-8">
-          <Ionicons name="heart-outline" size={64} color="#ccc" />
-          <Text className="text-gray-400 text-lg mt-4 text-center">
+          <Ionicons name="heart-outline" size={64} color={colors.border} />
+          <ThemedText className="text-lg mt-4 text-center" style={{ color: colors.textTertiary }}>
             Все още нямате любими съставки
-          </Text>
-          <Text className="text-gray-400 text-sm mt-2 text-center">
+          </ThemedText>
+          <ThemedText className="text-sm mt-2 text-center" style={{ color: colors.textTertiary }}>
             Сканирайте продукти и добавяйте съставките към любими
-          </Text>
+          </ThemedText>
         </View>
       ) : (
         <ScrollView className="flex-1">
@@ -64,49 +67,56 @@ export default function FavoritesScreen() {
             <Pressable
               key={favorite.id}
               onPress={() => {
-                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                if (hapticsEnabled) {
+                  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                }
                 setSelectedFavorite(favorite);
               }}
-              className="px-4 py-4 border-b border-gray-200"
+              className="px-4 py-4"
+              style={{ borderBottomWidth: 1, borderBottomColor: colors.border }}
             >
               <View className="flex-row items-start justify-between mb-2">
                 <View className="flex-1">
-                  <Text className="text-lg font-semibold mb-1">{favorite.name}</Text>
-                  <Text className="text-sm text-gray-500">
+                  <ThemedText className="text-lg font-semibold mb-1">{favorite.name}</ThemedText>
+                  <ThemedText className="text-sm" style={{ color: colors.textSecondary }}>
                     Добавено: {new Date(favorite.addedAt).toLocaleDateString("bg-BG")}
-                  </Text>
+                  </ThemedText>
                 </View>
                 <Pressable
                   onPress={() => {
-                    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
+                    if (hapticsEnabled) {
+                      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
+                    }
                     removeFavorite(favorite.id);
                   }}
                   className="ml-4 w-10 h-10 items-center justify-center"
                 >
-                  <Ionicons name="trash-outline" size={24} color="#ef4444" />
+                  <Ionicons name="trash-outline" size={24} color={colors.error} />
                 </Pressable>
               </View>
               
               {favorite.analysis && (
-                <View className="mt-2 bg-gray-50 rounded-lg p-3">
+                <View className="mt-2 rounded-lg p-3" style={{ backgroundColor: colors.surface }}>
                   <View className="flex-row items-center mb-2">
                     <View className={`w-3 h-3 rounded-full mr-2 ${
                       favorite.analysis.overall_score >= 80 ? 'bg-green-500' :
                       favorite.analysis.overall_score >= 60 ? 'bg-yellow-500' : 'bg-red-500'
                     }`} />
-                    <Text className="font-semibold">
+                    <ThemedText className="font-semibold">
                       Оценка: {favorite.analysis.overall_score}/100
-                    </Text>
+                    </ThemedText>
                   </View>
-                  <Text className="text-sm text-gray-600" numberOfLines={2}>
+                  <ThemedText className="text-sm" style={{ color: colors.textSecondary }} numberOfLines={2}>
                     {favorite.analysis.summary}
-                  </Text>
+                  </ThemedText>
                 </View>
               )}
 
               <Pressable
                 onPress={() => {
-                  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+                  if (hapticsEnabled) {
+                    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+                  }
                   setSelectedFavorite(favorite);
                   setShowStackModal(true);
                 }}
@@ -123,30 +133,34 @@ export default function FavoritesScreen() {
       {/* Add to Stack Modal */}
       <Modal visible={showStackModal} transparent animationType="slide">
         <View className="flex-1 bg-black/50 justify-end">
-          <SafeAreaView edges={["top"]} className="bg-white rounded-t-3xl">
-            <View className="px-6 pt-6 pb-4 border-b border-gray-200">
+          <SafeAreaView edges={["top"]} style={{ backgroundColor: colors.card }} className="rounded-t-3xl">
+            <View className="px-6 pt-6 pb-4" style={{ borderBottomWidth: 1, borderBottomColor: colors.border }}>
               <View className="flex-row items-center justify-between">
-                <Text className="text-2xl font-bold">Избери Stack</Text>
+                <ThemedText className="text-2xl font-bold">Избери Stack</ThemedText>
                 <Pressable onPress={() => {
-                  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                  if (hapticsEnabled) {
+                    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                  }
                   setShowStackModal(false);
                 }}>
-                  <Ionicons name="close" size={28} color="#666" />
+                  <Ionicons name="close" size={28} color={colors.textSecondary} />
                 </Pressable>
               </View>
             </View>
           </SafeAreaView>
 
-          <View className="bg-white px-6 pb-8">
+          <View className="px-6 pb-8" style={{ backgroundColor: colors.card }}>
 
             <ScrollView style={{ maxHeight: 400 }}>
               {stacks.length === 0 ? (
                 <View className="items-center py-8">
-                  <Ionicons name="layers-outline" size={48} color="#ccc" />
-                  <Text className="text-gray-400 mt-4">Няма създадени stacks</Text>
+                  <Ionicons name="layers-outline" size={48} color={colors.border} />
+                  <ThemedText className="mt-4" style={{ color: colors.textTertiary }}>Няма създадени stacks</ThemedText>
                   <Pressable
                     onPress={() => {
-                      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+                      if (hapticsEnabled) {
+                        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+                      }
                       setShowStackModal(false);
                       (navigation as any).navigate("Stacks");
                     }}
@@ -160,19 +174,22 @@ export default function FavoritesScreen() {
                   <Pressable
                     key={stack.id}
                     onPress={() => {
-                      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+                      if (hapticsEnabled) {
+                        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+                      }
                       if (selectedFavorite) {
                         addSupplementToStack(stack.id, selectedFavorite.name);
                         setShowStackModal(false);
                         alert(`"${selectedFavorite.name}" добавен към "${stack.name}"!`);
                       }
                     }}
-                    className="border border-gray-200 rounded-xl p-4 mb-3"
+                    className="rounded-xl p-4 mb-3"
+                    style={{ borderWidth: 1, borderColor: colors.border }}
                   >
-                    <Text className="font-bold text-lg">{stack.name}</Text>
-                    <Text className="text-sm text-gray-600 mt-1">
+                    <ThemedText className="font-bold text-lg">{stack.name}</ThemedText>
+                    <ThemedText className="text-sm mt-1" style={{ color: colors.textSecondary }}>
                       {stack.supplements.length} съставки
-                    </Text>
+                    </ThemedText>
                   </Pressable>
                 ))
               )}

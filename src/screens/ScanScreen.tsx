@@ -8,15 +8,14 @@ import * as Haptics from "expo-haptics";
 import { useAppStore } from "../state/appStore";
 import { scanAndAnalyzeSupplement } from "../api/supplement-backend";
 import { useNavigation } from "@react-navigation/native";
-
 export default function ScanScreen() {
   const [facing, setFacing] = useState<CameraType>("back");
   const [permission, requestPermission] = useCameraPermissions();
   const [isProcessing, setIsProcessing] = useState(false);
   const cameraRef = useRef<CameraView>(null);
   
-  const user = useAppStore((s) => s.user);
   const addScan = useAppStore((s) => s.addScan);
+  const hapticsEnabled = useAppStore((s) => s.settings.hapticsEnabled);
   const navigation = useNavigation();
 
   if (!permission) {
@@ -36,7 +35,9 @@ export default function ScanScreen() {
         </Text>
         <Pressable
           onPress={() => {
-            Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+            if (hapticsEnabled) {
+              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+            }
             requestPermission();
           }}
           className="bg-blue-500 px-6 py-3 rounded-lg mt-6"
@@ -48,12 +49,16 @@ export default function ScanScreen() {
   }
 
   const toggleCameraFacing = () => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    if (hapticsEnabled) {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    }
     setFacing((current) => (current === "back" ? "front" : "back"));
   };
 
   const pickImageFromGallery = async () => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    if (hapticsEnabled) {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    }
     const result = await ImagePicker.launchImageLibraryAsync({
       mediaTypes: "images",
       allowsEditing: true,
@@ -69,7 +74,9 @@ export default function ScanScreen() {
     if (!cameraRef.current) return;
 
     try {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
+      if (hapticsEnabled) {
+        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
+      }
       const photo = await cameraRef.current.takePictureAsync();
 
       if (photo && photo.uri) {
