@@ -34,6 +34,9 @@ export default function FeedScreen() {
   const [selectedPost, setSelectedPost] = useState<FeedPost | null>(null);
   const [commentText, setCommentText] = useState("");
   const [commentImage, setCommentImage] = useState<string | null>(null);
+  const [replyingToComment, setReplyingToComment] = useState<FeedComment | null>(null);
+  const [showCommentOptionsModal, setShowCommentOptionsModal] = useState(false);
+  const [selectedComment, setSelectedComment] = useState<FeedComment | null>(null);
   const [fullscreenImage, setFullscreenImage] = useState<string | null>(null);
   const [imageZoom, setImageZoom] = useState(1);
   
@@ -1095,12 +1098,31 @@ export default function FeedScreen() {
                   </View>
                 ) : (
                   selectedPost.comments.map((comment) => (
-                    <View key={comment.id} className="mb-4">
+                    <Pressable 
+                      key={comment.id} 
+                      onPress={() => {
+                        setSelectedComment(comment);
+                        setShowCommentOptionsModal(true);
+                      }}
+                      className="mb-4"
+                    >
                       <View className="flex-row items-start">
                         <View className="w-10 h-10 bg-blue-500 rounded-full items-center justify-center mr-3">
                           <Text className="text-white font-bold">{comment.userName[0]}</Text>
                         </View>
                         <View className="flex-1">
+                          {/* Reply reference */}
+                          {comment.replyTo && (
+                            <View className="bg-gray-100 rounded-lg p-2 mb-2">
+                              <Text className="text-xs text-gray-600">
+                                Отговор на <Text className="font-semibold">{comment.replyTo.userName}</Text>
+                              </Text>
+                              <Text className="text-xs text-gray-500 mt-1" numberOfLines={2}>
+                                "{comment.replyTo.content}"
+                              </Text>
+                            </View>
+                          )}
+                          
                           <Text className="font-semibold">{comment.userName}</Text>
                           <Text className="text-gray-700 mt-1">{comment.content}</Text>
                           {comment.imageUri && (
@@ -1120,7 +1142,7 @@ export default function FeedScreen() {
                           </Text>
                         </View>
                       </View>
-                    </View>
+                    </Pressable>
                   ))
                 )}
               </View>
@@ -1132,6 +1154,23 @@ export default function FeedScreen() {
               keyboardVerticalOffset={0}
             >
               <View className="px-4 py-3 border-t border-gray-200 bg-white">
+                {/* Replying To indicator */}
+                {replyingToComment && (
+                  <View className="mb-2 bg-blue-50 rounded-lg p-3">
+                    <View className="flex-row items-center justify-between mb-1">
+                      <Text className="text-sm font-semibold text-blue-700">
+                        Отговаряте на {replyingToComment.userName}
+                      </Text>
+                      <Pressable onPress={() => setReplyingToComment(null)}>
+                        <Ionicons name="close-circle" size={20} color="#3b82f6" />
+                      </Pressable>
+                    </View>
+                    <Text className="text-xs text-gray-600" numberOfLines={2}>
+                      "{replyingToComment.content}"
+                    </Text>
+                  </View>
+                )}
+                
                 {commentImage && (
                   <View className="mb-2 bg-blue-50 rounded-lg p-3 flex-row items-center justify-between">
                     <Text className="text-sm text-blue-700">📷 Снимка избрана</Text>
@@ -1179,6 +1218,14 @@ export default function FeedScreen() {
                           content: commentText.trim() || "", // Empty string if only image
                           imageUri: commentImage || undefined,
                           timestamp: Date.now(),
+                          // Add reply reference if replying
+                          ...(replyingToComment && {
+                            replyTo: {
+                              commentId: replyingToComment.id,
+                              userName: replyingToComment.userName,
+                              content: replyingToComment.content,
+                            },
+                          }),
                         };
 
                         // Add to Zustand
@@ -1192,6 +1239,7 @@ export default function FeedScreen() {
                         
                         setCommentText("");
                         setCommentImage(null);
+                        setReplyingToComment(null); // Clear reply state
                         
                         // Auto-scroll to bottom to show new comment
                         setTimeout(() => {
@@ -1728,6 +1776,84 @@ export default function FeedScreen() {
             </Pressable>
           </View>
         </View>
+      </Modal>
+
+      {/* Comment Options Modal */}
+      <Modal
+        visible={showCommentOptionsModal}
+        animationType="slide"
+        transparent={true}
+        onRequestClose={() => setShowCommentOptionsModal(false)}
+      >
+        <Pressable 
+          className="flex-1 bg-black/50 justify-end"
+          onPress={() => setShowCommentOptionsModal(false)}
+        >
+          <Pressable 
+            className="bg-white rounded-t-3xl"
+            onPress={(e) => e.stopPropagation()}
+          >
+            <View className="px-4 py-6">
+              {/* Header */}
+              <View className="items-center mb-4">
+                <View className="w-12 h-1 bg-gray-300 rounded-full mb-4" />
+                <Text className="text-lg font-bold">Опции на коментар</Text>
+              </View>
+
+              {/* Comment preview */}
+              {selectedComment && (
+                <View className="bg-gray-50 rounded-lg p-3 mb-4">
+                  <Text className="font-semibold text-sm">{selectedComment.userName}</Text>
+                  <Text className="text-gray-700 text-sm mt-1" numberOfLines={3}>
+                    {selectedComment.content}
+                  </Text>
+                </View>
+              )}
+
+              {/* Options */}
+              <View className="gap-3">
+                {/* Reply button */}
+                <Pressable
+                  onPress={() => {
+                    setReplyingToComment(selectedComment);
+                    setShowCommentOptionsModal(false);
+                  }}
+                  className="bg-blue-500 py-4 rounded-full flex-row items-center justify-center"
+                >
+                  <Ionicons name="chatbubble-outline" size={20} color="white" />
+                  <Text className="text-white font-bold ml-2 text-base">
+                    Коментирай
+                  </Text>
+                </Pressable>
+
+                {/* Like button */}
+                <Pressable
+                  onPress={() => {
+                    // TODO: Implement comment likes
+                    Alert.alert('Харесване', 'Функцията скоро ще бъде добавена!');
+                    setShowCommentOptionsModal(false);
+                  }}
+                  className="bg-red-50 py-4 rounded-full flex-row items-center justify-center"
+                >
+                  <Ionicons name="heart-outline" size={20} color="#ef4444" />
+                  <Text className="text-red-500 font-bold ml-2 text-base">
+                    Харесай
+                  </Text>
+                </Pressable>
+
+                {/* Cancel button */}
+                <Pressable
+                  onPress={() => setShowCommentOptionsModal(false)}
+                  className="bg-gray-100 py-4 rounded-full"
+                >
+                  <Text className="text-gray-700 font-semibold text-center text-base">
+                    Отказ
+                  </Text>
+                </Pressable>
+              </View>
+            </View>
+          </Pressable>
+        </Pressable>
       </Modal>
     </SafeAreaView>
   );

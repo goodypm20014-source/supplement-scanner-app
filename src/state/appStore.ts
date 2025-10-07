@@ -59,6 +59,12 @@ export interface FeedComment {
   content: string;
   imageUri?: string;
   timestamp: number;
+  // Reply support
+  replyTo?: {
+    commentId: string;
+    userName: string;
+    content: string;
+  };
 }
 
 export interface FeedPost {
