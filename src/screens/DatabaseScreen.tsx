@@ -124,7 +124,7 @@ export default function DatabaseScreen() {
 
   if (!hasAccess) {
     return (
-      <SafeAreaView className="flex-1 bg-white" edges={["bottom"]}>
+      <SafeAreaView className="flex-1 bg-white" edges={["top", "bottom"]}>
         <View className="px-4 py-3 border-b border-gray-200 bg-white" style={{ paddingTop: 50, height: 60 }} />
 
         <View className="flex-1 items-center justify-center px-8">
@@ -174,7 +174,7 @@ export default function DatabaseScreen() {
   }
 
   return (
-    <SafeAreaView className="flex-1 bg-white" edges={["bottom"]}>
+    <SafeAreaView className="flex-1 bg-white" edges={["top", "bottom"]}>
       {/* Header with notifications */}
       <View className="px-4 py-3 border-b border-gray-200 flex-row items-center justify-end" style={{ paddingTop: 50 }}>
         {newProductsCount > 0 && (
@@ -415,7 +415,7 @@ export default function DatabaseScreen() {
               </View>
             </ScrollView>
             
-            <SafeAreaView edges={["bottom"]} />
+            <SafeAreaView edges={["top", "bottom"]} />
           </View>
         )}
       </Modal>
@@ -483,7 +483,7 @@ export default function DatabaseScreen() {
               )}
             </ScrollView>
             
-            <SafeAreaView edges={["bottom"]} />
+            <SafeAreaView edges={["top", "bottom"]} />
           </View>
         </View>
       </Modal>
@@ -539,7 +539,7 @@ export default function DatabaseScreen() {
               )}
             </ScrollView>
             
-            <SafeAreaView edges={["bottom"]} />
+            <SafeAreaView edges={["top", "bottom"]} />
           </View>
         </View>
       </Modal>
@@ -638,7 +638,7 @@ export default function DatabaseScreen() {
             </ScrollView>
           </KeyboardAvoidingView>
           
-          <SafeAreaView edges={["bottom"]} />
+          <SafeAreaView edges={["top", "bottom"]} />
         </View>
       </Modal>
 

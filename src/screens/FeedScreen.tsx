@@ -561,7 +561,7 @@ export default function FeedScreen() {
   };
 
   return (
-    <SafeAreaView className="flex-1" style={{ backgroundColor: colors.background }} edges={["bottom"]}>
+    <SafeAreaView className="flex-1" style={{ backgroundColor: colors.background }} edges={["top", "bottom"]}>
       {/* API Status Banner */}
       <View style={{ marginTop: 44 }}>
         <ApiStatusBanner mode={apiMode} onRetry={initializeFeed} />
@@ -1051,7 +1051,7 @@ export default function FeedScreen() {
             </Text>
           </View>
           
-          <SafeAreaView edges={["bottom"]} />
+          <SafeAreaView edges={["top", "bottom"]} />
         </View>
       </Modal>
 
@@ -1420,7 +1420,7 @@ export default function FeedScreen() {
               </View>
             </KeyboardAvoidingView>
             
-            <SafeAreaView edges={["bottom"]} />
+            <SafeAreaView edges={["top", "bottom"]} />
           </View>
         </Modal>
       )}
@@ -1655,7 +1655,7 @@ export default function FeedScreen() {
             </ScrollView>
           </KeyboardAvoidingView>
           
-          <SafeAreaView edges={["bottom"]} />
+          <SafeAreaView edges={["top", "bottom"]} />
         </View>
       </Modal>
 
@@ -1791,7 +1791,7 @@ export default function FeedScreen() {
             </ScrollView>
           </KeyboardAvoidingView>
           
-          <SafeAreaView edges={["bottom"]} />
+          <SafeAreaView edges={["top", "bottom"]} />
         </View>
       </Modal>
 

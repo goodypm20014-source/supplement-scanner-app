@@ -51,7 +51,7 @@ export default function ProfileScreen() {
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-white" edges={["bottom"]}>
+    <SafeAreaView className="flex-1 bg-white" edges={["top", "bottom"]}>
       {/* Header */}
       <View className="px-4 py-3 border-b border-gray-200 flex-row items-center justify-end bg-white" style={{ paddingTop: 50 }}>
         {user.tier !== "guest" && (
@@ -585,7 +585,7 @@ export default function ProfileScreen() {
             )}
           </ScrollView>
           
-          <SafeAreaView edges={["bottom"]} />
+          <SafeAreaView edges={["top", "bottom"]} />
         </View>
       </Modal>
     </SafeAreaView>

@@ -1,6 +1,8 @@
 import React from "react";
 import { Text as RNText, TextProps, TextStyle } from "react-native";
 import { useAppStore, FontSize } from "../state/appStore";
+import { useTheme } from "../utils/ThemeContext";
+import { useTheme } from "../utils/ThemeContext";
 
 // Font size multipliers
 const fontSizeMultipliers: Record<FontSize, number> = {
@@ -16,6 +18,8 @@ interface ThemedTextProps extends TextProps {
 
 export function ThemedText({ style, ...props }: ThemedTextProps) {
   const fontSize = useAppStore((s) => s.settings.fontSize);
+ const { colors } = useTheme();
+ const { colors } = useTheme();
   const multiplier = fontSizeMultipliers[fontSize];
   
   // Extract fontSize from style and apply multiplier
@@ -40,6 +44,7 @@ export function ThemedText({ style, ...props }: ThemedTextProps) {
 // Helper to get scaled font size
 export function useScaledFontSize(baseFontSize: number = 16): number {
   const fontSize = useAppStore((s) => s.settings.fontSize);
+ const { colors } = useTheme();
   const multiplier = fontSizeMultipliers[fontSize];
   return baseFontSize * multiplier;
 }

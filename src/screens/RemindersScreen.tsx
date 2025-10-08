@@ -151,7 +151,7 @@ export default function RemindersScreen() {
 
   if (user.tier === "guest") {
     return (
-      <SafeAreaView className="flex-1" style={{ backgroundColor: colors.background }} edges={["bottom"]}>
+      <SafeAreaView className="flex-1" style={{ backgroundColor: colors.background }} edges={["top", "bottom"]}>
         <View className="px-4 py-3" style={{ paddingTop: 50, height: 60, borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.background }} />
 
         <View className="flex-1 items-center justify-center px-8">
@@ -175,7 +175,7 @@ export default function RemindersScreen() {
   }
 
   return (
-    <SafeAreaView className="flex-1" style={{ backgroundColor: colors.background }} edges={["bottom"]}>
+    <SafeAreaView className="flex-1" style={{ backgroundColor: colors.background }} edges={["top", "bottom"]}>
       <View className="px-4 py-3" style={{ paddingTop: 50, height: 60, borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.background }} />
 
       <ScrollView className="flex-1">
