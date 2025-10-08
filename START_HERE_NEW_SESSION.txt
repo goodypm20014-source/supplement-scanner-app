@@ -1,0 +1,56 @@
+====================================
+🚀 ИНСТРУКЦИИ ЗА НОВА AI СЕСИЯ
+====================================
+
+GitHub Repo:
+https://github.com/goodypm20014-source/supplement-scanner-app
+
+Клонирай:
+git clone https://github.com/goodypm20014-source/supplement-scanner-app.git /home/user/workspace
+
+Документация (прочети в този ред):
+1. START_NEW_SESSION.md
+2. NEXT_SESSION_CONTEXT.md  
+3. SESSION_SUMMARY_TEXT_COLORS_AND_MODALS.md
+
+====================================
+ПОСЛЕДНА ПРОМЯНА (8 окт 2025, 22:45):
+====================================
+
+FIX: ThemedText.tsx (commit aeff684)
+- Добавено: автоматично colors.text в dark/light theme
+- Проблем: Text беше невидим в dark theme
+- Решение: ThemedText сега проверява дали има color в style,
+           ако няма - добавя colors.text автоматично
+
+Това ТРЯБВА да fix-не Post Detail Modal проблема!
+
+====================================
+ТЕКУЩО СЪСТОЯНИЕ:
+====================================
+
+✅ 18 екрана готови
+✅ 50+ текста поправени
+✅ 16 модала проверени
+✅ ThemedText component поправен
+⚠️  Post Detail Modal - чака app restart за тест
+
+Готовност: 99%
+
+====================================
+СЛЕДВАЩА СТЪПКА:
+====================================
+
+Кажи на user да РЕСТАРТИРА ПРИЛОЖЕНИЕТО:
+1. Затвори Vibecode app напълно (kill)
+2. Изчакай 10 секунди
+3. Отвори отново
+4. Тествай Post Detail Modal в dark theme
+5. Текстът ТРЯБВА да е видим сега
+
+Ако ПАК не работи:
+- Изчисти cache: rm -rf .expo node_modules/.cache
+- Рестартирай metro bundler
+- Виж backup план в NEXT_SESSION_CONTEXT.md
+
+====================================
